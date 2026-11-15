@@ -1,0 +1,3 @@
+from pathlib import Path
+p=Path('outputs/campus-market/app.js');s=p.read_text(encoding='utf-8').replace('https://images.unsplash.com/${photos[p.type]}?auto=format&fit=crop&w=700&q=85','assets/${p.type}.jpg');p.write_text(s,encoding='utf-8')
+p=Path('outputs/campus-market/README.md');s=p.read_text(encoding='utf-8');s+='\n## 第二版设计更新\n以用户提供的紧凑商城截图为新视觉方向：白底、橙色按钮、分类侧栏、照片网格，购物车采用连续商品行。首页默认商品浏览，支持分类和价格排序。增加路由进入、商品悬停、按钮反馈、购物车数量、支付处理中和成功反馈动画；遵循系统减少动态效果设置。\n\n第二版覆盖前述旧配色：背景 #FFFFFF、正文 #191919、主色 #EB5E0B、辅助背景 #F6F6F4。商品照片存放于 assets，本地可用；来源为 Unsplash 的 photo-1546435770-a3e426bf472b、photo-1544947950-fa07a98d237f、photo-1507473885765-e6ed057f782c，仅用作界面示意，与实际商品型号无对应保证。\n';p.write_text(s,encoding='utf-8')

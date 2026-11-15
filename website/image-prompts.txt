@@ -1,0 +1,16 @@
+Image editing mode: built-in image generation tool, transparent_background=true.
+Use case: background-extraction. Each supplied source photo is an edit target.
+
+HEADPHONES
+Remove the desk, keyboard, mouse and all background completely. Isolate only the exact black over-ear headphones, retaining product silhouette, surface texture, lighting, angle and details. Center the entire headphones on a transparent square canvas with generous 12 percent clear margins. No text, no decorative elements, no fake checkerboard. Product cutout for a premium ecommerce poster. Do not add a floor or background shadow.
+Source: assets/headphones.jpg. Saved: assets/headphones-cutout.png.
+
+BOOK
+Remove table, cushions, other books and all background. Isolate only the black Milk and Honey book, preserving the existing book title, author text, cover artwork, perspective, texture and edges exactly. Center this single whole book on transparent square canvas with 12 percent clear margins. Do not add typography, extra objects, backdrop, floor or fake checkerboard. Product cutout for ecommerce.
+Source: assets/books.jpg. Saved: assets/books-cutout.png.
+
+LAMP
+Remove the wall/background completely. Preserve the exact visible dark gray lamp shade, joint and curved upright pole, same perspective and materials. Keep the lower cropped pole ending at the same natural source crop, do not invent a base. Center the isolated lamp on a transparent square canvas with clear margins around the shade. No typography, extra objects, floor or fake checkerboard. Product cutout for ecommerce.
+Source: assets/lamp.jpg. Saved: assets/lamp-cutout.png.
+
+The results are illustrative assets. Original source photographs are retained without changes. Shadows and poster backgrounds are rendered through CSS, not baked into the cutouts.

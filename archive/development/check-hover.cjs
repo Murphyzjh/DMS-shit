@@ -1,0 +1,25 @@
+const {chromium}=require('C:/Users/13108/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const root='C:/Users/13108/Desktop/会拾校园二手平台/website/';
+const out='C:/Users/13108/Desktop/会拾校园二手平台/development/';
+(async()=>{
+  const browser=await chromium.launch({headless:true,channel:'msedge'});
+  const page=await browser.newPage({viewport:{width:1427,height:900},deviceScaleFactor:2});
+  await page.addInitScript(()=>{try{sessionStorage.setItem('huishi-intro-v3','seen')}catch{}});
+  await page.goto('file:///'+root+'index.html#browse');
+  await page.waitForTimeout(1500);
+  const dark=page.locator('.dark-button');
+  await dark.hover();
+  await page.mouse.move((await dark.boundingBox()).x+120,(await dark.boundingBox()).y+20);
+  await page.waitForTimeout(400);
+  await dark.screenshot({path:out+'hover-dark.png'});
+  await page.goto('file:///'+root+'index.html#cart');
+  await page.waitForTimeout(800);
+  const pay=page.locator('#checkout');
+  await pay.hover();
+  const b=await pay.boundingBox();
+  await page.mouse.move(b.x+b.width*0.8,b.y+b.height/2);
+  await page.waitForTimeout(400);
+  await pay.screenshot({path:out+'hover-primary.png'});
+  await browser.close();
+  console.log('done');
+})().catch(e=>{console.error(e);process.exit(1)});

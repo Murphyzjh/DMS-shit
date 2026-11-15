@@ -1,0 +1,382 @@
+[
+  {
+    "path": "brand/brand-preview.png",
+    "bytes": 44841,
+    "sha256": "3b92dc33058fdab7ec358b01a32ab0e4529f258de0c11f05a60ac0c098d6942a"
+  },
+  {
+    "path": "brand/logo-horizontal.svg",
+    "bytes": 889,
+    "sha256": "aaf18b2d63c9014d9b9cd3909008f9149b767b92d0e4a27f63ca2ecfc7d1f349"
+  },
+  {
+    "path": "brand/logo-mark-black.svg",
+    "bytes": 433,
+    "sha256": "78f96f4479dfd10930b16a4052cf8c68627ff0145ca03e7aeebc4289c57a0896"
+  },
+  {
+    "path": "brand/logo-mark-white.svg",
+    "bytes": 433,
+    "sha256": "be7618a3e00c58220b661812a553646030d023380acf055938295ae32b67915e"
+  },
+  {
+    "path": "brand/logo-mark.svg",
+    "bytes": 433,
+    "sha256": "a15363c01505883f151eddad014f39022f6a253757027dc97177fc3d68d1c8c7"
+  },
+  {
+    "path": "brand/preview.html",
+    "bytes": 2778,
+    "sha256": "883d4c19cdf7cc0f38234fca7453b8caa3594c53fedcc20f320f708724dfebcf"
+  },
+  {
+    "path": "brand/说明.txt",
+    "bytes": 453,
+    "sha256": "048336bb47cff0603727dc232108d743ec2d36154144da2b0ad18d7f07dbad46"
+  },
+  {
+    "path": "development/archive/animate.py",
+    "bytes": 661,
+    "sha256": "f7fdb6bdbf70f5e1149b0d2ed726a0a36678f1cd0e039018528a98bb82251b60"
+  },
+  {
+    "path": "development/archive/check-design.cjs",
+    "bytes": 1134,
+    "sha256": "91b623e4faaec877bc5579e7941668952d596331b2ec73852610652298d450f7"
+  },
+  {
+    "path": "development/archive/check-experience.cjs",
+    "bytes": 4183,
+    "sha256": "377bc6a26b45cbb1eb03b68da2ad4ad8988c9c32363489f8da2ef6719fec9cc8"
+  },
+  {
+    "path": "development/archive/check-intro.cjs",
+    "bytes": 2707,
+    "sha256": "8d66c5f614bc8b9995297e7672fec0b29324a0df5ffffd8478549b233ab2bd17"
+  },
+  {
+    "path": "development/archive/check-market.cjs",
+    "bytes": 2121,
+    "sha256": "77d19e489dfe5dcb7bfb46f54cb185d71d2c225bb91f2de8f7e0bc8cfadf639c"
+  },
+  {
+    "path": "development/archive/check-modal.cjs",
+    "bytes": 1626,
+    "sha256": "c4cfec0f4160329b0a6455c7d30252e0255053f7912dd0fad3ca43aad8b1c6b2"
+  },
+  {
+    "path": "development/archive/check-polish.cjs",
+    "bytes": 1727,
+    "sha256": "ec542485c4e645db9bb3399f6c4cd64f32cad6d47127d9f75e9cb6764cd24f8d"
+  },
+  {
+    "path": "development/archive/check-refinement.cjs",
+    "bytes": 2010,
+    "sha256": "13479aedba288d620f2215f08d7934af1244c74e6e485348f72241fb12985ecb"
+  },
+  {
+    "path": "development/archive/check-simple-intro.cjs",
+    "bytes": 3203,
+    "sha256": "ffea4a77346dea0dd93828a1f9b516eba73959bfc0d9cf5d15551032d2fa5cd3"
+  },
+  {
+    "path": "development/archive/connect-cutouts.py",
+    "bytes": 534,
+    "sha256": "af6ac6395f1fd08fedf9a58ee5790efd09593248755e031f061f4ba27bb9737b"
+  },
+  {
+    "path": "development/archive/connect-lamp.py",
+    "bytes": 226,
+    "sha256": "9f3e75fead58e15a52c22567029b92f86d3f79265ea3549a5d444f6b2f8cdb39"
+  },
+  {
+    "path": "development/archive/document-intro.py",
+    "bytes": 1049,
+    "sha256": "528b0717e781a30261ace0f76486e2f18a34f06879b878e19ed547c254e75267"
+  },
+  {
+    "path": "development/archive/document-simple-intro.py",
+    "bytes": 1868,
+    "sha256": "b7e99aba56fed5bab696769942734afe84d0fad771f3f9ed8bfc5b0e26dde8e2"
+  },
+  {
+    "path": "development/archive/finalize-v2.py",
+    "bytes": 997,
+    "sha256": "f42627fb14b09647ec569eb69e3307825dc8ff589949ce5cbfeb019c892baf75"
+  },
+  {
+    "path": "development/archive/finalize-v3.py",
+    "bytes": 962,
+    "sha256": "ec2f0972f8828f124621ec3a2d5bb45d0c744d1c9e036256a258a49233ea46fc"
+  },
+  {
+    "path": "development/archive/local-images.py",
+    "bytes": 1075,
+    "sha256": "bb47723076edb06ceb4b7a722097fffaeb1ae720b5c5d4a46766fc07018bcc43"
+  },
+  {
+    "path": "development/archive/logo-markup.txt",
+    "bytes": 286,
+    "sha256": "0b4c5f79bd44ea27f214d89c718600bd5c8c4f286baa215f5d14103d66b0ab80"
+  },
+  {
+    "path": "development/archive/mobile-v2.png",
+    "bytes": 64556,
+    "sha256": "9b932d5ab71189b0e45459b4618858ef53ddbd657846045e029cabe6023e0545"
+  },
+  {
+    "path": "development/archive/mobile.png",
+    "bytes": 82499,
+    "sha256": "4917c5b7371e801f00c24c6a89cc8573eb6ddc2036bbeb137d9539b86f5d76b6"
+  },
+  {
+    "path": "development/archive/prepare-experience.py",
+    "bytes": 1516,
+    "sha256": "d564d18d535a940a610a5ccea82797a8e35e360fc366019c27dcc3d35d086cb3"
+  },
+  {
+    "path": "development/archive/prepare-polish.py",
+    "bytes": 402,
+    "sha256": "52beb589ada00739ca65d176329ce437bdea33277d40d239ea463cbf6eb3a255"
+  },
+  {
+    "path": "development/archive/preview-rounded.cjs",
+    "bytes": 1162,
+    "sha256": "72d757de8ccbfbb3eeaee202d16692ec19e4c96c4e7cf490ac269e7c2254ce8f"
+  },
+  {
+    "path": "development/archive/redesign-brand.py",
+    "bytes": 2779,
+    "sha256": "448d41173c2b1afef2a809ee758d0ea9e579060355fb39b955efe2f0e6380bc8"
+  },
+  {
+    "path": "development/archive/redesign.py",
+    "bytes": 5355,
+    "sha256": "c3467b190f4dfdf5f84620a9468dfd81f1a0e10a9bb65788b4c0b95b193b30a6"
+  },
+  {
+    "path": "development/archive/refine.py",
+    "bytes": 4288,
+    "sha256": "b514e3ee14f813d4dabf720905a19d65cd9d1968958dfa0d2c576581e3c3b142"
+  },
+  {
+    "path": "development/archive/render-logo.cjs",
+    "bytes": 497,
+    "sha256": "7aeeb8df0c04765ffe75ed94a3490acc3f9ae197be9a42447ac4ecdf67aab8e8"
+  },
+  {
+    "path": "development/archive/simplify-intro-cart.py",
+    "bytes": 4963,
+    "sha256": "bb425836461c1db4301e3e04f1edf1fb3fd744cec14f003e3c29a477faac5b69"
+  },
+  {
+    "path": "development/archive/update-readme-v4.py",
+    "bytes": 3707,
+    "sha256": "cb6b6ff69927e772a184051a9552d6f16abd50ee1acf5d6bc5bdbcb3d1ebca6e"
+  },
+  {
+    "path": "development/archive/update-test.py",
+    "bytes": 276,
+    "sha256": "9be96c92e732b2fadfa961a7a308e91ce91d25d546e9dee86576c6a0135f2cf7"
+  },
+  {
+    "path": "packages/huishi-logo.zip",
+    "bytes": 44730,
+    "sha256": "532a72710fd5aefc48e40d49eae1dfda2c59bd9789a5c1094cb53bb3eeff4d91"
+  },
+  {
+    "path": "packages/shijian-frontend.zip",
+    "bytes": 2345851,
+    "sha256": "a1dc10a4c0be2b47eb09d9d931474dea1c442671e8e050c15a1b652fe400a768"
+  },
+  {
+    "path": "previews/current/cart-delete-preview.png",
+    "bytes": 85516,
+    "sha256": "1e4043c298d909fdfa0f47103bcc448872d6d9456611cbf344a6b92a21c15c56"
+  },
+  {
+    "path": "previews/current/intro-mobile-preview.png",
+    "bytes": 17128,
+    "sha256": "e7e64e79ff3b2eea08388c5f0dc8d6d6291b26d7544499e47d3d1ef5407d17b4"
+  },
+  {
+    "path": "previews/current/intro-preview.png",
+    "bytes": 23532,
+    "sha256": "c2ada4c6eb0fb6cb14268ba90dbfe9dd56388d56da2d3e1d4b202b946111814c"
+  },
+  {
+    "path": "previews/earlier-designs/bag-preview.png",
+    "bytes": 260927,
+    "sha256": "a0c12f73136b7dd187aa988c45a12117efa9d19c93c5b00b6eac08927158d7b9"
+  },
+  {
+    "path": "previews/earlier-designs/checkout-preview.png",
+    "bytes": 97434,
+    "sha256": "3aa5eb43449e293a983b8390af14146efc7cb86b2b64b9e1d655381ef58c264a"
+  },
+  {
+    "path": "previews/earlier-designs/floating-nav-preview.png",
+    "bytes": 296198,
+    "sha256": "fbcd291694a7520d5c09925b9b4d66940d15a30eaa0c6bb4c445453e1d1004df"
+  },
+  {
+    "path": "previews/earlier-designs/mobile-bag-preview.png",
+    "bytes": 162546,
+    "sha256": "0eaab369411d5b08f460f652e53c2c398b52449ebb771ef222cda7fa0cce2977"
+  },
+  {
+    "path": "previews/earlier-designs/mobile-floating-preview.png",
+    "bytes": 105107,
+    "sha256": "e84985119184b53bdd512f059afed2a7aa848b12b7cfa3d5710d01cfc53251ee"
+  },
+  {
+    "path": "previews/earlier-designs/mobile-preview.png",
+    "bytes": 90596,
+    "sha256": "301d700ca8d01d4574081dbf9857d4946244036908833b2eefe0bcd4f0246b64"
+  },
+  {
+    "path": "previews/earlier-designs/mobile-storefront-preview.png",
+    "bytes": 228350,
+    "sha256": "96aa4ddbb4a2f48ab967f32dcb38c85871042553dae2f4be08d1b3133796cb64"
+  },
+  {
+    "path": "previews/earlier-designs/payment-preview.png",
+    "bytes": 94858,
+    "sha256": "a1e441c28076d73a6e96a4b52f963a3a030ba474a35debbe705780d8e0fb2330"
+  },
+  {
+    "path": "previews/earlier-designs/preview.png",
+    "bytes": 138218,
+    "sha256": "fe479a563430ddab8152a8977e370d39648262edb236eced0b3633021069ec39"
+  },
+  {
+    "path": "previews/earlier-designs/product-preview.png",
+    "bytes": 339779,
+    "sha256": "da1ea93acef143b9877fe6e3c9857d53481a6a3fcd224c901023ea3e11f79cc8"
+  },
+  {
+    "path": "previews/earlier-designs/storefront-preview.png",
+    "bytes": 585639,
+    "sha256": "547d971c0feac9247987e1e11dd1d943749018acc628845c90d46746a477f29b"
+  },
+  {
+    "path": "previews/earlier-designs/success-preview.png",
+    "bytes": 80004,
+    "sha256": "a4fba41e0a40d4929642e916061ca57bdadd6bc99cc37a077fbccaae0ffa15a1"
+  },
+  {
+    "path": "requirements/DataGeneration.zip",
+    "bytes": 100418,
+    "sha256": "08204d33a3a4f6ae66bc5fe4f9953c895ec7966527c5536a25ddcdc37f9a6fc8"
+  },
+  {
+    "path": "requirements/DBPJ_example.zip",
+    "bytes": 5069,
+    "sha256": "c010f6040c50bdf3e60655e72a0221058842109b6b634ba11b894f1da8791a8b"
+  },
+  {
+    "path": "requirements/Project Presentation Guideline.docx",
+    "bytes": 17875,
+    "sha256": "a836af6ca1d387b8a4e36c0606c67376d8f6f8ce1efa3609be6724c91ba759fb"
+  },
+  {
+    "path": "website/app.js",
+    "bytes": 15458,
+    "sha256": "cc923f56ba955f904c7f7ec539692ed6f04233c6aca0c3ede542d89852b42148"
+  },
+  {
+    "path": "website/assets/books-cutout.png",
+    "bytes": 1000028,
+    "sha256": "34087b30288a2bcb94e76b5746670aeb0366e70a5e8ed9ccc945263a2b9e07fc"
+  },
+  {
+    "path": "website/assets/books.jpg",
+    "bytes": 131788,
+    "sha256": "ea83ed3b3a5c344be25ae968c2335eb1ff0cd2f7ca8498c9400135ad88eb50c5"
+  },
+  {
+    "path": "website/assets/headphones-cutout.png",
+    "bytes": 848800,
+    "sha256": "2acc4d1bf8c4f76f71fc11ad120bf30cf611b70c7eee853a305e5f3da292001e"
+  },
+  {
+    "path": "website/assets/headphones.jpg",
+    "bytes": 27306,
+    "sha256": "fef77fab20230d5cb0697c1cb0cc294dea1a2631ea87f7251de5d624bae57685"
+  },
+  {
+    "path": "website/assets/huishi-logo.svg",
+    "bytes": 433,
+    "sha256": "a15363c01505883f151eddad014f39022f6a253757027dc97177fc3d68d1c8c7"
+  },
+  {
+    "path": "website/assets/lamp-cutout.png",
+    "bytes": 362661,
+    "sha256": "3461714c6cf9b9e649972a8383c47f662cbf6e0fa8d07d90f704581955bf8436"
+  },
+  {
+    "path": "website/assets/lamp.jpg",
+    "bytes": 41476,
+    "sha256": "8e82c5c1180065cfe513efdf7cfd77ed6157da10529660c1daf61d6091440e2b"
+  },
+  {
+    "path": "website/brand-intro.css",
+    "bytes": 6803,
+    "sha256": "0b36a5d72976a6d0032f55c5ae993f394ce91f59ea66b0a760bdb5db74442fad"
+  },
+  {
+    "path": "website/brand-intro.js",
+    "bytes": 2445,
+    "sha256": "64ca4bbccc8d55f082ad638cec227febbe1fd84a4519630af8e67a4a79b47b3e"
+  },
+  {
+    "path": "website/experience.css",
+    "bytes": 18900,
+    "sha256": "c924c9e4d1ffd77fc1b2e868cf127b2fd749873955932c0e167c34f6bf6d7675"
+  },
+  {
+    "path": "website/experience.js",
+    "bytes": 14450,
+    "sha256": "8cae3ca7bdc6be8eb853147a40642c4ad42a2c6a37f147ac0a2f7dc9dfbe158a"
+  },
+  {
+    "path": "website/image-prompts.txt",
+    "bytes": 1803,
+    "sha256": "b71f33cb4f596e512a15dfb2c12c53f09a563650e4a85e111787c3574106038b"
+  },
+  {
+    "path": "website/index.html",
+    "bytes": 1037,
+    "sha256": "29b123d394cd661cea172573a83554c442e18ebb7ff41122c16983c6cda55910"
+  },
+  {
+    "path": "website/polish.css",
+    "bytes": 4654,
+    "sha256": "0c3e1019ee8d75b761fbf2cb4a325eb01a2d34cb5b0b27457195d4aa82bb021b"
+  },
+  {
+    "path": "website/polish.js",
+    "bytes": 3684,
+    "sha256": "97b9459313a5b948c2a03e970ee1ce4b8a765e1076082045a217418767a7ea7c"
+  },
+  {
+    "path": "website/README.md",
+    "bytes": 5879,
+    "sha256": "f26d21ec192f83263125c5d9f361138f15d36553f214d4cbc15d802cda007424"
+  },
+  {
+    "path": "website/styles.css",
+    "bytes": 23290,
+    "sha256": "935f965b837a9b8bff108125fdb6ead43aaa5b0438e54bcb546b0d470edcae23"
+  },
+  {
+    "path": "先读我.txt",
+    "bytes": 1622,
+    "sha256": "4d130ce19151a63f8946fb514442dd22b8ee98b086289183651896eb757b9e57"
+  },
+  {
+    "path": "打开网站.html",
+    "bytes": 203,
+    "sha256": "8b6c1127fbe644ef8633ed2ccccd15071f211c912e3906bcc95a4acfb40b69e8"
+  }
+]

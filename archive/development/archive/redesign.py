@@ -1,0 +1,22 @@
+from pathlib import Path
+p=Path('outputs/campus-market')
+s=(p/'index.html').read_text(encoding='utf-8').replace('<span class="logo">拾</span>拾间<span class="brand-en">SHIJIAN</span>','<span class="logo">↗</span>拾间<span class="brand-en">SECONDHAND / CAMPUS</span>').replace('<main><div class="eyebrow">CAMPUS FINDS, SECOND STORIES.</div>','<div class="announcement">校内闲置交易 <span> / </span> 当面验货，自由交换</div><main>').replace('拾间 · 让闲置，继续被喜欢。','© 2026 拾间 SHIJIAN')
+(p/'index.html').write_text(s,encoding='utf-8')
+s=(p/'app.js').read_text(encoding='utf-8')
+start=s.index('function art(p)');end=s.index('function save()',start)
+s=s[:start]+'''const photos={headphones:'photo-1546435770-a3e426bf472b',books:'photo-1544947950-fa07a98d237f',lamp:'photo-1507473885765-e6ed057f782c'};
+function art(p){return `<div class="art"><img src="https://images.unsplash.com/${photos[p.type]}?auto=format&fit=crop&w=700&q=85" alt="${p.name}（风格示意照片）" loading="lazy"></div>`}
+let category='all',sort='default';
+'''+s[end:]
+s=s.replace('喜欢的好物，带回去吧<span style="color:var(--accent)">。</span>','购物车 <sup>SHOPPING BAG</sup>').replace('你的购物车里有 ${cart.length} 件闲置，等着开启下一段故事。','${cart.length} 件商品 · 选择你要结算的商品').replace('一点旧物，一点新生活。面对面交付，让喜欢更安心。','交易提示：面交时请检查商品状态，确认无误后再完成交易。').replace('每件闲置都独一无二。加入购物车不会锁定商品，提交订单时需再次确认可售状态。','购物车不预留库存，请在结算前确认商品状态。').replace('确认这一次相遇。','确认订单 <sup>CHECKOUT</sup>').replace('核对好商品与面交信息，再让喜欢更进一步。','核对商品，填写面交联系信息。').replace('离好物，只差最后一步。','支付订单 <sup>PAYMENT</sup>').replace('支付成功，期待见面。','支付成功').replace('<div class="eyebrow">A NEW STORY STARTS HERE</div>','').replace('陪你读过四季的文学书单 · 5 本','文学书籍套装 · 5 本')
+start=s.index('function renderBrowse()');end=s.index('function renderSuccess()',start)
+s=s[:start]+'''function renderBrowse(){let list=products.filter(p=>category==='all'||p.type===category);if(sort==='low')list.sort((a,b)=>a.price-b.price);if(sort==='high')list.sort((a,b)=>b.price-a.price);app.innerHTML=`<div class="shop-heading"><h1>好物集市<span class="small-caption">THE CAMPUS EDIT</span></h1><p class="muted">数码、书籍与生活用品。</p></div><div class="shop-layout"><aside class="filters"><h2>商品分类</h2>${[['all','全部商品'],['headphones','数码设备'],['books','书籍教材'],['lamp','生活用品']].map(([v,t])=>`<button class="category ${category===v?'chosen':''}" data-category="${v}">${t}<span>${v==='all'?'03':'01'}</span></button>`).join('')}<div class="filter-note"><span>交易方式</span><p>校园面交</p><span>商品数量</span><p>单件闲置 · 售完即止</p></div></aside><section><div class="row catalog-toolbar"><span class="muted">共 ${list.length} 件商品</span><label>排序 <select id="sort"><option value="default">默认排序</option><option value="low">价格从低到高</option><option value="high">价格从高到低</option></select></label></div><div class="grid">${list.map(p=>`<article class="product">${art(p)}<div class="product-meta"><span>${p.type==='headphones'?'DIGITAL':p.type==='books'?'BOOKS':'LIFESTYLE'}</span><span>${p.condition}</span></div><h3>${p.name}</h3><p class="product-seller">${p.seller} · ${p.place}</p><div class="row"><strong class="price">¥${p.price}</strong><span class="small-caption">仅 1 件</span></div><button class="primary wide" data-add="${p.id}">${cart.includes(p.id)?'已加入购物车 ✓':'加入购物车 +'}</button><button class="text wide buy-now" data-buy="${p.id}">立即购买 ↗</button></article>`).join('')}</div><p class="photo-note">照片仅作视觉示意，不代表实际在售商品。</p></section></div>`;document.querySelector('#sort').value=sort}
+'''+s[end:]
+s=s.replace("const route=location.hash.slice(1)||'cart';","const route=location.hash.slice(1)||'browse';document.body.dataset.page=route;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('nav-active',a.hash==='#'+route));")
+s=s.replace("document.addEventListener('change',e=>{","document.addEventListener('change',e=>{if(e.target.id==='sort'){sort=e.target.value;renderBrowse();}")
+s=s.replace("if(!b)return;if(b.dataset.remove)","if(!b)return;if(b.dataset.category){category=b.dataset.category;renderBrowse();}if(b.dataset.remove)")
+s=s.replace("if(b.id==='pay'&&!busy&&order&&!order.paid){busy=true;renderPay();setTimeout(()=>{order.paid=true;", "if(b.id==='pay'&&!busy&&order&&!order.paid){busy=true;const payingOrder=order;renderPay();setTimeout(()=>{if(order!==payingOrder){busy=false;return}order.paid=true;")
+s=s.replace("if(b.id==='cancel'){order=null;", "if(b.id==='cancel'&&!busy){order=null;")
+s=s.replace("${busy?'正在处理…'", "${busy?'<span class=\"spinner\"></span>正在处理…'")
+s=s.replace("renderCart();toast('已移出购物车')", "renderCart();toast('已移出购物车')")
+(p/'app.js').write_text(s,encoding='utf-8')
