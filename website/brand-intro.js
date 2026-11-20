@@ -17,7 +17,7 @@ function finishIntro(){
  if(!intro.open||introClosing)return;
  introClosing=true;clearTimeout(introTimer);
  try{sessionStorage.setItem('huishi-intro-v7','seen')}catch{}
- const close=()=>{intro.close();document.dispatchEvent(new Event('huishi:intro-done'));introClosing=false;if(introOpener?.isConnected&&introOpener!==document.body)introOpener.focus({preventScroll:true});else document.querySelector('.brand')?.focus({preventScroll:true})};
+ const close=()=>{intro.close();document.dispatchEvent(new Event('huishi:intro-done'));introClosing=false;if(introOpener?.isConnected&&introOpener!==document.body)introOpener.focus({preventScroll:true})};
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){close();return}
  intro.classList.add('is-closing');setTimeout(close,420);
 }

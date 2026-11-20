@@ -18,10 +18,10 @@ if (account === 'guest') {
   }, true);
 }
 const app=document.querySelector('#app');let cart=account ? [] : [1,2,3],selected=new Set(cart),order=null,method='wallet',busy=false,result='',delivery='meet';
-try{const saved=JSON.parse(account === 'guest' ? 'null' : localStorage.getItem(cartStorageKey));if(Array.isArray(saved)){cart=[...new Set(saved.filter(id=>products.some(p=>p.id===id)))];selected=new Set(cart)}}catch{}
-const money=n=>'¥'+n.toFixed(2);const byId=id=>products.find(p=>p.id===id);const sum=ids=>ids.reduce((n,id)=>n+byId(id).price,0);const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+try{const saved=JSON.parse(account === 'guest' ? 'null' : localStorage.getItem(cartStorageKey));if(Array.isArray(saved)){cart=[...new Set(saved)];selected=new Set(cart)}}catch{}
+const money=n=>'¥'+n.toFixed(2);const byId=id=>products.find(p=>p.id===id)||{id,name:'商品 '+id,price:0,seller:'',place:'',condition:'',type:'books',image:'assets/demo-placeholder.svg'};const sum=ids=>ids.reduce((n,id)=>n+byId(id).price,0);const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const photos={headphones:'photo-1546435770-a3e426bf472b',books:'photo-1544947950-fa07a98d237f',lamp:'photo-1507473885765-e6ed057f782c'};
-function art(p){return `<div class="art"><img src="${productAsset(p.type)}" alt="${p.name}（风格示意照片）" loading="lazy"></div>`}
+function art(p){return `<div class="art"><img src="${escapeHTML(p.image||productAsset(p.type))}" alt="${p.name}（风格示意照片）" loading="lazy"></div>`}
 let category='all',sort='default',removed=null;
 function save(){try{if (account !== 'guest') localStorage.setItem(cartStorageKey,JSON.stringify(cart))}catch{}document.querySelector('#count').textContent=cart.length}
 function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display='none',2500)}

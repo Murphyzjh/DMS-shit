@@ -1,8 +1,6 @@
 # 会拾 校园二手交易前端原型
 
-使用 PHP 服务打开 [index.php](index.php) 进入商品集市，或打开 [admin.php](admin.php) 进入管理员后台。也可直接打开 [index.html](index.html) 预览集市。所有支付均为模拟。
-
-管理员后台复用 `styles.css`、`experience.css` 和集市的 Logo。后台布局和交互分别在 `admin.css` 和 `admin.js`，界面入口及功能见[项目 README](../README.md#管理员后台)。
+通过 PHP 服务打开 `index.php` 进入集市（带注册、登录和账号购物车），或打开 `admin.php` 进入管理员后台；没有 PHP 时可直接双击 `index.html` 预览集市。所有图片已随包保存，所有支付均为模拟，不产生真实交易。管理员后台复用集市的基础样式与 Logo，布局和交互在 `admin.css` / `admin.js`。
 
 ## 本版体验路径
 
@@ -15,6 +13,10 @@
 
 桌面购物袋占屏幕右侧，手机为全屏；遮罩、关闭按钮或 Esc 均可关闭。默认演示商品已在购物车中，如要体验加入时的飞入效果，先移除一件，再重新加入。
 
+## 管理员后台
+
+`admin.php` 使用数据库账号并校验管理员权限，复用 `styles.css`、`experience.css`、`admin.css`、`auth.css` 和 Logo；`admin.html` 仅作为跳转到 `admin.php` 的入口。后台业务数据（举报、商品、订单）仍是独立演示数据，变更保存在当前浏览器，不影响集市搜索与详情逻辑。
+
 ## 视觉与动画
 
 主色 #EB5E0B；正文 #191919；白色商品区；辅助背景 #F7F6F0。保留橙底白字横条，重点使用大幅商品摄影、橙色首屏和明确的主要按钮。
@@ -23,11 +25,18 @@
 
 ## 文件与组员复用
 
-- index.html：集市页面外壳，按顺序加载基础样式与脚本、体验增强、视觉完善和入场动画。
+- index.php：PHP 入口，注入账号菜单后输出 index.html。
+- index.html：公共页面外壳，按当前顺序加载样式与脚本（见文末 2026-11-19 节）。
 - styles.css：购物车、表单、结算与基础组件样式，包含迭代覆盖规则。
 - experience.css：大幅商品展示、双栏详情、购物袋、收据及动画样式。
-- app.js：商品数据与购物车、订单、模拟支付基础逻辑。
+- app.js：商品数据与购物车、订单、模拟支付基础逻辑；PHP 入口下按账号隔离购物车。
+- shop-api.js：只读数据适配层，优先请求 `api/products.php` / `api/product.php`，接口不可用时回退演示数据。
 - experience.js：商品详情、弹层、动画、收据和视图增强逻辑。依赖 app.js，不能单独加载。
+- catalog.css / catalog.js：搜索框、类型/交付/价格/成色筛选、分页、状态角标及可见性规则。
+- detail.js：详情页状态、举报入口与购买跳购物车。
+- account.php / auth.php / auth.css / login.php / register.php / logout.php：注册、登录、会话与账号菜单。
+- admin.php / admin.css / admin.js：管理员后台页面、样式与演示数据。
+- api/config.php：数据库连接端口预留，填写库名后启用只读接口。
 - assets/：本地商品示意照片。
 - *preview.png：相应页面的静态预览，动画请在页面中体验。
 
@@ -35,9 +44,9 @@
 
 ## 数据与后端接入
 
-每件闲置数量固定为 1，仅校园面交，免运费。购物袋“结算全部”会选择袋内全部商品；完整购物车可仅勾选部分。立即购买不改变未购买商品的购物车状态。
+商品数量和交付方式来自数据库字段；当前演示数据包含单件实物、可快递实物和可重复出售的虚拟商品。购物袋“结算全部”会选择袋内全部商品；完整购物车可仅勾选部分。立即购买不改变未购买商品的购物车状态。
 
-PHP 入口使用数据库账号。购物车按账号保存在当前浏览器；订单与联系人仅在页面内存中，刷新需重新结算。库存占用、订单和支付仍为模拟。商品图片是示意照片，不代表实际在售商品。
+PHP 入口使用数据库账号，购物车按账号保存在当前浏览器；订单与联系人仅在页面内存中，刷新需重新结算。库存占用、订单和支付仍为模拟。商品图片是示意照片，不代表实际在售商品。
 
 接入后端时，由服务端校验商品价格、库存、用户权限和订单状态。多商品结算应拆成单商品订单，并关联到同一结算批次；事务需处理库存占用与释放，支付需避免重复执行。不能将前端模拟成功作为真实付款依据。需补充下架/已售、改价、会话过期和网络失败状态。
 
@@ -90,3 +99,38 @@ Unsplash 示意照片：photo-1546435770-a3e426bf472b（耳机）、photo-154494
 
 ### 当前 Logo：四方相遇极简版
 根据用户反馈移除密集字母、径向笔画和中心菱形，仅保留四个圆点及两条相向弧线。此前 Logo 描述均为历史版本。
+
+## 2026-11-19 搜索、筛选与商品状态（浏览 / 详情页）
+
+新增文件：
+
+- `catalog.css`：头部搜索框、价格/成色筛选、状态角标、举报弹窗样式。
+- `catalog.js`：关键词搜索、价格/成色筛选与可见性规则；在 `experience.js` 之前加载。
+- `detail.js`：详情页状态、举报入口与“购买跳购物车”；在 `brand-intro.js` 之后加载。
+- `api/config.php`、`api/README.md`：数据库连接与只读商品接口说明（默认 `huishi`，端口 3306）。
+
+加载顺序：`app.js → shop-api.js → catalog.js → experience.js → polish.js → brand-intro.js → detail.js`。
+样式顺序：`styles.css → experience.css → polish.css → brand-intro.css → catalog.css`。
+
+可见性：`sold` / `removed` 隐藏；`pending` 举报保留显示并加“被举报 · 待审核”角标；管理员驳回后恢复正常，通过或删除后隐藏。
+详情页“立即购买”加入购物车并跳转 `#cart`；“加入购物车”沿用原有购物袋逻辑。
+搜索为提交式（回车或点击放大镜）；桌面端搜索框在“我的购物车”右侧，手机端在集市标题下方。
+
+该版本使用 3 条演示数据；2026-11-20 已扩为 5 条并接入只读接口回退，见下节。
+
+## 2026-11-20 数据接入与浏览/详情完善
+
+- 新增 `shop-api.js`：HTTP 下请求 `api/products.php`、`api/product.php`；`file://` 或接口失败时回退演示数据。
+- 浏览页：物品类型、交付方式、价格、成色、分类、排序、分页、URL 状态、加载骨架、空态和失败重试；分类与数量来自接口 `facets`。
+- 详情页：接口取数、多图缩略图与放大、卖家、按面交/快递/线上交付切换的交付区块、库存与状态、举报入口。
+- 演示数据扩为 5 条（含 2 条虚拟物品、线上交付）。
+- 当前脚本顺序：`app.js → shop-api.js → catalog.js → experience.js → polish.js → brand-intro.js → detail.js`。
+- 接口启用方式见 `api/README.md`；两个接口都只执行 SELECT，不写数据库。
+
+## 2026-11-20 账号模块合并
+
+- 新增 `index.php`、`account.php`、`auth.php`、`auth.css`、`login.php`、`register.php`、`logout.php`：基于 `user` / `normal_user` / `administrator` 表实现注册、登录、会话和管理员权限。
+- `index.php` 在输出 `index.html` 前注入账号菜单，并设置 `body[data-account]`；`app.js` 据此按账号隔离本地购物车，访客点击加购/购买会跳转登录。
+- `admin.html` 改为跳转 `admin.php`；后台入口需要管理员账号。
+- 数据库脚本新增 `normal_user.student_number` 与 `product.item_condition`；只读商品接口会同时识别 `condition` / `item_condition`。
+- 账号安装与验收见 `../docs/账号模块.md`。
