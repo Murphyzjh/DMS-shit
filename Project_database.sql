@@ -10,6 +10,7 @@ CREATE TABLE user (
 
 CREATE TABLE normal_user (
     user_id INT PRIMARY KEY AUTO_INCREMENT,
+    student_number VARCHAR(80) UNIQUE,
     created_at DATETIME NOT NULL,
     FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE
 );
@@ -40,7 +41,7 @@ CREATE TABLE product (
     item_condition VARCHAR(20) NOT NULL,
     FOREIGN KEY (category_id) REFERENCES category(category_id),
     FOREIGN KEY (user_id) REFERENCES user(user_id),
-    CHECK(status IN ('available','removed','sold','reserved') and )
+    CHECK(status IN ('available','removed','sold','reserved'))
 );
 
 
@@ -63,7 +64,7 @@ CREATE TABLE cart (
     last_update DATETIME NOT NULL,
 
     
-    FOREIGN KEY (user_id) REFERENCES user(user_id),
+    FOREIGN KEY (user_id) REFERENCES user(user_id)
     
    
 );
@@ -451,6 +452,7 @@ AND (
 END |
 DELIMITER ;
 
+DELIMITER |
 CREATE TRIGGER trg_order_after_insert_reserve
 AFTER INSERT ON `order`
 FOR EACH ROW
@@ -463,6 +465,7 @@ BEGIN
 END |
 DELIMITER ;
 
+DELIMITER |
 CREATE TRIGGER trg_order_after_cancel_release
 AFTER UPDATE ON `order`
 FOR EACH ROW
@@ -482,6 +485,7 @@ BEGIN
 END |
 DELIMITER ;
 
+DELIMITER |
 CREATE TRIGGER trg_payment_before_insert
 BEFORE INSERT ON payment
 FOR EACH ROW
