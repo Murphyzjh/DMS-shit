@@ -1,12 +1,29 @@
 function productAsset(type){return 'assets/'+type+(['books','headphones','lamp'].includes(type)?'-cutout.png':'.jpg')}
 const products=[{id:1,name:'头戴式无线耳机',seller:'阿澄同学',place:'北区 · 图书馆',price:680,condition:'九成新',type:'headphones',bg:'#e7e0d5'},{id:2,name:'英文诗集 · Milk and Honey',seller:'小林的书架',place:'南区 · 学生活动中心',price:58,condition:'保存完好',type:'books',bg:'#e7e9de'},{id:3,name:'灰色可调节阅读台灯',seller:'周末慢一点',place:'北区 · 宿舍楼下',price:85,condition:'九五新',type:'lamp',bg:'#f0dfcb'}];
-const app=document.querySelector('#app');let cart=[1,2,3],selected=new Set(cart),order=null,method='wallet',busy=false,result='',delivery='meet';
-try{const saved=JSON.parse(localStorage.getItem('shijian-cart-v1'));if(Array.isArray(saved)){cart=[...new Set(saved.filter(id=>products.some(p=>p.id===id)))];selected=new Set(cart)}}catch{}
+const account = document.body.dataset.account;
+const cartStorageKey = account ? `huishi-cart-v1-${account}` : 'shijian-cart-v1';
+if (account === 'guest') {
+  const goToLogin = () => location.replace('login.php');
+  const checkRoute = () => {
+    if (['#cart', '#checkout', '#pay', '#success'].includes(location.hash)) goToLogin();
+  };
+  checkRoute();
+  window.addEventListener('hashchange', checkRoute);
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-add], [data-buy], a[href="#cart"]')) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      goToLogin();
+    }
+  }, true);
+}
+const app=document.querySelector('#app');let cart=account ? [] : [1,2,3],selected=new Set(cart),order=null,method='wallet',busy=false,result='',delivery='meet';
+try{const saved=JSON.parse(account === 'guest' ? 'null' : localStorage.getItem(cartStorageKey));if(Array.isArray(saved)){cart=[...new Set(saved.filter(id=>products.some(p=>p.id===id)))];selected=new Set(cart)}}catch{}
 const money=n=>'¥'+n.toFixed(2);const byId=id=>products.find(p=>p.id===id);const sum=ids=>ids.reduce((n,id)=>n+byId(id).price,0);const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const photos={headphones:'photo-1546435770-a3e426bf472b',books:'photo-1544947950-fa07a98d237f',lamp:'photo-1507473885765-e6ed057f782c'};
 function art(p){return `<div class="art"><img src="${productAsset(p.type)}" alt="${p.name}（风格示意照片）" loading="lazy"></div>`}
 let category='all',sort='default',removed=null;
-function save(){try{localStorage.setItem('shijian-cart-v1',JSON.stringify(cart))}catch{}document.querySelector('#count').textContent=cart.length}
+function save(){try{if (account !== 'guest') localStorage.setItem(cartStorageKey,JSON.stringify(cart))}catch{}document.querySelector('#count').textContent=cart.length}
 function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display='none',2500)}
 function steps(active){return `<div class="steps" aria-label="结算进度">${['购物车','确认订单','支付'].map((name,i)=>`<span class="step ${active===i+1?'active':active>i+1?'done':''}" ${active===i+1?'aria-current="step"':''}><span class="step-number">${active>i+1?'✓':i+1}</span>${name}</span>`).join('<span class="step-line"></span>')}</div>`}
 function summary(ids,button){return `<aside class="panel summary"><div class="summary-heading"><h2>结算明细</h2><span>SUMMARY</span></div><div class="row"><span>商品金额（${ids.length} 件）</span><span>${money(sum(ids))}</span></div><div class="row"><span>面交费用</span><span class="free">免费</span></div><div class="row total"><span>合计</span><strong>${money(sum(ids))}</strong></div>${button}<div class="summary-foot"><span>↔ 校园面交</span><span>数量固定为 1</span></div><p class="note">加入购物车不预留商品，以提交订单时的状态为准。</p></aside>`}

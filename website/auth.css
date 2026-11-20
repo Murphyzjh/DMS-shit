@@ -1,0 +1,85 @@
+.account-page {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  background: #f7f6f0;
+  color: #191919;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+.account-card {
+  box-sizing: border-box;
+  width: min(440px, calc(100% - 32px));
+  margin: 24px auto;
+  padding: clamp(24px, 6vw, 44px);
+  border-radius: 20px;
+  background: #fff;
+}
+.account-brand, .account-menu {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.account-brand { color: inherit; text-decoration: none; font-weight: 750; }
+.account-card h1 { margin: 20px 0; }
+.account-card form, .account-card label { display: grid; gap: 8px; }
+.account-card form { gap: 14px; }
+.account-card input {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid #a39b91;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font: inherit;
+}
+.account-card button, .account-menu button {
+  border: 0;
+  border-radius: 999px;
+  background: #eb5e0b;
+  color: #191919;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 8px 14px;
+}
+.account-links { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 20px; }
+.account-links a, .account-error { color: #a33406; }
+.account-menu { flex-wrap: wrap; justify-content: flex-end; font-size: 0.8rem; }
+.account-menu form { margin: 0; }
+.account-menu a { color: inherit; }
+.account-name { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 620px) { .account-name { display: none; } }
+
+.register-page {
+  background: radial-gradient(ellipse at top, #ffe4cf, transparent 65%), #f7f6f0;
+}
+.register-page .account-card {
+  box-shadow: 0 16px 48px #763b1b1a;
+}
+.register-page label small { color: #67594f; }
+.register-page input:focus {
+  outline: 2px solid #a33406;
+  outline-offset: 2px;
+}
+.register-page button:hover { background: #ff8036; }
+@media (prefers-reduced-motion: no-preference) {
+  .register-page .account-card { animation: register-enter 420ms ease-out both; }
+  .register-page form label, .register-page form button {
+    animation: register-enter 360ms 100ms ease-out backwards;
+  }
+  .register-page form label:nth-of-type(2) { animation-delay: 145ms; }
+  .register-page form label:nth-of-type(3) { animation-delay: 190ms; }
+  .register-page form label:nth-of-type(4) { animation-delay: 235ms; }
+  .register-page form label:nth-of-type(5) { animation-delay: 280ms; }
+  .register-page form button { animation-delay: 325ms; }
+  .register-page input, .register-page button {
+    transition: box-shadow 180ms ease, background-color 180ms ease, transform 180ms ease;
+  }
+  .register-page input:focus { box-shadow: 0 0 0 5px #eb5e0b26; }
+  .register-page button:active { transform: scale(.98); }
+}
+@keyframes register-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
