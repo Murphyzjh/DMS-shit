@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <rect width="800" height="800" fill="#efece4"/>
+  <rect x="210" y="150" width="380" height="500" rx="18" fill="#fffdf8" stroke="#e3ded2" stroke-width="3"/>
+  <path d="M470 150h120v120H470z" fill="#f3e3d5"/>
+  <path d="M470 270h120L470 150z" fill="#e7d3c1"/>
+  <rect x="260" y="330" width="220" height="16" rx="8" fill="#d9d2c4"/>
+  <rect x="260" y="380" width="280" height="14" rx="7" fill="#e6e1d6"/>
+  <rect x="260" y="420" width="240" height="14" rx="7" fill="#e6e1d6"/>
+  <rect x="260" y="460" width="270" height="14" rx="7" fill="#e6e1d6"/>
+  <rect x="260" y="520" width="92" height="36" rx="18" fill="#e95c16"/>
+  <text x="306" y="545" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">PDF</text>
+  <text x="400" y="735" font-family="Arial, sans-serif" font-size="22" letter-spacing="4" fill="#a9a294" text-anchor="middle">DIGITAL NOTES</text>
+</svg>

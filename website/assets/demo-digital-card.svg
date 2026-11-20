@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <rect width="800" height="800" fill="#e9e5db"/>
+  <rect x="160" y="230" width="480" height="310" rx="26" fill="#1d1c1a"/>
+  <circle cx="642" cy="272" r="14" fill="#e95c16"/>
+  <text x="205" y="330" font-family="Arial, sans-serif" font-size="26" letter-spacing="6" fill="#c9c2b3">MEMBERSHIP</text>
+  <text x="205" y="430" font-family="Arial, sans-serif" font-size="82" font-weight="700" fill="#fff">VIP</text>
+  <text x="205" y="485" font-family="Arial, sans-serif" font-size="24" letter-spacing="3" fill="#e9a479">30 DAYS / DIGITAL</text>
+  <text x="400" y="660" font-family="Arial, sans-serif" font-size="22" letter-spacing="4" fill="#a9a294" text-anchor="middle">ONLINE DELIVERY</text>
+</svg>
