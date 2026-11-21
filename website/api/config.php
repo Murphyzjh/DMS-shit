@@ -1,10 +1,7 @@
 <?php
 /**
- * Read-only database configuration for api/products.php and api/product.php.
- *
- * Fill in the shared database name when the schema and sample data are ready.
- * The browse/search pages fall back to demo data while this is empty or the
- * API is unreachable, so the static site keeps working.
+ * Shared database defaults for the web pages and APIs.
+ * HUISHI_DB_DSN, HUISHI_DB_USER and HUISHI_DB_PASSWORD override these defaults.
  *
  * Keep real passwords out of the repository.
  */

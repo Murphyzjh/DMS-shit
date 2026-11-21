@@ -30,8 +30,7 @@ function login_query_notice(): string
 {
     $milliseconds = $_SESSION['login_query_ms'] ?? null;
     unset($_SESSION['login_query_ms']);
-    return $milliseconds === null ? '' : '<p role="status">'
-        . timing_badge($milliseconds, 2000.0, '登录查询耗时') . '</p>';
+    return $milliseconds === null ? '' : timing_badge($milliseconds, 2000.0, '登录查询耗时');
 }
 
 /**

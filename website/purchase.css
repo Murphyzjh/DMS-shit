@@ -1,7 +1,4 @@
-/* Server-backed purchase pages: timing badge, order list, invalid cart rows. */
-.query-time{display:block;margin-top:14px;font-size:11px;color:#8a877e;text-align:right;letter-spacing:.2px}
-.query-time.slow{color:#c2410c;font-weight:600}
-
+/* Server-backed purchase pages. */
 .cart-item.cart-invalid{opacity:.62}
 .cart-item.cart-invalid .art img{filter:grayscale(1)}
 .cart-item.cart-invalid .item-amount .price{color:#8a877e}

@@ -4,6 +4,8 @@ declare(strict_types=1);
 require __DIR__ . '/bootstrap.php';
 
 $pdo = db();
+$started = timing_start();
+[$typeSql, $fulfillmentSql] = catalogue_types($pdo);
 
 $q = param('q');
 $category = param('category', 'all');
@@ -21,8 +23,6 @@ $conditionColumn = column_exists($pdo, 'product', 'condition')
     : (column_exists($pdo, 'product', 'item_condition') ? 'item_condition' : null);
 
 $has = [
-    'item_type' => column_exists($pdo, 'product', 'item_type'),
-    'fulfillment' => column_exists($pdo, 'product', 'fulfillment'),
     'condition' => $conditionColumn !== null,
     'stock' => column_exists($pdo, 'product', 'stock'),
     'meetup_area' => column_exists($pdo, 'product', 'meetup_area'),
@@ -33,7 +33,7 @@ $has = [
 /**
  * Build the shared WHERE clause. $skip lets facet queries ignore one dimension.
  */
-$build = static function (array $skip = []) use ($has, $conditionColumn, $q, $category, $type, $fulfill, $condition, $min, $max): array {
+$build = static function (array $skip = []) use ($has, $typeSql, $fulfillmentSql, $conditionColumn, $q, $category, $type, $fulfill, $condition, $min, $max): array {
     $where = ["p.status IN ('available','reserved')"];
     $params = [];
 
@@ -52,24 +52,12 @@ $build = static function (array $skip = []) use ($has, $conditionColumn, $q, $ca
         $params[] = (int) $category;
     }
     if (empty($skip['type']) && ($type === 'physical' || $type === 'virtual')) {
-        if ($has['item_type']) {
-            $where[] = 'p.item_type = ?';
-            $params[] = $type;
-        } elseif ($type === 'virtual') {
-            $where[] = '1 = 0';
-        }
+        $where[] = "($typeSql) = ?";
+        $params[] = $type;
     }
     if (empty($skip['fulfill']) && $fulfill !== '' && $fulfill !== 'all') {
-        if ($has['fulfillment']) {
-            $where[] = 'p.fulfillment = ?';
-            $params[] = $fulfill;
-        } elseif ($fulfill === 'shipping') {
-            $where[] = 'p.requires_shipping = 1';
-        } elseif ($fulfill === 'meetup') {
-            $where[] = 'p.requires_shipping = 0';
-        } else {
-            $where[] = '1 = 0';
-        }
+        $where[] = "($fulfillmentSql) = ?";
+        $params[] = $fulfill;
     }
     if (empty($skip['condition']) && $condition !== '' && $condition !== 'all') {
         if ($has['condition']) {
@@ -118,7 +106,9 @@ $bindAll($countStmt, $whereParams);
 $countStmt->execute();
 $total = (int) $countStmt->fetchColumn();
 
-$sql = 'SELECT p.*, c.name AS category_name, u.nickname AS seller_name,
+$sql = "SELECT p.*, c.name AS category_name, u.nickname AS seller_name,
+        $typeSql AS catalogue_type, $fulfillmentSql AS catalogue_fulfillment,"
+    . '
         (SELECT pi.image_id FROM product_image pi
           WHERE pi.product_id = p.product_id
           ORDER BY pi.is_cover DESC, pi.sort_order ASC LIMIT 1) AS cover_id,
@@ -149,10 +139,8 @@ $items = array_map(static function (array $row) use ($has): array {
         'categoryId' => (int) $row['category_id'],
         'categoryName' => (string) ($row['category_name'] ?? '其他'),
         'seller' => (string) ($row['seller_name'] ?? '卖家'),
-        'itemType' => $has['item_type'] ? (string) ($row['item_type'] ?? 'physical') : 'physical',
-        'fulfillment' => $has['fulfillment']
-            ? (string) ($row['fulfillment'] ?? 'meetup')
-            : (!empty($row['requires_shipping']) ? 'shipping' : 'meetup'),
+        'itemType' => $row['catalogue_type'],
+        'fulfillment' => $row['catalogue_fulfillment'],
         'condition' => $has['condition'] ? (string) ($row[$conditionColumn] ?? '') : '',
         'stock' => $has['stock'] ? max(0, (int) $row['stock']) : 1,
         'place' => $has['meetup_area'] ? (string) ($row['meetup_area'] ?? '') : '',
@@ -186,39 +174,18 @@ $categories = array_map(static fn(array $row): array => [
 ], $categories);
 
 [$typeWhere, $typeParams] = $build(['type' => true]);
-if ($has['item_type']) {
-    $types = $runFacet(
-        'SELECT p.item_type AS value, COUNT(*) AS count' . $joins
-        . ' WHERE ' . $typeWhere . ' GROUP BY p.item_type',
-        $typeParams
-    );
-    $types = array_map(static fn(array $row): array => ['value' => (string) $row['value'], 'count' => (int) $row['count']], $types);
-} else {
-    $types = [['value' => 'physical', 'count' => $total]];
-}
+$types = $runFacet(
+    "SELECT $typeSql AS value, COUNT(*) AS count" . $joins . " WHERE $typeWhere GROUP BY value",
+    $typeParams
+);
+$types = array_map(static fn(array $row): array => ['value' => $row['value'], 'count' => (int) $row['count']], $types);
 
 [$fulfillWhere, $fulfillParams] = $build(['fulfill' => true]);
-if ($has['fulfillment']) {
-    $fulfillments = $runFacet(
-        'SELECT p.fulfillment AS value, COUNT(*) AS count' . $joins
-        . ' WHERE ' . $fulfillWhere . ' GROUP BY p.fulfillment',
-        $fulfillParams
-    );
-    $fulfillments = array_map(static fn(array $row): array => ['value' => (string) $row['value'], 'count' => (int) $row['count']], $fulfillments);
-} else {
-    $fulfillAllStmt = $pdo->prepare('SELECT COUNT(*)' . $joins . ' WHERE ' . $fulfillWhere);
-    $bindAll($fulfillAllStmt, $fulfillParams);
-    $fulfillAllStmt->execute();
-    $fulfillTotal = (int) $fulfillAllStmt->fetchColumn();
-    $shippingCount = (int) ($runFacet(
-        'SELECT COUNT(*) AS count' . $joins . ' WHERE ' . $fulfillWhere . ' AND p.requires_shipping = 1',
-        $fulfillParams
-    )[0]['count'] ?? 0);
-    $fulfillments = [
-        ['value' => 'meetup', 'count' => max(0, $fulfillTotal - $shippingCount)],
-        ['value' => 'shipping', 'count' => $shippingCount],
-    ];
-}
+$fulfillments = $runFacet(
+    "SELECT $fulfillmentSql AS value, COUNT(*) AS count" . $joins . " WHERE $fulfillWhere GROUP BY value",
+    $fulfillParams
+);
+$fulfillments = array_map(static fn(array $row): array => ['value' => $row['value'], 'count' => (int) $row['count']], $fulfillments);
 
 if ($has['condition']) {
     [$conditionWhere, $conditionParams] = $build(['condition' => true]);
@@ -238,6 +205,7 @@ $priceRow = $runFacet('SELECT MIN(p.price) AS min, MAX(p.price) AS max' . $joins
 
 send_json([
     'ok' => true,
+    'ms' => timing_ms($started),
     'items' => $items,
     'total' => $total,
     'page' => $page,

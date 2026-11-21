@@ -4,6 +4,8 @@ declare(strict_types=1);
 require __DIR__ . '/bootstrap.php';
 
 $pdo = db();
+$started = timing_start();
+[$typeSql, $fulfillmentSql] = catalogue_types($pdo);
 $id = int_param('id');
 if ($id === null || $id <= 0) {
     fail('缺少商品编号。', 400);
@@ -14,8 +16,6 @@ $conditionColumn = column_exists($pdo, 'product', 'condition')
     : (column_exists($pdo, 'product', 'item_condition') ? 'item_condition' : null);
 
 $has = [
-    'item_type' => column_exists($pdo, 'product', 'item_type'),
-    'fulfillment' => column_exists($pdo, 'product', 'fulfillment'),
     'condition' => $conditionColumn !== null,
     'stock' => column_exists($pdo, 'product', 'stock'),
     'meetup_area' => column_exists($pdo, 'product', 'meetup_area'),
@@ -29,7 +29,9 @@ if ($has['deleted_at']) {
 }
 $where[] = "NOT EXISTS (SELECT 1 FROM report r2 WHERE r2.product_id = p.product_id AND r2.status = 'approved')";
 
-$sql = 'SELECT p.*, c.name AS category_name, u.nickname AS seller_name,
+$sql = "SELECT p.*, c.name AS category_name, u.nickname AS seller_name,
+        $typeSql AS catalogue_type, $fulfillmentSql AS catalogue_fulfillment,"
+    . '
         (SELECT COUNT(*) FROM report r
           WHERE r.product_id = p.product_id AND r.status = \'pending\') AS pending_reports
         FROM product p
@@ -63,6 +65,7 @@ $images = array_map(static function (array $img): array {
 $pending = (int) ($row['pending_reports'] ?? 0);
 send_json([
     'ok' => true,
+    'ms' => timing_ms($started),
     'item' => [
         'id' => (int) $row['product_id'],
         'name' => (string) $row['title'],
@@ -72,10 +75,8 @@ send_json([
         'categoryId' => (int) $row['category_id'],
         'categoryName' => (string) ($row['category_name'] ?? '其他'),
         'seller' => (string) ($row['seller_name'] ?? '卖家'),
-        'itemType' => $has['item_type'] ? (string) ($row['item_type'] ?? 'physical') : 'physical',
-        'fulfillment' => $has['fulfillment']
-            ? (string) ($row['fulfillment'] ?? 'meetup')
-            : (!empty($row['requires_shipping']) ? 'shipping' : 'meetup'),
+        'itemType' => $row['catalogue_type'],
+        'fulfillment' => $row['catalogue_fulfillment'],
         'condition' => $has['condition'] ? (string) ($row[$conditionColumn] ?? '') : '',
         'stock' => $has['stock'] ? max(0, (int) $row['stock']) : 1,
         'place' => $has['meetup_area'] ? (string) ($row['meetup_area'] ?? '') : '',

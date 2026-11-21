@@ -30,6 +30,7 @@ if ($user['role'] !== 'administrator') {
   <link rel="stylesheet" href="experience.css">
   <link rel="stylesheet" href="admin.css">
   <link rel="stylesheet" href="auth.css">
+  <link rel="stylesheet" href="timing.css">
   <script src="admin.js" defer></script>
 </head>
 <body class="admin-page">
@@ -52,7 +53,7 @@ if ($user['role'] !== 'administrator') {
     </div>
   </header>
   <main class="admin-main" id="admin-content" tabindex="-1">
-    <?= login_query_notice() ?>
+    <div class="timing-corner" role="status"><?= login_query_notice() ?></div>
     <div class="admin-intro">
       <div>
         <h1>管理后台</h1>

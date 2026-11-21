@@ -10,10 +10,13 @@
 
   const csrf = boot.csrf || '';
   let cartItems = [];
-  let lastCartMs = 0;
-  let lastCheckoutMs = 0;
-  let lastPayMs = 0;
-  let lastOrdersMs = 0;
+  let placingOrder = false;
+  const timingLabels = {
+    'cart.php': '购物车查询耗时',
+    'checkout.php': '下单耗时',
+    'payment.php': '支付耗时',
+    'orders.php': '订单查询耗时'
+  };
 
   async function purchaseApi(file, options) {
     const settings = {
@@ -38,6 +41,15 @@
     }
     if (!response.ok || !data || data.ok === false) {
       throw new Error((data && data.error) || ('请求失败（HTTP ' + response.status + '）'));
+    }
+    if (!options?.background) {
+      const action = options?.body?.action;
+      const label = file === 'cart.php'
+        ? ({ add: '加入购物车耗时', remove: '移除商品耗时', clear_invalid: '清理购物车耗时' }[action] || timingLabels[file])
+        : file === 'orders.php'
+          ? ({ cancel: '取消订单耗时', complete: '确认收货耗时', delete: '删除记录耗时' }[action] || timingLabels[file])
+          : timingLabels[file];
+      window.showQueryTiming(data.ms, label, file === 'checkout.php' || action === 'add' ? 1000 : 2000);
     }
     return data;
   }
@@ -107,20 +119,10 @@
     });
   }
 
-  function appendTiming(ms, limit) {
-    if (!ms) return;
-    const previous = document.querySelector('.purchase-timing');
-    if (previous) previous.remove();
-    const line = document.createElement('p');
-    line.className = 'query-time purchase-timing ' + (ms <= (limit || 2000) ? 'ok' : 'slow');
-    line.textContent = '查询耗时 ' + Number(ms).toFixed(2) + ' ms';
-    app.appendChild(line);
-  }
-
-  async function loadCart(renderAfter) {
+  async function loadCart(renderAfter, background = !renderAfter && location.hash !== '#cart') {
     try {
-      const data = await purchaseApi('cart.php');
-      lastCartMs = data.ms || 0;
+      const data = await purchaseApi('cart.php', { background });
+
       syncFromItems(data.items || []);
       if (renderAfter) render();
     } catch (error) {
@@ -143,20 +145,7 @@
       }
     }
     markInvalidRows();
-    appendTiming(lastCartMs, 2000);
-  };
 
-  const baseRenderPay = renderPay;
-  renderPay = function () {
-    mergeCartProducts(cartItems);
-    baseRenderPay();
-    appendTiming(lastPayMs || lastCheckoutMs, lastPayMs ? 2000 : 1000);
-  };
-
-  const baseRenderSuccess = renderSuccess;
-  renderSuccess = function () {
-    baseRenderSuccess();
-    appendTiming(lastPayMs, 2000);
   };
 
   /* Add / remove / undo go through the server; the original UI still runs. */
@@ -169,7 +158,7 @@
     }
     purchaseApi('cart.php', { method: 'POST', body: { action: 'add', product_id: numericId } })
       .then(data => {
-        lastCartMs = data.ms || 0;
+
         syncFromItems(data.items || []);
         selected.add(numericId);
         baseAddToBag(numericId, button);
@@ -183,7 +172,7 @@
     const numericId = Number(id);
     purchaseApi('cart.php', { method: 'POST', body: { action: 'remove', product_id: numericId } })
       .then(data => {
-        lastCartMs = data.ms || 0;
+
         baseRemoveFromCart(numericId);
         syncFromItems(data.items || []);
         if (location.hash === '#cart') renderCart();
@@ -197,7 +186,7 @@
     const numericId = Number(removed.id);
     purchaseApi('cart.php', { method: 'POST', body: { action: 'add', product_id: numericId } })
       .then(data => {
-        lastCartMs = data.ms || 0;
+
         syncFromItems(data.items || []);
         baseUndoRemoval();
       })
@@ -240,9 +229,13 @@
       return;
     }
 
+    if (placingOrder) return;
+    const submit = event.submitter || event.target.querySelector('[type="submit"]');
+    placingOrder = true;
+    if (submit) submit.disabled = true;
     purchaseApi('checkout.php', { method: 'POST', body: payload })
       .then(data => {
-        lastCheckoutMs = data.ms || 0;
+
         const orders = data.orders || [];
         order = {
           ids: orders.map(item => item.product_id),
@@ -255,9 +248,14 @@
           paid: false,
           result: ''
         };
+        result = '';
         location.hash = 'pay';
       })
-      .catch(error => toast(error.message));
+      .catch(error => toast(error.message))
+      .finally(() => {
+        placingOrder = false;
+        if (submit) submit.disabled = false;
+      });
   }, true);
 
   document.addEventListener('click', event => {
@@ -269,12 +267,13 @@
       event.stopImmediatePropagation();
       const numericId = Number(buyButton.dataset.buyToCart);
       if (cart.includes(numericId)) {
+        selected.add(numericId);
         location.hash = 'cart';
         return;
       }
       purchaseApi('cart.php', { method: 'POST', body: { action: 'add', product_id: numericId } })
         .then(data => {
-          lastCartMs = data.ms || 0;
+
           syncFromItems(data.items || []);
           selected.add(numericId);
           location.hash = 'cart';
@@ -308,18 +307,16 @@
     busy = true;
     renderPay();
     try {
-      let ms = 0;
       for (const item of order.orders) {
-        const data = await purchaseApi('payment.php', {
+        await purchaseApi('payment.php', {
           method: 'POST',
           body: { order_id: item.order_id, method: method || 'wallet', outcome: 'success' }
         });
-        ms += data.ms || 0;
       }
-      lastPayMs = ms;
+
       order.paid = true;
       busy = false;
-      await loadCart(false);
+      await loadCart(false, true);
       location.hash = 'success';
     } catch (error) {
       busy = false;
@@ -329,22 +326,28 @@
   }
 
   function failOne() {
-    if (!order || !order.orders) return;
+    if (!order || !order.orders || busy) return;
+    busy = true;
+    renderPay();
     purchaseApi('payment.php', {
       method: 'POST',
       body: { order_id: order.orders[0].order_id, method: method || 'wallet', outcome: 'failed' }
     })
-      .then(data => {
-        lastPayMs = data.ms || 0;
+      .then(() => {
         result = 'failed';
-        renderPay();
         toast('模拟支付失败，可重试');
       })
-      .catch(error => toast(error.message));
+      .catch(error => toast(error.message))
+      .finally(() => {
+        busy = false;
+        if (location.hash === '#pay') renderPay();
+      });
   }
 
   function cancelAll() {
-    if (!order || !order.orders) return;
+    if (!order || !order.orders || busy) return;
+    busy = true;
+    renderPay();
     Promise.all(order.orders.map(item => purchaseApi('orders.php', {
       method: 'POST',
       body: { action: 'cancel', order_id: item.order_id }
@@ -353,10 +356,14 @@
         order = null;
         result = '';
         location.hash = 'cart';
-        loadCart(true);
+        loadCart(true, true);
         toast('订单已取消，购物车商品保留');
       })
-      .catch(error => toast(error.message));
+      .catch(error => toast(error.message))
+      .finally(() => {
+        busy = false;
+        if (location.hash === '#pay') renderPay();
+      });
   }
 
   const STATUS_LABEL = {
@@ -415,14 +422,18 @@
     renderCart();
   }, true);
 
-  async function renderOrdersPage() {
+  let ordersRequest = 0;
+  async function renderOrdersPage(existingOrders) {
+    if (location.hash !== '#orders') return;
+    const request = ++ordersRequest;
     document.body.dataset.page = 'orders';
     document.querySelectorAll('nav a').forEach(link => link.classList.toggle('nav-active', link.hash === '#orders'));
     app.innerHTML = '<h1>我的订单 <sup>MY ORDERS</sup></h1><p class="subtitle">查看订单状态，取消或删除已结束的订单记录。</p>';
     try {
-      const data = await purchaseApi('orders.php');
-      lastOrdersMs = data.ms || 0;
-      const orders = data.orders || [];
+      const data = existingOrders ? null : await purchaseApi('orders.php', { background: true });
+      if (request !== ordersRequest || location.hash !== '#orders') return;
+      if (data) window.showQueryTiming(data.ms, timingLabels['orders.php']);
+      const orders = existingOrders || data.orders || [];
       lastOrders = orders;
       orders.forEach(item => {
         const id = Number(item.product_id);
@@ -447,8 +458,9 @@
       } else {
         app.insertAdjacentHTML('beforeend', '<div class="order-list">' + orders.map(orderCard).join('') + '</div>');
       }
-      appendTiming(lastOrdersMs, 2000);
+
     } catch (error) {
+      if (request !== ordersRequest || location.hash !== '#orders') return;
       app.insertAdjacentHTML('beforeend', '<div class="panel order-empty"><h2>订单加载失败</h2><p>' + escapeHTML(error.message) + '</p><a class="primary" href="#browse">返回集市</a></div>');
     }
   }
@@ -480,7 +492,7 @@
     if (cancelButton) {
       event.preventDefault();
       purchaseApi('orders.php', { method: 'POST', body: { action: 'cancel', order_id: Number(cancelButton.dataset.orderCancel) } })
-        .then(() => renderOrdersPage())
+        .then(data => renderOrdersPage(data.orders))
         .catch(error => toast(error.message));
       return;
     }
@@ -488,7 +500,7 @@
     if (completeButton) {
       event.preventDefault();
       purchaseApi('orders.php', { method: 'POST', body: { action: 'complete', order_id: Number(completeButton.dataset.orderComplete) } })
-        .then(() => renderOrdersPage())
+        .then(data => renderOrdersPage(data.orders))
         .catch(error => toast(error.message));
       return;
     }
@@ -496,7 +508,7 @@
     if (deleteButton) {
       event.preventDefault();
       purchaseApi('orders.php', { method: 'POST', body: { action: 'delete', order_id: Number(deleteButton.dataset.orderDelete) } })
-        .then(() => renderOrdersPage())
+        .then(data => renderOrdersPage(data.orders))
         .catch(error => toast(error.message));
     }
   }, true);

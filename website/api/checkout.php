@@ -36,6 +36,9 @@ if (count($ids) > 20) {
 if ($contactName === '' || $contactPhone === '') {
     purchase_fail('请填写联系人和联系电话。', 422);
 }
+if (!preg_match('/\A[0-9 +()\-]{6,20}\z/', $contactPhone)) {
+    purchase_fail('联系电话格式不正确。', 422);
+}
 if (mb_strlen($contactName) > 30 || mb_strlen($contactPhone) > 20 || mb_strlen($meetupPlace) > 100 || mb_strlen($message) > 200) {
     purchase_fail('联系信息过长。', 422);
 }

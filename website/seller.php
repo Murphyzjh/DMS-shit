@@ -335,6 +335,7 @@ function seller_tab_url(string $tab, array $extra = []): string
 <link rel="stylesheet" href="polish.css">
 <link rel="stylesheet" href="brand-intro.css">
 <link rel="stylesheet" href="auth.css">
+<link rel="stylesheet" href="timing.css">
 <link rel="stylesheet" href="role-switch.css">
 <link rel="stylesheet" href="seller.css">
 <link rel="stylesheet" href="seller-motion.css">
@@ -365,7 +366,6 @@ function seller_tab_url(string $tab, array $extra = []): string
 </header>
 <div class="announcement">会拾卖家中心 <span> / </span> 发布闲置，让好物遇见下一位主人</div>
 <main class="seller-main">
-  <?= login_query_notice() ?>
   <?php if ($flash !== ''): ?><p class="notice" role="status"><?= escape($flash) ?></p><?php endif; ?>
 
   <?php if ($tab === 'publish' || ($tab === 'edit' && $editProduct)): ?>
@@ -478,7 +478,10 @@ function seller_tab_url(string $tab, array $extra = []): string
     <?php endif; ?>
   <?php endif; ?>
 
-  <?= timing_badge(timing_ms($pageStarted)) ?>
+  <div class="timing-corner" role="status">
+    <?= login_query_notice() ?>
+    <?= timing_badge(timing_ms($pageStarted), 2000.0, '卖家页面处理耗时') ?>
+  </div>
 </main>
 <script src="seller-motion.js" defer></script>
 </body>

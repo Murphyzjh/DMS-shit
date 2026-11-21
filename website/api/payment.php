@@ -55,6 +55,25 @@ try {
     if (!$order) {
         throw new RuntimeException('订单不存在。');
     }
+    if ($outcome === 'success' && in_array($order['status'], ['paid', 'awaiting_meetup', 'completed'], true)) {
+        $previous = $pdo->prepare("SELECT payment_id, method FROM payment WHERE order_id = ? AND status = 'success'");
+        $previous->execute([$orderId]);
+        $paid = $previous->fetch();
+        if ($paid) {
+            $pdo->commit();
+            purchase_out([
+                'ok' => true,
+                'payment_id' => (int) $paid['payment_id'],
+                'order_id' => $orderId,
+                'order_no' => (string) $order['order_no'],
+                'payment_status' => 'success',
+                'order_status' => (string) $order['status'],
+                'amount' => (float) $order['unit_price'],
+                'method' => (string) $paid['method'],
+                'ms' => timing_ms($started),
+            ]);
+        }
+    }
     if ((string) $order['status'] !== 'pending_payment') {
         throw new RuntimeException('只有待支付的订单可以继续支付。');
     }

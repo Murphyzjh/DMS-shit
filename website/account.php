@@ -101,13 +101,13 @@ $title = $register ? '注册' : '登录';
   <title><?= $title ?> · 会拾</title>
   <link rel="icon" href="assets/huishi-logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="auth.css">
+  <link rel="stylesheet" href="timing.css">
 </head>
 <body class="account-page<?= $register ? ' register-page' : '' ?>">
   <main class="account-card">
     <a class="account-brand" href="index.php"><img src="assets/huishi-logo.svg" width="40" height="40" alt="">会拾</a>
     <h1><?= $title ?></h1>
     <?php if ($error !== ''): ?><p class="account-error" role="alert"><?= escape($error) ?></p><?php endif; ?>
-    <?php if ($loginQueryMs !== null): ?><p role="status"><?= timing_badge($loginQueryMs, 2000.0, '登录查询耗时') ?></p><?php endif; ?>
     <?php if ($success): ?><p role="status">注册成功，请登录。</p><?php endif; ?>
     <form method="post" action="<?= $register ? 'register.php' : 'login.php' ?>">
       <input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>">
@@ -124,8 +124,9 @@ $title = $register ? '注册' : '登录';
     </form>
     <div class="account-links">
       <a href="<?= $register ? 'login.php' : 'register.php' ?>"><?= $register ? '已有账号，去登录' : '还没有账号，去注册' ?></a>
-      <a href="index.php">返回集市</a>
+      <a href="index.php#browse" class="guest-entry">游客浏览</a>
     </div>
   </main>
+  <?php if ($loginQueryMs !== null): ?><div class="timing-corner" role="status"><?= timing_badge($loginQueryMs, 2000.0, '登录查询耗时') ?></div><?php endif; ?>
 </body>
 </html>

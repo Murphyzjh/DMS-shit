@@ -6,7 +6,7 @@
   const CFG = window.HUISHI_CONFIG = Object.assign({
     apiBase: 'api',
     pageSize: 12,
-    allowFallback: true
+    allowFallback: !window.HUISHI_BOOT
   }, window.HUISHI_CONFIG || {});
 
   const apiState = { live: false, unavailable: false, warned: false };
@@ -154,7 +154,8 @@
   }
 
   function canUseApi() {
-    return !!CFG.apiBase && location.protocol !== 'file:' && !/[?&]demo=1/.test(location.search) && !apiState.unavailable;
+    const demo = /[?&]demo=1/.test(location.search) && !window.HUISHI_BOOT;
+    return !!CFG.apiBase && location.protocol !== 'file:' && !demo && !apiState.unavailable;
   }
 
   async function apiGet(file, params) {
@@ -198,6 +199,7 @@
         return {
           ok: true,
           items,
+          ms: data.ms,
           total: Number(data.total) || items.length,
           page: Number(data.page) || 1,
           pageSize: Number(data.pageSize) || CFG.pageSize,
@@ -222,6 +224,7 @@
       try {
         const data = await apiGet('product.php', { id: numeric });
         const item = normalizeProduct(data.item || data);
+        item.queryMs = data.ms;
         mergeProduct(item);
         detailCache.set(numeric, item);
         return item;

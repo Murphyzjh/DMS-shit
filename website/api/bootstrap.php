@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
+require_once __DIR__ . '/../auth.php';
+require_once __DIR__ . '/../timing.php';
 
 /**
  * Shared read-only API helpers.
@@ -36,39 +38,6 @@ function int_param(string $key, ?int $default = null): ?int
     return (int) $_GET[$key];
 }
 
-function db(): PDO
-{
-    static $pdo = null;
-    if ($pdo instanceof PDO) {
-        return $pdo;
-    }
-
-    $config = require __DIR__ . '/config.php';
-    if (empty($config['name'])) {
-        fail('数据库尚未配置，请先在 api/config.php 填写库名。', 500);
-    }
-
-    $dsn = sprintf(
-        'mysql:host=%s;port=%d;dbname=%s;charset=%s',
-        $config['host'],
-        (int) $config['port'],
-        $config['name'],
-        $config['charset'] ?? 'utf8mb4'
-    );
-
-    try {
-        $pdo = new PDO($dsn, $config['user'], $config['pass'], [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
-        ]);
-    } catch (Throwable $e) {
-        fail('数据库连接失败。', 500);
-    }
-
-    return $pdo;
-}
-
 function image_value($path, string $mime = 'image/jpeg'): string
 {
     $path = (string) $path;
@@ -100,6 +69,21 @@ function column_exists(PDO $pdo, string $table, string $column): bool
     return $cache[$key] = ((int) $stmt->fetchColumn()) > 0;
 }
 
+/** Catalogue classification for schemas that store virtual goods by category. */
+function catalogue_types(PDO $pdo): array
+{
+    $type = column_exists($pdo, 'product', 'item_type')
+        ? "COALESCE(p.item_type, 'physical')"
+        : "CASE WHEN c.name = '虚拟物品' THEN 'virtual' ELSE 'physical' END";
+    $defaultFulfillment = "CASE WHEN ($type) = 'virtual' THEN 'digital'
+                                WHEN p.requires_shipping = 1 THEN 'shipping' ELSE 'meetup' END";
+    $fulfillment = column_exists($pdo, 'product', 'fulfillment')
+        ? "COALESCE(p.fulfillment, $defaultFulfillment)"
+        : $defaultFulfillment;
+    return [$type, $fulfillment];
+}
+
 set_exception_handler(static function (Throwable $e): void {
+    error_log($e->getMessage());
     fail('服务器处理请求时出错。', 500);
 });
