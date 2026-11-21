@@ -8,7 +8,7 @@
 return [
     'host'    => '127.0.0.1',
     'port'    => 3306, // reserved port; align with XAMPP or the local MySQL instance
-    'name'    => 'huishi', // shared database name; auth.php also defaults to huishi
+    'name'    => 'huishi_en_integrated', // shared database name for all PHP modules
     'user'    => 'root',
     'pass'    => '',
     'charset' => 'utf8mb4',

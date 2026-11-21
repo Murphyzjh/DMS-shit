@@ -1,5 +1,6 @@
 # DMS-shit · 会拾校园二手平台
 
+
 COMP3013 团队项目。当前提供校园集市、卖家中心和管理员后台，涵盖买家/卖家顶部身份切换、商品浏览、搜索筛选、购物车、模拟结算、卖家发布/订单，以及账号、商品、举报和订单管理。
 
 ## 打开项目
@@ -64,7 +65,7 @@ COMP3013 团队项目。当前提供校园集市、卖家中心和管理员后�
 | `website/seller-motion.css` / `seller-motion.js` | 卖家中心动效层，支持减少动态效果设置 |
 | `website/role-switch.css` | 买家/卖家顶部身份切换控件样式 |
 | `website/api/image.php` | 输出 product_image 中的 BLOB 图片 |
-| `Project_database.sql` | 数据库建表脚本（含 `student_number`、`item_condition`、约束与触发器），不包含样例数据 |
+| `Project_database.sql` | Huishi Integrated schema, data, constraints and triggers |
 | `migrations/` | 增量迁移脚本 |
 | `scripts/` | 管理员账号创建，以及购买/卖家流程的回归检查脚本 |
 | `docs/账号模块.md` | PHP 账号模块安装、验收说明 |
