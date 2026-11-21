@@ -22,7 +22,7 @@
 
 ## 管理员后台
 
-`admin.php` 使用数据库账号并校验管理员权限，复用 `styles.css`、`experience.css`、`admin.css`、`auth.css` 和 Logo；`admin.html` 仅作为跳转到 `admin.php` 的入口。后台业务数据（举报、商品、订单）仍是独立演示数据，变更保存在当前浏览器，不影响集市搜索与详情逻辑。
+`admin.php` 使用数据库账号并校验管理员权限，复用 `styles.css`、`experience.css`、`admin.css`、`auth.css` 和 Logo；`admin.html` 在站内跳转到 `admin.php`，本地文件打开时提供 PHP 服务入口链接。后台通过 `api/admin.php` 查询并更新数据库，搜索、筛选、详情和管理操作的响应带有 PHP 测得的 SQL 耗时。商品详情的举报由 `api/report.php` 写入数据库。
 
 ## 视觉与动画
 
@@ -42,7 +42,7 @@
 - catalog.css / catalog.js：搜索框、类型/交付/价格/成色筛选、分页、状态角标及可见性规则。
 - detail.js：详情页状态、举报入口与购买跳购物车。
 - account.php / auth.php / auth.css / login.php / register.php / logout.php：注册、登录、会话与账号菜单。
-- admin.php / admin.css / admin.js：管理员后台页面、样式与演示数据。
+- admin.php / admin.css / admin.js：管理员后台页面、样式与接口交互。
 - purchase-db.js / purchase.css：服务端购物车、下单、支付和“我的订单”页；无 PHP 时自动回退演示。
 - api/cart.php、api/checkout.php、api/payment.php、api/orders.php：购买模块写库接口，均返回 `ms` 计时。
 - api/_purchase.php：购买接口共用的会话、CSRF、JSON 和购物车查询。

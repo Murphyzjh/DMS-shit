@@ -451,7 +451,7 @@ AND (
 END |
 DELIMITER ;
 
-DELIMITER|
+DELIMITER |
 CREATE TRIGGER trg_order_after_insert_reserve
 AFTER INSERT ON `order`
 FOR EACH ROW

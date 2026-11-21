@@ -5,7 +5,9 @@ require __DIR__ . '/auth.php';
 require __DIR__ . '/timing.php';
 startAuth();
 try {
+    $authStarted = timing_start();
     $user = currentUser();
+    $authMs = timing_ms($authStarted);
 } catch (PDOException $exception) {
     error_log($exception->getMessage());
     http_response_code(503);
@@ -25,12 +27,14 @@ if ($user['role'] !== 'administrator') {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>管理后台 · 会拾</title>
+  <meta name="csrf-token" content="<?= escape(csrfToken()) ?>">
   <link rel="icon" href="assets/huishi-logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="experience.css">
   <link rel="stylesheet" href="admin.css">
   <link rel="stylesheet" href="auth.css">
   <link rel="stylesheet" href="timing.css">
+  <script src="timing.js" defer></script>
   <script src="admin.js" defer></script>
 </head>
 <body class="admin-page">
@@ -53,11 +57,16 @@ if ($user['role'] !== 'administrator') {
     </div>
   </header>
   <main class="admin-main" id="admin-content" tabindex="-1">
-    <div class="timing-corner" role="status"><?= login_query_notice() ?></div>
+    <div class="timing-corner" role="status">
+      <?= login_query_notice() ?>
+      <?= timing_badge($authMs, 2000.0, '管理员身份校验耗时') ?>
+      <div id="admin-action-time"></div>
+      <div id="admin-list-time"></div>
+    </div>
     <div class="admin-intro">
       <div>
         <h1>管理后台</h1>
-      <p>审核商品举报，管理用户、商品和订单。此页面使用演示业务数据。</p>
+        <p>审核商品举报，管理用户、商品和订单。</p>
       </div>
     </div>
     <div class="admin-layout">
@@ -78,6 +87,10 @@ if ($user['role'] !== 'administrator') {
           </label>
         </div>
         <div id="workspace-results"></div>
+        <details class="admin-query-details" id="admin-query-details" hidden>
+          <summary>SQL 执行明细</summary>
+          <ul></ul>
+        </details>
       </section>
     </div>
   </main>

@@ -86,7 +86,7 @@
 .status-pill::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .status-pill:is(.pending, .reserved, .unfinished) { background: var(--peach); color: #92401a; }
 .status-pill:is(.approved, .active, .available, .completed) { background: #eaf0e5; color: #405b36; }
-.status-pill:is(.suspended, .removed) { background: #f8e9e4; color: #863b2b; }
+.status-pill:is(.banned, .removed) { background: #f8e9e4; color: #863b2b; }
 
 .review-detail { padding: 22px; min-width: 0; }
 .detail-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
@@ -128,6 +128,14 @@
 .admin-dialog { width: min(490px, calc(100% - 32px)); padding: 23px; border: 1px solid var(--rule); border-radius: var(--radius-surface); color: var(--text); background: white; }
 .admin-dialog h2 { margin: 0; font-size: 22px; }
 .admin-dialog p { color: var(--subtle); }
+.admin-page .admin-inline-timing { position: static; margin-top: 12px; }
+.admin-page .admin-inline-timing:empty, .dialog-error:empty, #admin-list-time:empty, #admin-action-time:empty { display: none; }
+.admin-dialog .dialog-error { color: var(--rust); }
+.admin-pagination, .admin-pagination > div { display: flex; align-items: center; gap: 9px; }
+.admin-pagination { justify-content: space-between; margin-top: 12px; color: var(--subtle); font-size: 12px; }
+.admin-query-details { margin-top: 16px; font-size: 12px; color: var(--subtle); }
+.admin-query-details summary { cursor: pointer; width: fit-content; }
+.admin-query-details ul { margin: 8px 0; padding-left: 20px; line-height: 1.7; }
 .dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
 .close-dialog { width: 36px; min-height: 36px; padding: 0; }
 .order-product { padding: 13px; margin-bottom: 17px; background: var(--paper); border-radius: var(--radius-control); }

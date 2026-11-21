@@ -46,8 +46,8 @@ function huishiStatusBadges(p) {
 }
 
 function huishiReportButton(p) {
-  const pending = p.reportStatus === 'pending';
-  return `<button class="report-link" data-report="${p.id}" ${pending ? 'disabled' : ''}>${pending ? '已举报 · 等待管理员审核' : '举报该商品'}</button>`;
+  if (!window.HUISHI_BOOT?.api || !Number.isFinite(p.queryMs)) return "";
+  return `<button class="report-link" data-report="${p.id}">举报该商品</button>`;
 }
 
 function huishiReportForm(p) {
@@ -65,16 +65,35 @@ function huishiOpenReport(p) {
   if (!reportDialog.open) reportDialog.showModal();
 }
 
-function huishiSubmitReport(p, reason, detail) {
-  /* Report writes belong to the report module; keep the demo state local. */
-  p.reportStatus = 'pending';
-  p.reportReason = reason;
-  p.reportDetail = detail;
-  if (window.ShopData) ShopData.remember(p);
-  if (reportDialog.open) reportDialog.close();
-  toast('举报已提交，等待管理员审核');
-  if ((location.hash.slice(1) || '') === 'product-' + p.id) renderProduct(p.id);
-  else renderBrowse();
+async function huishiSubmitReport(p, reason, detail, form) {
+  const boot = window.HUISHI_BOOT;
+  if (!boot?.api || !Number.isFinite(p.queryMs)) return;
+  const submit = form.querySelector('[type="submit"]');
+  if (submit.disabled) return;
+  submit.disabled = true;
+  form.querySelector(".report-error")?.remove();
+  try {
+    const response = await fetch("api/report.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRF": boot.csrf },
+      body: JSON.stringify({ product_id: p.id, reason, detail }),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || "举报提交失败，请重试。");
+    p.reportStatus = "pending";
+    if (form.isConnected && reportDialog.open) reportDialog.close();
+    toast("举报已提交，等待管理员审核");
+    if (location.hash.slice(1) === "product-" + p.id) renderDetail(p);
+    window.showQueryTiming(data.ms, "提交举报 SQL 耗时", 1000);
+  } catch (error) {
+    const message = document.createElement("p");
+    message.className = "report-error";
+    message.setAttribute("role", "alert");
+    message.textContent = error.message || "举报提交失败，请重试。";
+    form.querySelector(".report-actions").before(message);
+  } finally {
+    submit.disabled = false;
+  }
 }
 
 function galleryMarkup(p) {
@@ -116,7 +135,7 @@ function renderDetail(p) {
     : '加入购物车不预留商品，付款前请确认可售状态。';
   const signedIn = huishiUser();
   const report = signedIn ? huishiReportButton(p) : '';
-  const actions = signedIn ? `<div class="detail-buy"><button class="primary" data-buy-to-cart="${p.id}" ${unavailable ? 'disabled' : ''}>${buyLabel} <span>↗</span></button><button class="secondary" data-add="${p.id}" ${unavailable ? 'disabled' : ''}>${cart.includes(p.id) ? '查看购物袋' : '加入购物车 +'}</button></div><p class="detail-hint">${hint}</p><div class="detail-support">${report}<span>举报信息仅用于平台审核。</span></div>` : '<div class="detail-buy"><a class="secondary" href="login.php">登录后购买或举报</a></div>';
+  const actions = signedIn ? `<div class="detail-buy"><button class="primary" data-buy-to-cart="${p.id}" ${unavailable ? 'disabled' : ''}>${buyLabel} <span>↗</span></button><button class="secondary" data-add="${p.id}" ${unavailable ? 'disabled' : ''}>${cart.includes(p.id) ? '查看购物袋' : '加入购物车 +'}</button></div><p class="detail-hint">${hint}</p>${report ? `<div class="detail-support">${report}<span>举报信息仅用于平台审核。</span></div>` : ""}` : '<div class="detail-buy"><a class="secondary" href="login.php">登录后购买或举报</a></div>';
   document.body.dataset.page = 'product';
   app.innerHTML = `<div class="product-breadcrumb"><a href="#browse">好物集市</a><span>/</span><span>${escapeHTML(p.categoryName || '其他')}</span><span>/</span><span>${title}</span></div><div class="product-detail">${galleryMarkup(p)}<section class="detail-content"><div class="detail-kicker">${escapeHTML(p.categoryName || 'CAMPUS EDIT')}<span>${p.itemType === 'virtual' ? '无需面交' : '校园交易'}</span></div><h1>${title}</h1><div class="detail-price"><strong>¥${p.price}</strong><span>${escapeHTML(conditionLine)}</span></div><div class="detail-tags">${huishiStatusBadges(p)}</div><div class="detail-seller"><span class="seller-avatar">${escapeHTML((p.seller || '?')[0])}</span><div><strong>${escapeHTML(p.seller)}</strong><p>${p.fulfillment === 'meetup' && p.place ? escapeHTML(p.place) : '校园卖家'}</p></div><span>卖家</span></div><p class="detail-description">${escapeHTML(p.description || '')}</p><dl class="detail-facts">${detailFacts(p)}</dl>${actions}<div class="detail-section"><h2>交付与验货</h2><p>${escapeHTML(p.note || (p.itemType === 'virtual' ? '请与卖家确认交付方式后再下单。' : '检查商品状态后，再确认交付。'))}</p>${deliveryMarkup(p)}</div><details class="detail-disclosure"><summary>关于这个商品</summary><p>商品信息由卖家发布，图片仅作展示；交易前请与卖家核实具体状态。</p></details></section></div><div class="detail-end"><span>HUISHI / SECONDHAND CAMPUS</span><a href="#browse">继续浏览其他闲置 ↗</a></div>`;
   updateGallery();
@@ -179,7 +198,7 @@ reportDialog.addEventListener('submit', e => {
   e.preventDefault();
   if (!reportProduct) return;
   const data = new FormData(e.target);
-  huishiSubmitReport(reportProduct, String(data.get('reason') || 'other'), String(data.get('detail') || '').trim());
+  void huishiSubmitReport(reportProduct, String(data.get('reason') || 'other'), String(data.get('detail') || '').trim(), e.target);
 });
 reportDialog.addEventListener('click', e => {
   if (e.target === reportDialog) reportDialog.close();
