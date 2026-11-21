@@ -10,7 +10,23 @@
 - `GET api/product.php?id=...`
   - 返回：`item`（含 `images` 数组，按 `is_cover`、`sort_order` 排序）
 
-两个接口都只执行 SELECT，不写入数据库。
+两个商品接口都只执行 SELECT，不写入数据库。
+
+## 购买模块接口（会写库）
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `cart.php` | 当前账号购物车，联表 product / category / 封面 |
+| POST | `cart.php` | `{action:"add"|"remove"|"clear_invalid", product_id}` |
+| POST | `checkout.php` | `{ids, contact_name, contact_phone, meetup_place, message}`，一件商品一笔订单 |
+| POST | `payment.php` | `{order_id, method:"wallet"|"qr", outcome:"success"|"failed"}` |
+| GET | `orders.php` | 当前账号订单列表 |
+| POST | `orders.php` | `{action:"cancel"|"delete", order_id}` |
+
+- 所有写接口要求登录会话和 `X-CSRF` 头；index.php 会把 token 注入 `window.HUISHI_BOOT.csrf`。
+- 每个响应带 `ms`（PHP `microtime(true)`），前端显示为“查询耗时 xx ms”。
+- 共用逻辑在 `_purchase.php`；计时在 `../timing.php`。
+- 验收步骤见 `../../docs/购买模块后端.md`。
 
 ## 启用步骤
 

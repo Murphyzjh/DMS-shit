@@ -1,2 +1,0 @@
-const {chromium}=require('C:/Users/13108/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
-(async()=>{const b=await chromium.launch({headless:true,channel:'msedge'});const p=await b.newPage({viewport:{width:1200,height:900},deviceScaleFactor:1});const dir='C:/Users/13108/Documents/Codex/2026-11-13/bang/outputs/huishi-brand/';await p.goto('file:///'+dir+'preview.html');await p.screenshot({path:dir+'brand-preview.png',fullPage:true});await b.close()})();

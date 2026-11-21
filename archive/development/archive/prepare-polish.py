@@ -1,2 +1,0 @@
-from pathlib import Path
-p=Path('outputs/campus-market/index.html');s=p.read_text(encoding='utf-8').replace('<link rel="stylesheet" href="experience.css">','<link rel="stylesheet" href="experience.css"><link rel="stylesheet" href="polish.css">').replace('<script src="experience.js"></script>','<script src="experience.js"></script><script src="polish.js"></script>');p.write_text(s,encoding='utf-8')

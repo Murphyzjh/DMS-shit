@@ -1,11 +1,20 @@
 function productAsset(type){return 'assets/'+type+(['books','headphones','lamp'].includes(type)?'-cutout.png':'.jpg')}
 const products=[{id:1,name:'头戴式无线耳机',seller:'阿澄同学',place:'北区 · 图书馆',price:680,condition:'九成新',type:'headphones',bg:'#e7e0d5'},{id:2,name:'英文诗集 · Milk and Honey',seller:'小林的书架',place:'南区 · 学生活动中心',price:58,condition:'保存完好',type:'books',bg:'#e7e9de'},{id:3,name:'灰色可调节阅读台灯',seller:'周末慢一点',place:'北区 · 宿舍楼下',price:85,condition:'九五新',type:'lamp',bg:'#f0dfcb'}];
 const account = document.body.dataset.account;
+const boot = window.HUISHI_BOOT || null;
 const cartStorageKey = account ? `huishi-cart-v1-${account}` : 'shijian-cart-v1';
+if (boot && Array.isArray(boot.products)) {
+  boot.products.forEach(item => {
+    if (!products.some(p => Number(p.id) === Number(item.id))) products.push(item);
+  });
+}
+if (!(boot && boot.api)) {
+  document.querySelectorAll('a[href="#orders"]').forEach(link => link.remove());
+}
 if (account === 'guest') {
   const goToLogin = () => location.replace('login.php');
   const checkRoute = () => {
-    if (['#cart', '#checkout', '#pay', '#success'].includes(location.hash)) goToLogin();
+    if (['#cart', '#checkout', '#pay', '#success', '#orders'].includes(location.hash)) goToLogin();
   };
   checkRoute();
   window.addEventListener('hashchange', checkRoute);
@@ -17,8 +26,8 @@ if (account === 'guest') {
     }
   }, true);
 }
-const app=document.querySelector('#app');let cart=account ? [] : [1,2,3],selected=new Set(cart),order=null,method='wallet',busy=false,result='',delivery='meet';
-try{const saved=JSON.parse(account === 'guest' ? 'null' : localStorage.getItem(cartStorageKey));if(Array.isArray(saved)){cart=[...new Set(saved)];selected=new Set(cart)}}catch{}
+const app=document.querySelector('#app');let cart=boot&&Array.isArray(boot.cart)?[...new Set(boot.cart.map(Number))]:(account?[]:[1,2,3]),selected=new Set(cart),order=null,method='wallet',busy=false,result='',delivery='meet';
+try{if(!(boot&&boot.api)){const saved=JSON.parse(account === 'guest' ? 'null' : localStorage.getItem(cartStorageKey));if(Array.isArray(saved)){cart=[...new Set(saved)];selected=new Set(cart)}}}catch{}
 const money=n=>'¥'+n.toFixed(2);const byId=id=>products.find(p=>p.id===id)||{id,name:'商品 '+id,price:0,seller:'',place:'',condition:'',type:'books',image:'assets/demo-placeholder.svg'};const sum=ids=>ids.reduce((n,id)=>n+byId(id).price,0);const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const photos={headphones:'photo-1546435770-a3e426bf472b',books:'photo-1544947950-fa07a98d237f',lamp:'photo-1507473885765-e6ed057f782c'};
 function art(p){return `<div class="art"><img src="${escapeHTML(p.image||productAsset(p.type))}" alt="${p.name}（风格示意照片）" loading="lazy"></div>`}

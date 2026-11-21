@@ -1,3 +1,0 @@
-from pathlib import Path
-p=Path('outputs/campus-market/app.js');s=p.read_text(encoding='utf-8').replace('Sony WH-1000XM4 无线降噪耳机','头戴式无线耳机').replace('文学书籍套装 · 5 本','英文诗集 · Milk and Honey').replace('奶油白复古台灯','灰色可调节阅读台灯');p.write_text(s,encoding='utf-8')
-p=Path('outputs/campus-market/README.md');s=p.read_text(encoding='utf-8').replace('默认进入购物车','默认进入商品浏览').replace('背景 #F7F3EC；卡片 #FFFDFA；正文 #3C302A；次级文字 #877C72；主色 #B95532；边框 #E8E0D5；成功提示 #667552。卡片圆角 18px，按钮圆角 10px，桌面内容最大宽度 1200px。沿用统一导航、按钮和金额汇总布局。图片为本地内嵌 SVG 示意插画，无外部字体或图片依赖。','第二版采用白底、橙色主按钮和紧凑排版，具体规范见第二版设计更新。商品图片已随包保存，无外部加载依赖。');p.write_text(s,encoding='utf-8')

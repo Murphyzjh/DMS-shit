@@ -1,0 +1,107 @@
+/* Seller center motion layer. Kept separate from the imported seller.css. */
+@media (prefers-reduced-motion: no-preference) {
+  .seller-header {
+    animation: seller-header-in .55s cubic-bezier(.2, .8, .2, 1) both;
+  }
+
+  .announcement {
+    animation: seller-fade-in .5s .08s cubic-bezier(.2, .8, .2, 1) both;
+  }
+
+  .seller-main .motion-ready {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  .seller-main .motion-ready.motion-in {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity .55s cubic-bezier(.2, .8, .2, 1),
+      transform .55s cubic-bezier(.2, .8, .2, 1);
+    transition-delay: var(--motion-delay, 0ms);
+  }
+
+  .seller-main .notice {
+    animation: seller-notice-in .5s cubic-bezier(.2, .8, .2, 1) both;
+  }
+
+  .seller-main .seller-card {
+    transition:
+      transform .35s cubic-bezier(.2, .8, .2, 1),
+      box-shadow .35s cubic-bezier(.2, .8, .2, 1),
+      border-color .35s;
+  }
+
+  .seller-main .seller-card.motion-in:hover {
+    transform: translateY(-5px);
+    border-color: rgba(235, 94, 11, .35);
+    box-shadow: 0 20px 42px rgba(23, 21, 18, .1);
+  }
+
+  .seller-main .seller-card img {
+    transition: transform .7s cubic-bezier(.2, .8, .2, 1);
+  }
+
+  .seller-main .seller-card:hover img {
+    transform: scale(1.035);
+  }
+
+  .seller-main .button,
+  .seller-main button {
+    transition:
+      transform .18s ease,
+      background-color .25s ease,
+      color .25s ease,
+      border-color .25s ease,
+      box-shadow .25s ease;
+  }
+
+  .seller-main .button:active,
+  .seller-main button:active {
+    transform: translateY(1px) scale(.985);
+  }
+
+  .seller-main input,
+  .seller-main select,
+  .seller-main textarea {
+    transition: border-color .25s ease, box-shadow .25s ease, background-color .25s ease;
+  }
+
+  .seller-main input:focus,
+  .seller-main select:focus,
+  .seller-main textarea:focus {
+    outline: none;
+    border-color: rgba(235, 94, 11, .65);
+    box-shadow: 0 0 0 3px rgba(235, 94, 11, .1);
+  }
+
+  .seller-main .upload {
+    transition: border-color .3s ease, background-color .3s ease;
+  }
+
+  .seller-main .upload:focus-within {
+    border-color: rgba(235, 94, 11, .5);
+    background: rgba(235, 94, 11, .035);
+  }
+
+  .seller-main .role-cta,
+  .seller-main a {
+    transition: color .2s ease;
+  }
+}
+
+@keyframes seller-header-in {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes seller-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes seller-notice-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}

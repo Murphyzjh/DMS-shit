@@ -69,6 +69,20 @@ function db(): PDO
     return $pdo;
 }
 
+function image_value($path, string $mime = 'image/jpeg'): string
+{
+    $path = (string) $path;
+    if ($path === '') {
+        return '';
+    }
+    // A relative path is served as-is; raw BLOB bytes become a data URI.
+    if (preg_match('~^[A-Za-z0-9_./-]+$~', $path) === 1 || str_starts_with($path, 'data:')) {
+        return $path;
+    }
+    $mime = $mime !== '' ? $mime : 'image/jpeg';
+    return 'data:' . $mime . ';base64,' . base64_encode($path);
+}
+
 function column_exists(PDO $pdo, string $table, string $column): bool
 {
     static $cache = [];

@@ -119,9 +119,15 @@ $countStmt->execute();
 $total = (int) $countStmt->fetchColumn();
 
 $sql = 'SELECT p.*, c.name AS category_name, u.nickname AS seller_name,
+        (SELECT pi.image_id FROM product_image pi
+          WHERE pi.product_id = p.product_id
+          ORDER BY pi.is_cover DESC, pi.sort_order ASC LIMIT 1) AS cover_id,
         (SELECT pi.image_path FROM product_image pi
           WHERE pi.product_id = p.product_id
           ORDER BY pi.is_cover DESC, pi.sort_order ASC LIMIT 1) AS cover_path,
+        (SELECT pi.mime_type FROM product_image pi
+          WHERE pi.product_id = p.product_id
+          ORDER BY pi.is_cover DESC, pi.sort_order ASC LIMIT 1) AS cover_mime,
         (SELECT COUNT(*) FROM report r
           WHERE r.product_id = p.product_id AND r.status = \'pending\') AS pending_reports'
     . $joins . ' WHERE ' . $whereSql . ' ORDER BY ' . $order . ' LIMIT ? OFFSET ?';
@@ -151,7 +157,11 @@ $items = array_map(static function (array $row) use ($has): array {
         'stock' => $has['stock'] ? max(0, (int) $row['stock']) : 1,
         'place' => $has['meetup_area'] ? (string) ($row['meetup_area'] ?? '') : '',
         'reportStatus' => $pending > 0 ? 'pending' : 'none',
-        'image' => (string) ($row['cover_path'] ?? ''),
+        'image' => (preg_match('~^[A-Za-z0-9_./-]+$~', (string) ($row['cover_path'] ?? '')) === 1 && ($row['cover_path'] ?? '') !== '')
+            ? (string) $row['cover_path']
+            : ((int) ($row['cover_id'] ?? 0) > 0
+                ? 'api/image.php?id=' . (int) $row['cover_id']
+                : image_value($row['cover_path'] ?? '', (string) ($row['cover_mime'] ?? 'image/jpeg'))),
         'createdAt' => $has['created_at'] ? ($row['created_at'] ?? null) : null,
     ];
 }, $rows);

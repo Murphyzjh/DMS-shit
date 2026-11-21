@@ -1,1 +1,0 @@
-<g fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M31 20C24 15 17 13 9 14V44C18 43 25 46 31 51V20"/><path pathLength="1" d="M31 51C38 46 45 43 54 44V32"/><path pathLength="1" d="M38 26L54 10M43 10H54V21"/></g>

@@ -1,6 +1,13 @@
 # 会拾 校园二手交易前端原型
 
-通过 PHP 服务打开 `index.php` 进入集市（带注册、登录和账号购物车），或打开 `admin.php` 进入管理员后台；没有 PHP 时可直接双击 `index.html` 预览集市。所有图片已随包保存，所有支付均为模拟，不产生真实交易。管理员后台复用集市的基础样式与 Logo，布局和交互在 `admin.css` / `admin.js`。
+通过 PHP 服务打开 `index.php` 进入买家集市（带注册、登录和账号购物车），右上角“买家 / 卖家”切换可进入卖家中心；也可打开 `admin.php` 进入管理员后台；没有 PHP 时可直接双击 `index.html` 预览集市。所有图片已随包保存，所有支付均为模拟，不产生真实交易。管理员后台复用集市的基础样式与 Logo，布局和交互在 `admin.css` / `admin.js`。
+
+## 买卖家切换与卖家中心
+
+- 买家集市和卖家中心的右上角都有胶囊式“买家 / 卖家”切换控件，当前身份高亮；游客点卖家会先登录，登录后自动回到卖家中心。
+- `seller.php`：卖家中心接入数据库，支持发布、编辑、下架、图片上传、我的商品、卖家订单和确认发货；发布后立即出现在买家集市。
+- `seller.css` 来自原卖家模块，`seller-motion.css` / `seller-motion.js` 提供入场、错峰、悬停和表单聚焦动效；`prefers-reduced-motion` 下自动关闭。
+- `api/image.php` 输出商品图片 BLOB；商品列表和详情优先返回图片地址，不再把图片塞进 JSON。
 
 ## 本版体验路径
 
@@ -21,7 +28,7 @@
 
 主色 #EB5E0B；正文 #191919；白色商品区；辅助背景 #F7F6F0。保留橙底白字横条，重点使用大幅商品摄影、橙色首屏和明确的主要按钮。
 
-动画包括商品图悬停、首屏商品切换、点击图片展开到详情、商品飞入购物车、侧栏滑入、移除收起、金额过渡、支付加载、对勾绘制、收据展开和短暂纸屑。页面支持 prefers-reduced-motion；不支持 View Transition 的浏览器会使用普通页面切换。
+动画包括商品图悬停、首屏商品切换、点击图片展开到详情、商品飞入购物车、侧栏滑入、移除收起、金额过渡、支付加载、对勾绘制、收据展开和短暂纸屑。卖家中心另有页面入场、卡片错峰、悬停抬升、图片缩放、按钮回弹和表单聚焦反馈。页面支持 prefers-reduced-motion；不支持 View Transition 的浏览器会使用普通页面切换。
 
 ## 文件与组员复用
 
@@ -29,16 +36,23 @@
 - index.html：公共页面外壳，按当前顺序加载样式与脚本（见文末 2026-11-19 节）。
 - styles.css：购物车、表单、结算与基础组件样式，包含迭代覆盖规则。
 - experience.css：大幅商品展示、双栏详情、购物袋、收据及动画样式。
-- app.js：商品数据与购物车、订单、模拟支付基础逻辑；PHP 入口下按账号隔离购物车。
+- app.js：商品数据与购物车、订单、模拟支付基础逻辑；PHP 入口下由 purchase-db.js 切到服务端购物车，无 PHP 时按账号保存在浏览器。
 - shop-api.js：只读数据适配层，优先请求 `api/products.php` / `api/product.php`，接口不可用时回退演示数据。
 - experience.js：商品详情、弹层、动画、收据和视图增强逻辑。依赖 app.js，不能单独加载。
 - catalog.css / catalog.js：搜索框、类型/交付/价格/成色筛选、分页、状态角标及可见性规则。
 - detail.js：详情页状态、举报入口与购买跳购物车。
 - account.php / auth.php / auth.css / login.php / register.php / logout.php：注册、登录、会话与账号菜单。
 - admin.php / admin.css / admin.js：管理员后台页面、样式与演示数据。
+- purchase-db.js / purchase.css：服务端购物车、下单、支付和“我的订单”页；无 PHP 时自动回退演示。
+- api/cart.php、api/checkout.php、api/payment.php、api/orders.php：购买模块写库接口，均返回 `ms` 计时。
+- api/_purchase.php：购买接口共用的会话、CSRF、JSON 和购物车查询。
+- timing.php：`microtime(true)` 计时 helper，页面/接口统一显示执行时间。
+- seller.php / seller.css：卖家中心，发布/编辑/下架商品、上传图片、查看卖家订单并确认发货。
+- seller-motion.css / seller-motion.js：卖家中心动效层，页面入场、卡片错峰、悬停、按钮和表单反馈。
+- role-switch.css：买家/卖家顶部胶囊切换控件样式，两个页面共用。
+- api/image.php：输出 `product_image` 中的 BLOB 图片，商品列表和详情用它取封面。
 - api/config.php：数据库连接端口预留，填写库名后启用只读接口。
 - assets/：本地商品示意照片。
-- *preview.png：相应页面的静态预览，动画请在页面中体验。
 
 页面地址片段：#browse、#product-1（另有 2、3）、#cart、#checkout、#pay、#success。结算、支付和成功页需要先走相应流程。图片放大与购物袋是原生 dialog，提供模态键盘焦点约束。
 
@@ -46,9 +60,9 @@
 
 商品数量和交付方式来自数据库字段；当前演示数据包含单件实物、可快递实物和可重复出售的虚拟商品。购物袋“结算全部”会选择袋内全部商品；完整购物车可仅勾选部分。立即购买不改变未购买商品的购物车状态。
 
-PHP 入口使用数据库账号，购物车按账号保存在当前浏览器；订单与联系人仅在页面内存中，刷新需重新结算。库存占用、订单和支付仍为模拟。商品图片是示意照片，不代表实际在售商品。
+PHP 入口使用数据库账号；购物车、订单和支付在 PHP 服务下已写入数据库，直接打开 `index.html` 时仍使用本地演示购物车。库存由订单 trigger 占用/释放，支付为模拟。商品图片是示意照片，不代表实际在售商品。
 
-接入后端时，由服务端校验商品价格、库存、用户权限和订单状态。多商品结算应拆成单商品订单，并关联到同一结算批次；事务需处理库存占用与释放，支付需避免重复执行。不能将前端模拟成功作为真实付款依据。需补充下架/已售、改价、会话过期和网络失败状态。
+接入后端时，由服务端校验商品价格、库存、用户权限和订单状态；当前 `api/checkout.php` 已用事务和 `SELECT ... FOR UPDATE` 校验，多商品结算拆成单商品订单。支付避免重复执行由 trigger 和 `idempotency_key` 约束。
 
 ## 图片来源
 
@@ -124,10 +138,28 @@ Unsplash 示意照片：photo-1546435770-a3e426bf472b（耳机）、photo-154494
 - 浏览页：物品类型、交付方式、价格、成色、分类、排序、分页、URL 状态、加载骨架、空态和失败重试；分类与数量来自接口 `facets`。
 - 详情页：接口取数、多图缩略图与放大、卖家、按面交/快递/线上交付切换的交付区块、库存与状态、举报入口。
 - 演示数据扩为 5 条（含 2 条虚拟物品、线上交付）。
-- 当前脚本顺序：`app.js → shop-api.js → catalog.js → experience.js → polish.js → brand-intro.js → detail.js`。
+- 当前脚本顺序：`app.js → shop-api.js → catalog.js → experience.js → polish.js → brand-intro.js → detail.js → purchase-db.js`。
 - 接口启用方式见 `api/README.md`；两个接口都只执行 SELECT，不写数据库。
 
+## 2026-11-21 购买 / 购物车 / 支付接入
+
+- 登录用户在 PHP 下使用服务端购物车：`purchase-db.js` 调 `api/cart.php`，`#cart` 显示数据库中的商品；加购、删除、撤销都会同步。
+- 结算表单提交到 `api/checkout.php`，一件商品一笔订单；支付调 `api/payment.php`，支付成功才从购物车移除商品。
+- 新增 `#orders` 我的订单页：状态、取消、删除记录；取消恢复商品在售，删除写 `deleted_at` 软删除。
+- 每个操作显示“查询耗时 xx ms”（`timing.php`）：下单阈值 1s，购物车/支付/订单 2s。
+- 直接打开 `index.html` 或 `file://` 时没有 `window.HUISHI_BOOT.api`，`purchase-db.js` 不激活，仍是原来的 localStorage 演示购物车。
+- 数据库脚本已补充购买模块字段并修复导入问题；旧库需重建。接口与验收见 [购买模块后端](../docs/购买模块后端.md)。
+
+## 2026-11-21 卖家中心整合
+
+- 新增 `seller.php`：登录后账号菜单可进入；支持发布、编辑、下架商品，上传最多 4 张图片（每张 ≤4MB，存 `product_image` BLOB）。
+- 发布后立即出现在买家集市的商品接口；图片通过 `api/image.php?id=` 输出，买家列表和详情共用。
+- 卖家订单按 `product.user_id` 查询；已付款的面交订单可“确认发货”变为 `awaiting_meetup`，买家确认收货后商品置 `sold`。
+- 有有效订单时编辑/删除会被数据库 trigger 拒绝；删除为逻辑删除，历史订单保留。
+- 原 `huishi-seller.zip` 已删除，卖家模块由 `seller.php` 接替。
+
 ## 2026-11-20 账号模块合并
+
 
 - 新增 `index.php`、`account.php`、`auth.php`、`auth.css`、`login.php`、`register.php`、`logout.php`：基于 `user` / `normal_user` / `administrator` 表实现注册、登录、会话和管理员权限。
 - `index.php` 在输出 `index.html` 前注入账号菜单，并设置 `body[data-account]`；`app.js` 据此按账号隔离本地购物车，访客点击加购/购买会跳转登录。

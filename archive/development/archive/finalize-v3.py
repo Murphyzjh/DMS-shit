@@ -1,3 +1,0 @@
-from pathlib import Path
-p=Path('work/check-refinement.cjs');s=p.read_text(encoding='utf-8').replace("await p.waitForTimeout(400);await p.screenshot({path:out+'preview.png'", "await p.waitForTimeout(2800);await p.screenshot({path:out+'preview.png'").replace("await p.waitForTimeout(400);await p.screenshot({path:out+'mobile-preview.png'", "await p.waitForTimeout(2800);await p.screenshot({path:out+'mobile-preview.png'");p.write_text(s,encoding='utf-8')
-p=Path('outputs/campus-market/README.md');s=p.read_text(encoding='utf-8');s+='\n## 第三版优化\n统一三步结算进度、温和选中高亮、卖家头像占位、独立金额列、商品移除后 6 秒内撤销。联系人与电话在桌面并排显示，移动端自动纵排。支付方式改成带说明的选项，已加入购物车的按钮使用次级样式。保留全部动画与减少动态效果适配。第三版样式位于 styles.css 的 V3 区域。\n';p.write_text(s,encoding='utf-8')

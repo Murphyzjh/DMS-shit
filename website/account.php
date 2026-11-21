@@ -61,7 +61,11 @@ try {
             $hash = $account['password'] ?? '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.';
             if (password_verify($password, $hash) && $account && $account['status'] === 'active') {
                 session_regenerate_id(true);
+                $afterLogin = (string) ($_SESSION['after_login'] ?? '');
                 $_SESSION = ['user_id' => (int) $account['user_id']];
+                if ($afterLogin === 'seller.php' && $account['role'] !== 'administrator') {
+                    redirect('seller.php');
+                }
                 redirect($account['role'] === 'administrator' ? 'admin.php' : 'index.php');
             }
             $_SESSION['login_failures'] = ($_SESSION['login_failures'] ?? 0) + 1;

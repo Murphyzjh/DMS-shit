@@ -1,16 +1,25 @@
 # DMS-shit · 会拾校园二手平台
 
-COMP3013 团队项目。当前提供校园集市和管理员后台，涵盖商品浏览、搜索筛选、购物车、模拟结算，以及账号、商品、举报和订单管理。
+COMP3013 团队项目。当前提供校园集市、卖家中心和管理员后台，涵盖买家/卖家顶部身份切换、商品浏览、搜索筛选、购物车、模拟结算、卖家发布/订单，以及账号、商品、举报和订单管理。
 
 ## 打开项目
 
 | 页面 | 根目录入口 | 源页面 |
 | --- | --- | --- |
-| 校园集市（PHP + 账号） | [打开网站.html](打开网站.html) | [website/index.php](website/index.php) |
+| 买家集市（PHP + 账号） | [打开网站.html](打开网站.html) | [website/index.php](website/index.php) |
+| 卖家中心（PHP + 卖家账号） | [打开网站.html](打开网站.html) | [website/seller.php](website/seller.php) |
 | 管理员后台（PHP + 管理员权限） | [打开管理员后台.html](打开管理员后台.html) | [website/admin.php](website/admin.php) |
 | 离线集市预览（无账号） | [website/index.html](website/index.html) | [website/index.html](website/index.html) |
 
-通过 PHP 服务访问可使用注册、登录、账号购物车和管理员权限；安装与验收步骤见 [账号模块说明](docs/账号模块.md)。没有 PHP 服务时，可直接打开 `website/index.html` 预览集市。
+通过 PHP 服务访问可使用注册、登录、账号购物车、卖家发布和管理员权限；安装与验收步骤见 [账号模块说明](docs/账号模块.md)。没有 PHP 服务时，可直接打开 `website/index.html` 预览集市。
+
+## 买卖家切换与卖家中心（2026-11-21）
+
+- 买家集市和卖家中心的右上角都有胶囊式“买家 / 卖家”切换控件：买家页显示买家选中，卖家页显示卖家选中；游客点卖家会先登录，登录后自动回到卖家中心。
+- 新增 `website/seller.php`：发布/编辑/下架商品、上传 1–4 张图片、我的商品、卖家订单与确认发货；数据写 `product` / `product_image` / `order`，不再是 localStorage。
+- 卖家发布后立即出现在买家集市；图片通过 `api/image.php?id=` 输出，支持 BLOB 和相对路径两种存储。
+- 卖家页增加入场、卡片错峰、悬停抬升、图片缩放、按钮回弹、表单聚焦和提示条动效；`prefers-reduced-motion` 下自动关闭。
+- 原 `huishi-seller.zip` 已删除；卖家模块由 `seller.php` 接替，历史内容不再保留。
 
 ## 搜索与筛选（2026-11-20）
 
@@ -29,32 +38,47 @@ COMP3013 团队项目。当前提供校园集市和管理员后台，涵盖商�
 
 注册、登录和管理员访问权限使用数据库。后台的举报、商品、封禁按钮和订单列表仍使用独立的演示数据，变更保存在当前浏览器。支付仍为模拟。
 
+## 购买 / 购物车 / 支付（2026-11-21）
+
+- PHP 服务下购物车写入 `cart` / `in_cart`，下单写入 `order`，支付写入 `payment`；API 为 `api/cart.php`、`api/checkout.php`、`api/payment.php`、`api/orders.php`。
+- 新增 `purchase-db.js`：登录用户在 PHP 下走服务端购物车；`file://` 或没有 PHP 时继续使用原来的 localStorage 演示购物车。
+- 新增 `#orders`“我的订单”页：显示订单状态，可取消订单、确认收货、删除已结束的订单记录；取消后商品恢复在售，确认收货后商品置为已售，删除只做 `deleted_at` 软删除。
+- 新增 `seller.php` 卖家中心：发布/编辑/下架商品、上传封面，发布后立即出现在买家集市；卖家订单可确认发货，买家确认收货后商品置为已售。
+- 商品图片存 `product_image`（BLOB），通过 `api/image.php?id=` 输出；无图片时使用占位图。
+- 每个操作显示 PHP `microtime(true)` 计算出的“查询耗时 xx ms”，阈值：下单 1s，购物车/支付/订单 2s；超过阈值标红。
+- 数据库脚本已修复 `cart` 语法、`user_id` 自增、`normal_user.student_number`、trigger 分隔符，并补充 `in_cart.added_at/price_at_add`、`order.message/paid_at/cancelled_at/deleted_at`、`payment.created_at/paid_at/transaction_no`。旧库请重建后重新导入。
+- 详细接口与验收步骤见 [购买模块后端](docs/购买模块后端.md)。
+
+
 ## 文件结构
 
 | 目录 | 内容 |
 | --- | --- |
 | `website/` | 当前可运行源码、图片和页面说明，日常开发入口 |
-| `website/api/` | 只读商品接口与数据库配置（端口 3306） |
+| `website/api/` | 商品只读接口、购物车/下单/支付/订单接口与数据库配置（端口 3306） |
+| `website/timing.php` | PHP 计时 helper，供页面和 API 统一显示执行时间 |
+| `website/purchase-db.js` | 服务端购物车/下单/支付/我的订单的前端适配层，无 PHP 时自动回退演示 |
+| `website/purchase.css` | 计时徽标、订单列表和失效购物车条目的样式 |
+| `website/seller.php` | 卖家中心：发布/编辑/下架商品、上传图片、卖家订单与确认发货 |
+| `website/seller.css` | 卖家中心样式，来自卖家模块并接入主站 |
+| `website/seller-motion.css` / `seller-motion.js` | 卖家中心动效层，支持减少动态效果设置 |
+| `website/role-switch.css` | 买家/卖家顶部身份切换控件样式 |
+| `website/api/image.php` | 输出 product_image 中的 BLOB 图片 |
 | `Project_database.sql` | 数据库建表脚本（含 `student_number`、`item_condition`、约束与触发器），不包含样例数据 |
 | `migrations/` | 增量迁移脚本 |
-| `scripts/` | 管理员账号创建脚本 |
-| `huishi-seller.zip` | 卖家模块独立压缩包，尚未整合进集市入口 |
+| `scripts/` | 管理员账号创建，以及购买/卖家流程的回归检查脚本 |
 | `docs/账号模块.md` | PHP 账号模块安装、验收说明 |
-| `design/brand/` | 会拾 Logo、品牌预览 |
-| `design/previews/current/` | 归档时的当前页面预览 |
-| `design/previews/earlier-designs/` | 历史设计，仅供参考 |
+| `docs/购买模块后端.md` | 购买 API、触发器与验收步骤 |
+| `docs/提交说明.md` | 本次整合的 Summary、Description、验证与提交信息 |
+| `design/brand/` | 会拾 Logo 源文件与品牌预览 |
 | `docs/requirements/` | 原始课程要求、展示指南、示例压缩包 |
 | `docs/handoff/` | 完整聊天与接力说明，保留历史上下文 |
-| `docs/migration-manifest.json` | 本次迁移的源路径、目标路径和文件校验值 |
-| `archive/development/` | 历史制作、检查脚本和中间截图 |
-| `archive/packages/` | 旧版打包文件，开发以 website 为准 |
-| `archive/original/` | 原文件夹说明和旧清单 |
 
 ## 团队开发约定
 
 按功能模块协作，每位成员负责自己的前后端。集市与管理员后台分别使用独立页面入口，新模块接入前对齐路由、用户身份、数据结构与共享样式。
 
-集市样式加载顺序为 `styles.css`、`experience.css`、`polish.css`、`brand-intro.css`、`catalog.css`；脚本顺序为 `app.js`、`shop-api.js`、`catalog.js`、`experience.js`、`polish.js`、`brand-intro.js`、`detail.js`，存在依赖，不要随意调整。
+集市样式加载顺序为 `styles.css`、`experience.css`、`polish.css`、`brand-intro.css`、`catalog.css`、`purchase.css`；脚本顺序为 `app.js`、`shop-api.js`、`catalog.js`、`experience.js`、`polish.js`、`brand-intro.js`、`detail.js`、`purchase-db.js`，存在依赖，不要随意调整。
 
 主色保持 #EB5E0B，集市保留顶部橙底白字与圆润按钮。集市和后台共用 `website/assets/huishi-logo.svg`。最新入场为精简版，不要从历史截图恢复已删除的按钮。详细交互见 `website/README.md`。
 
@@ -64,4 +88,4 @@ COMP3013 团队项目。当前提供校园集市和管理员后台，涵盖商�
 
 2026-11-15 从桌面“会拾校园二手平台”完整复制并重新分类，逐文件核对 SHA256。原文件夹保留为备份；此后请在本仓库 website 中继续开发。
 
-交接文本及历史脚本内的桌面旧路径是历史记录；当前源码以本仓库 website 为准。archive 内部分脚本会改写页面或引用旧电脑绝对路径，不应直接批量运行。旧 manifest 只描述迁移前结构；新的迁移清单记录本次复制时的校验值，后续修改会改变这些值。
+交接文本及历史脚本内的桌面旧路径是历史记录；当前源码以本仓库 website 为准。历史 archive 与旧迁移清单已在整理中删除，不再作为开发依据。

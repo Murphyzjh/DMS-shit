@@ -44,13 +44,21 @@ if (!$row) {
     fail('商品不存在或已下架。', 404);
 }
 
-$imgStmt = $pdo->prepare('SELECT image_path, is_cover, sort_order FROM product_image WHERE product_id = ? ORDER BY is_cover DESC, sort_order ASC');
+$imgStmt = $pdo->prepare('SELECT image_id, image_path, mime_type, is_cover, sort_order FROM product_image WHERE product_id = ? ORDER BY is_cover DESC, sort_order ASC');
 $imgStmt->execute([$id]);
-$images = array_map(static fn(array $img): array => [
-    'path' => (string) $img['image_path'],
-    'isCover' => !empty($img['is_cover']),
-    'sortOrder' => (int) $img['sort_order'],
-], $imgStmt->fetchAll());
+$images = array_map(static function (array $img): array {
+    $raw = (string) ($img['image_path'] ?? '');
+    $isPath = $raw !== '' && preg_match('~^[A-Za-z0-9_./-]+$~', $raw) === 1;
+    return [
+        'path' => $isPath
+            ? $raw
+            : ((int) ($img['image_id'] ?? 0) > 0
+                ? 'api/image.php?id=' . (int) $img['image_id']
+                : image_value($raw, (string) ($img['mime_type'] ?? 'image/jpeg'))),
+        'isCover' => !empty($img['is_cover']),
+        'sortOrder' => (int) $img['sort_order'],
+    ];
+}, $imgStmt->fetchAll());
 
 $pending = (int) ($row['pending_reports'] ?? 0);
 send_json([

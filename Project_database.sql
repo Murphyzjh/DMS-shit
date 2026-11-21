@@ -1,5 +1,5 @@
 CREATE TABLE user (
-    user_id INT PRIMARY KEY,
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
     nickname VARCHAR(50) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
@@ -10,13 +10,14 @@ CREATE TABLE user (
 
 CREATE TABLE normal_user (
     user_id INT PRIMARY KEY,
+    student_number VARCHAR(80) UNIQUE,
     created_at DATETIME NOT NULL,
     FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE
 );
 
 
 CREATE TABLE administrator (
-    user_id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT PRIMARY KEY,
     FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE
 );
 
@@ -59,13 +60,10 @@ CREATE TABLE product_image (
 
 CREATE TABLE cart (
     cart_id INT PRIMARY KEY AUTO_INCREMENT,
-    user_id INT NOT NULL,
+    user_id INT NOT NULL UNIQUE,
     last_update DATETIME NOT NULL,
 
-    
     FOREIGN KEY (user_id) REFERENCES user(user_id)
-    
-   
 );
 
 
@@ -75,10 +73,14 @@ CREATE TABLE `order` (
     contact_name VARCHAR(50) NOT NULL,
     contact_phone VARCHAR(20) NOT NULL,
     unit_price DECIMAL(10,2) NOT NULL,
-    meetup_place VARCHAR(100) NOT NULL,
+    meetup_place VARCHAR(100) NULL,
+    message VARCHAR(200) NULL,
     status VARCHAR(20) NOT NULL,
     created_at DATETIME NOT NULL,
+    paid_at DATETIME NULL,
     completed_at DATETIME NULL,
+    cancelled_at DATETIME NULL,
+    deleted_at DATETIME NULL,
     user_id INT NOT NULL,
    
     product_id INT NOT NULL,
@@ -98,6 +100,9 @@ CREATE TABLE payment (
     method VARCHAR(30) NOT NULL,
     status VARCHAR(20) NOT NULL,
     idempotency_key VARCHAR(100) NOT NULL UNIQUE,
+    transaction_no VARCHAR(64) NULL UNIQUE,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    paid_at DATETIME NULL,
     FOREIGN KEY (order_id) REFERENCES `order`(order_id),
     CHECK(method IN ('wallet','qr') and status IN ('created','success','failed','cancelled'))
 );
@@ -132,6 +137,8 @@ CREATE TABLE in_cart(
     cart_id INT NOT NULL,
     product_id INT NOT NULL ,
     status VARCHAR(20) NOT NULL,
+    added_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    price_at_add DECIMAL(10,2) NULL,
     PRIMARY KEY(cart_id,product_id),
     FOREIGN KEY(cart_id) REFERENCES cart(cart_id),
     FOREIGN KEY(product_id) REFERENCES product(product_id),
@@ -144,9 +151,15 @@ CREATE TRIGGER trg_order_fill_defaults
 BEFORE INSERT ON `order`
 FOR EACH ROW
 BEGIN
-    IF EXISTS (SELECT 1 FROM product WHERE product_id = NEW.product_id AND (status = 'removed' OR status = 'sold'))
+    IF EXISTS (SELECT 1 FROM product WHERE product_id = NEW.product_id AND (status IN ('removed','sold') OR deleted_at IS NOT NULL))
        OR (SELECT product_id FROM product WHERE product_id = NEW.product_id) IS NULL THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'The product is not exists, sold or removed can not be placed into an order';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM product p JOIN `user` u ON u.user_id = p.user_id
+        WHERE p.product_id = NEW.product_id AND u.status = 'banned'
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'The seller is banned; this product cannot be ordered';
     END IF;
     SET NEW.unit_price = (SELECT price FROM product WHERE product_id = NEW.product_id);
     IF NEW.order_no IS NULL OR NEW.order_no = '' THEN
@@ -220,8 +233,8 @@ BEGIN
     END IF;
     
     
-    IF NEW.status = 'awaiting_meetup' AND (SELECT requires_shipping FROM product WHERE product_id = NEW.product_id) = 0 THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'This product do not need hand delivery';
+    IF NEW.status = 'awaiting_meetup' AND (SELECT requires_shipping FROM product WHERE product_id = NEW.product_id) = 1 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'This product requires shipping and cannot be handed over in person';
     END IF;
 END |
 DELIMITER ;
@@ -282,7 +295,7 @@ AFTER UPDATE ON payment
 FOR EACH ROW
 BEGIN
     IF NEW.status = 'success' AND OLD.status <> 'success' THEN
-        UPDATE `order` SET status = 'paid' 
+        UPDATE `order` SET status = 'paid', paid_at = NOW()
         WHERE order_id = NEW.order_id 
         AND status = 'pending_payment';
 END IF;
@@ -310,6 +323,15 @@ BEGIN
     IF (SELECT status FROM product WHERE product_id = NEW.product_id) <> 'available' THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'The product is not available cannot be added into shopping cart';
     END IF;
+
+    IF EXISTS (
+        SELECT 1 FROM product p JOIN `user` u ON u.user_id = p.user_id
+        WHERE p.product_id = NEW.product_id AND u.status = 'banned'
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'The seller is banned; this product cannot be added';
+    END IF;
+
+    SET NEW.price_at_add = (SELECT price FROM product WHERE product_id = NEW.product_id);
 
     IF EXISTS (
         SELECT 1 FROM in_cart
@@ -397,7 +419,7 @@ CREATE TRIGGER trg_order_check_delivery
 BEFORE INSERT ON `order`
 FOR EACH ROW
 BEGIN
-    IF (SELECT requires_shipping FROM product WHERE product_id = NEW.product_id) = 1
+    IF (SELECT requires_shipping FROM product WHERE product_id = NEW.product_id) = 0
        AND (NEW.meetup_place IS NULL OR NEW.meetup_place = '') THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'This product using hand delivery meeting place must be specified';
     END IF;
@@ -409,7 +431,7 @@ CREATE TRIGGER trg_order_check_delivery_update
 BEFORE UPDATE ON `order`
 FOR EACH ROW
 BEGIN
-    IF (SELECT requires_shipping FROM product WHERE product_id = NEW.product_id) = 1
+    IF (SELECT requires_shipping FROM product WHERE product_id = NEW.product_id) = 0
        AND (NEW.meetup_place IS NULL OR NEW.meetup_place = '') THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'This product using hand delivery meeting place must be specified';
     END IF;
@@ -451,7 +473,7 @@ AND (
 END |
 DELIMITER ;
 
-DELIMITER|
+DELIMITER |
 CREATE TRIGGER trg_order_after_insert_reserve
 AFTER INSERT ON `order`
 FOR EACH ROW
@@ -464,6 +486,7 @@ BEGIN
 END |
 DELIMITER ;
 
+DELIMITER |
 CREATE TRIGGER trg_order_after_cancel_release
 AFTER UPDATE ON `order`
 FOR EACH ROW
@@ -483,6 +506,7 @@ BEGIN
 END |
 DELIMITER ;
 
+DELIMITER |
 CREATE TRIGGER trg_payment_before_insert
 BEFORE INSERT ON payment
 FOR EACH ROW
@@ -501,9 +525,32 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'The product is sold or removed; payment is not allowed';
     END IF;
 
+    IF EXISTS (
+        SELECT 1 FROM `order` o
+        JOIN product p ON o.product_id = p.product_id
+        JOIN `user` u ON u.user_id = p.user_id
+        WHERE o.order_id = NEW.order_id AND u.status = 'banned'
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'The seller is banned; payment is not allowed';
+    END IF;
+
     IF EXISTS (SELECT 1 FROM `order`
                WHERE order_id = NEW.order_id AND status IN ('cancelled','completed')) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Cannot pay for a cancelled or completed order';
+    END IF;
+END |
+DELIMITER ;
+
+DELIMITER |
+CREATE TRIGGER trg_payment_before_update
+BEFORE UPDATE ON payment
+FOR EACH ROW
+BEGIN
+    IF NEW.status = 'success' AND OLD.status <> 'success'
+       AND EXISTS (SELECT 1 FROM payment
+                   WHERE order_id = NEW.order_id AND status = 'success'
+                     AND payment_id <> NEW.payment_id) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'There is already a successful payment for this order';
     END IF;
 END |
 DELIMITER ;
