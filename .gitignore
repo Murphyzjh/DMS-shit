@@ -6,3 +6,5 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+/会拾管理员.exe
