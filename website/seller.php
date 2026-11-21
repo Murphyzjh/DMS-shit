@@ -365,6 +365,7 @@ function seller_tab_url(string $tab, array $extra = []): string
 </header>
 <div class="announcement">会拾卖家中心 <span> / </span> 发布闲置，让好物遇见下一位主人</div>
 <main class="seller-main">
+  <?= login_query_notice() ?>
   <?php if ($flash !== ''): ?><p class="notice" role="status"><?= escape($flash) ?></p><?php endif; ?>
 
   <?php if ($tab === 'publish' || ($tab === 'edit' && $editProduct)): ?>

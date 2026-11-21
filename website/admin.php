@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/auth.php';
+require __DIR__ . '/timing.php';
 startAuth();
 try {
     $user = currentUser();
@@ -51,6 +52,7 @@ if ($user['role'] !== 'administrator') {
     </div>
   </header>
   <main class="admin-main" id="admin-content" tabindex="-1">
+    <?= login_query_notice() ?>
     <div class="admin-intro">
       <div>
         <h1>管理后台</h1>

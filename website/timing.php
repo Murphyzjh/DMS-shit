@@ -26,6 +26,14 @@ function timing_badge(float $ms, float $limitMs = 2000.0, string $label = '查�
         . ' ' . number_format($ms, 2) . ' ms</span>';
 }
 
+function login_query_notice(): string
+{
+    $milliseconds = $_SESSION['login_query_ms'] ?? null;
+    unset($_SESSION['login_query_ms']);
+    return $milliseconds === null ? '' : '<p role="status">'
+        . timing_badge($milliseconds, 2000.0, '登录查询耗时') . '</p>';
+}
+
 /**
  * Run one prepared statement and return [PDOStatement, milliseconds].
  * The measurement covers prepare + execute, not PHP rendering.

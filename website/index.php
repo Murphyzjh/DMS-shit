@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/auth.php';
+require __DIR__ . '/timing.php';
 startAuth();
 try {
     $user = currentUser();
@@ -98,12 +99,13 @@ ob_start();
 <?php
 $menu = ob_get_clean();
 echo str_replace(
-    ['</head>', '<body>', '<span class="avatar">林</span>', '<script src="app.js"></script>'],
+    ['</head>', '<body>', '<span class="avatar">林</span>', '<script src="app.js"></script>', '<main>'],
     [
         '<link rel="stylesheet" href="role-switch.css"><link rel="stylesheet" href="auth.css"></head>',
         '<body data-account="' . ($user ? (int) $user['user_id'] : 'guest') . '">',
         $menu,
         '<script>window.HUISHI_BOOT=' . $bootJson . ';</script><script src="app.js"></script>',
+        '<main>' . login_query_notice(),
     ],
     file_get_contents(__DIR__ . '/index.html')
 );

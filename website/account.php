@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/auth.php';
+require __DIR__ . '/timing.php';
 startAuth();
 
 $register = ($mode ?? '') === 'register';
@@ -9,6 +10,7 @@ $error = '';
 $studentId = '';
 $nickname = '';
 $email = '';
+$loginQueryMs = null;
 
 try {
     $user = currentUser();
@@ -54,15 +56,18 @@ try {
         } else {
             $account = false;
             if ($validEmail && $password !== '' && strlen($password) <= 72 && !str_contains($password, "\0")) {
-                $query = db()->prepare('SELECT user_id, password, status, role FROM `user` WHERE email = ?');
-                $query->execute([$email]);
+                [$query, $loginQueryMs] = timed_query(
+                    db(),
+                    'SELECT user_id, password, status, role FROM `user` WHERE email = ?',
+                    [$email]
+                );
                 $account = $query->fetch();
             }
             $hash = $account['password'] ?? '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.';
             if (password_verify($password, $hash) && $account && $account['status'] === 'active') {
                 session_regenerate_id(true);
                 $afterLogin = (string) ($_SESSION['after_login'] ?? '');
-                $_SESSION = ['user_id' => (int) $account['user_id']];
+                $_SESSION = ['user_id' => (int) $account['user_id'], 'login_query_ms' => $loginQueryMs];
                 if ($afterLogin === 'seller.php' && $account['role'] !== 'administrator') {
                     redirect('seller.php');
                 }
@@ -102,6 +107,7 @@ $title = $register ? '注册' : '登录';
     <a class="account-brand" href="index.php"><img src="assets/huishi-logo.svg" width="40" height="40" alt="">会拾</a>
     <h1><?= $title ?></h1>
     <?php if ($error !== ''): ?><p class="account-error" role="alert"><?= escape($error) ?></p><?php endif; ?>
+    <?php if ($loginQueryMs !== null): ?><p role="status"><?= timing_badge($loginQueryMs, 2000.0, '登录查询耗时') ?></p><?php endif; ?>
     <?php if ($success): ?><p role="status">注册成功，请登录。</p><?php endif; ?>
     <form method="post" action="<?= $register ? 'register.php' : 'login.php' ?>">
       <input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>">
