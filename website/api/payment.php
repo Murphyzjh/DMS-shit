@@ -94,6 +94,9 @@ try {
         $pdo->prepare(
             'UPDATE payment SET status = ?, paid_at = NOW(), transaction_no = ? WHERE payment_id = ?'
         )->execute([$outcome, $transactionNo, $paymentId]);
+        $pdo->prepare(
+            'UPDATE `order` SET paid_at = (SELECT paid_at FROM payment WHERE payment_id = ?) WHERE order_id = ?'
+        )->execute([$paymentId, $orderId]);
     } else {
         $pdo->prepare(
             'UPDATE payment SET status = ?, paid_at = NULL, transaction_no = ? WHERE payment_id = ?'

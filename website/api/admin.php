@@ -174,7 +174,7 @@ function admin_detail(PDO $pdo, string $section, array $config, int $id): never
 function admin_review(PDO $pdo, int $adminId, int $reportId, bool $approve): string
 {
     $report = admin_query($pdo, '锁定待审核举报',
-        'SELECT r.status, p.user_id AS sellerId
+        'SELECT r.status, p.product_id AS productId, p.user_id AS sellerId
            FROM report r JOIN product p ON p.product_id = r.product_id
           WHERE r.report_id = ? FOR UPDATE', [$reportId])->fetch();
     if (!$report || $report['status'] !== 'pending') {
@@ -185,22 +185,23 @@ function admin_review(PDO $pdo, int $adminId, int $reportId, bool $approve): str
             'SELECT status FROM `user` WHERE user_id = ? FOR UPDATE', [$report['sellerId']])->fetchColumn()
         : null;
 
-    // The existing trigger removes the product and, when applicable, bans the seller.
-    admin_query($pdo, '写入审核结果并执行数据库联动',
-        'UPDATE report SET status = ? WHERE report_id = ?',
-        [$approve ? 'approved' : 'rejected', $reportId]);
+    // The database accepts an audit record while the report is still pending.
     admin_query($pdo, '保存审核记录',
         'INSERT INTO reviewed_by (report_id, reviewed_admin_id, reviewed_at) VALUES (?, ?, NOW())',
         [$reportId, $adminId]);
+    admin_query($pdo, '写入审核结果并执行数据库联动',
+        'UPDATE report SET status = ? WHERE report_id = ?',
+        [$approve ? 'approved' : 'rejected', $reportId]);
 
     if (!$approve) {
         return '举报已驳回。';
     }
     $newStatus = admin_query($pdo, '查询联动后的卖家状态',
         'SELECT status FROM `user` WHERE user_id = ?', [$report['sellerId']])->fetchColumn();
-    return $previousStatus !== 'banned' && $newStatus === 'banned'
-        ? '举报已核实，商品已下架，卖家账号已封禁。'
-        : '举报已核实，商品已下架。';
+    $productStatus = admin_query($pdo, '查询联动后的商品状态',
+        'SELECT status FROM product WHERE product_id = ?', [$report['productId']])->fetchColumn();
+    $message = $productStatus === 'removed' ? '举报已核实，商品已下架' : '举报已核实，保留交易中商品的状态';
+    return $message . ($previousStatus !== 'banned' && $newStatus === 'banned' ? '，卖家账号已封禁。' : '。');
 }
 
 function admin_write(PDO $pdo, int $adminId): never
@@ -261,14 +262,14 @@ function admin_write(PDO $pdo, int $adminId): never
 }
 
 try {
-    if (!isset($_SESSION['user_id'])) {
+    if (!isset($_SESSION['user_id'], $_SESSION['user_email'])) {
         admin_error('请先登录管理员账号。', 401);
     }
     $pdo = db();
     $admin = admin_query($pdo, '校验管理员身份',
         "SELECT u.user_id FROM `user` u JOIN administrator a ON a.user_id = u.user_id
-          WHERE u.user_id = ? AND u.status = 'active' AND u.role = 'administrator'",
-        [$_SESSION['user_id']])->fetchColumn();
+          WHERE u.user_id = ? AND u.email = ? AND u.status = 'active' AND u.role = 'administrator'",
+        [$_SESSION['user_id'], $_SESSION['user_email']])->fetchColumn();
     if (!$admin) {
         admin_error('仅管理员可访问后台。', 403);
     }

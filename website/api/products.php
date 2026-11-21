@@ -128,7 +128,7 @@ $stmt->bindValue(count($whereParams) + 2, ($page - 1) * $pageSize, PDO::PARAM_IN
 $stmt->execute();
 $rows = $stmt->fetchAll();
 
-$items = array_map(static function (array $row) use ($has): array {
+$items = array_map(static function (array $row) use ($has, $conditionColumn): array {
     $pending = (int) ($row['pending_reports'] ?? 0);
     return [
         'id' => (int) $row['product_id'],

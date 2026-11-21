@@ -83,15 +83,15 @@ try {
             throw new RuntimeException('卖家账号已被封禁，该商品无法下单。');
         }
 
-        $requiresShipping = !empty($product['requires_shipping']);
-        if (!$requiresShipping && $meetupPlace === '') {
+        $requiresMeetup = (int) $product['requires_shipping'] === 1;
+        if ($requiresMeetup && $meetupPlace === '') {
             throw new RuntimeException('面交商品需要填写面交地点。');
         }
 
         $insert->execute([
             $contactName,
             $contactPhone,
-            $requiresShipping ? null : $meetupPlace,
+            $requiresMeetup ? $meetupPlace : null,
             $buyerId,
             $productId,
             $message !== '' ? $message : null,

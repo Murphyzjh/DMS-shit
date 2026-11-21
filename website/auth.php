@@ -38,14 +38,14 @@ function startAuth(): void
 
 function currentUser(): ?array
 {
-    if (!isset($_SESSION['user_id'])) {
+    if (!isset($_SESSION['user_id'], $_SESSION['user_email'])) {
         return null;
     }
-    $query = db()->prepare('SELECT user_id, nickname, role FROM `user` WHERE user_id = ? AND status = ?');
-    $query->execute([$_SESSION['user_id'], 'active']);
+    $query = db()->prepare('SELECT user_id, nickname, role FROM `user` WHERE user_id = ? AND email = ? AND status = ?');
+    $query->execute([$_SESSION['user_id'], $_SESSION['user_email'], 'active']);
     $user = $query->fetch();
     if (!$user) {
-        unset($_SESSION['user_id']);
+        unset($_SESSION['user_id'], $_SESSION['user_email']);
         return null;
     }
     return $user;

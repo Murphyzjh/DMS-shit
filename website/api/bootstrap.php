@@ -74,9 +74,8 @@ function catalogue_types(PDO $pdo): array
 {
     $type = column_exists($pdo, 'product', 'item_type')
         ? "COALESCE(p.item_type, 'physical')"
-        : "CASE WHEN c.name = '虚拟物品' THEN 'virtual' ELSE 'physical' END";
-    $defaultFulfillment = "CASE WHEN ($type) = 'virtual' THEN 'digital'
-                                WHEN p.requires_shipping = 1 THEN 'shipping' ELSE 'meetup' END";
+        : "CASE WHEN c.name IN ('虚拟物品', 'Digital Materials') THEN 'virtual' ELSE 'physical' END";
+    $defaultFulfillment = "CASE WHEN p.requires_shipping = 1 THEN 'meetup' ELSE 'digital' END";
     $fulfillment = column_exists($pdo, 'product', 'fulfillment')
         ? "COALESCE(p.fulfillment, $defaultFulfillment)"
         : $defaultFulfillment;

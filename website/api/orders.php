@@ -42,7 +42,7 @@ function purchase_order_row(array $row): array
         'completed_at' => $row['completed_at'] ?? null,
         'cancelled_at' => $row['cancelled_at'] ?? null,
         'image' => purchase_image_value($row['cover_path'] ?? ''),
-        'can_cancel' => in_array($status, ['pending_payment', 'paid', 'awaiting_meetup'], true),
+        'can_cancel' => $status === 'pending_payment',
         'can_complete' => in_array($status, ['paid', 'awaiting_meetup'], true),
         'can_delete' => in_array($status, ['cancelled', 'completed'], true),
     ];
@@ -96,8 +96,8 @@ if (!$order) {
 
 try {
     if ($action === 'cancel') {
-        if (!in_array((string) $order['status'], ['pending_payment', 'paid', 'awaiting_meetup'], true)) {
-            purchase_fail('当前状态的订单不能取消。', 409);
+        if ($order['status'] !== 'pending_payment') {
+            purchase_fail('只有待付款订单可以取消。', 409);
         }
         $pdo->prepare(
             "UPDATE `order` SET status = 'cancelled', cancelled_at = NOW() WHERE order_id = ? AND user_id = ?"

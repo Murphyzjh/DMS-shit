@@ -10,25 +10,64 @@ COMP3013 团队项目。当前提供校园集市、卖家中心和管理员后�
 | 买家集市 | PHP 服务的 `/index.php` | MySQL |
 | 卖家中心 | PHP 服务的 `/seller.php` | MySQL |
 | 管理员后台 | 双击根目录的 [打开管理员后台.html](打开管理员后台.html)，或访问 PHP 服务的 `/admin.php` | MySQL |
+| 管理员后台静态预览 | 双击根目录的 [打开管理员后台_静态预览.html](打开管理员后台_静态预览.html) | 浏览器演示数据，无需 PHP 或 MySQL |
 
-### 在本机启动管理员后台
+### 导入数据库并启动后端
 
-1. 启动 XAMPP 的 MySQL。首次使用时，新建 `huishi` 数据库，字符集设为 `utf8mb4`，将 [Project_database.sql](Project_database.sql) 导入该库。建表脚本只提供结构和触发器，初次进入后台时业务列表为空。已有校验通过的团队数据库可以直接复用。
-2. 如还没有管理员账号，从仓库根目录运行以下命令。编号使用未占用的用户 ID，邮箱按实际需要填写，密码按终端提示输入。
-
-   ```powershell
-   & 'D:/xampp/php/php.exe' scripts/create-admin.php 1 admin@example.test 管理员
-   ```
-
-3. 从仓库根目录启动 PHP。以下命令适用于 XAMPP 安装在 `D:/xampp` 的电脑。服务运行期间保持 PowerShell 窗口开启。
+1. 启动 XAMPP 的 MySQL。使用 phpMyAdmin 新建空的 `huishi_en_integrated` 数据库，字符集选 `utf8mb4`，选中后导入 [Project_database.sql](Project_database.sql)。新版 SQL 约 22 MB，包含 12 张表、30 个触发器、12,000 件商品、11,000 笔订单和 12,000 条举报。SQL 导出头中的 `huishi_en_modified` 是原库名，项目默认连接 `huishi_en_integrated`。已有同名库时，先备份旧数据，再导入空库。phpMyAdmin 上传受限时，可以用 MySQL 命令行导入。
 
    ```powershell
-   & 'D:/xampp/php/php.exe' -S 127.0.0.1:8091 -t website
+   $xamppDir = (Read-Host '请输入本机 XAMPP 安装目录').Trim().Trim('"')
+   $mysql = Join-Path $xamppDir 'mysql/bin/mysql.exe'
+   & $mysql -u root -p --default-character-set=utf8mb4 huishi_en_integrated -e 'SOURCE Project_database.sql'
    ```
 
-4. 双击 [打开管理员后台.html](打开管理员后台.html)，它会直接跳到 [本机管理员后台](http://127.0.0.1:8091/admin.php)。未登录时先进入登录页。若 PHP 使用其他端口，直接访问对应地址的 `/admin.php`。
+   在仓库根目录执行。示例使用本机默认的 `root`，提示输入密码时使用本机 MySQL 密码。上一步需先建好同名空库。
 
-数据库连接配置及其他安装步骤见[账号模块说明](docs/账号模块.md)。完整买卖家联调前，先核对实际数据库结构与 PHP 接口是否匹配，基线差异见[数据库模拟数据生成规则](docs/数据库模拟数据生成规则.md)。
+2. 在仓库根目录打开 PowerShell，设置当前电脑的 PHP 路径。如果 `php.exe` 已加入 PATH，会自动使用它。否则按提示输入本机的 XAMPP 安装目录。
+
+   ```powershell
+   $phpCommand = Get-Command php.exe -CommandType Application -ErrorAction SilentlyContinue
+   if ($phpCommand) {
+       $php = $phpCommand.Source
+   } else {
+       if (!$xamppDir) { $xamppDir = (Read-Host '请输入本机 XAMPP 安装目录').Trim().Trim('"') }
+       $php = Join-Path $xamppDir 'php/php.exe'
+   }
+   if (!(Test-Path -LiteralPath $php -PathType Leaf)) { throw "找不到 PHP：$php" }
+   ```
+
+3. 如果数据库还没有可用的管理员账号，通过同一个 PowerShell 窗口运行下列命令。把 `30000` 换成未占用的用户 ID，邮箱和密码自行设置。导入文件中的原有账号密码已禁用，测试时请创建自己的账号。已有可登录的测试管理员时可跳过这一步。
+
+   ```powershell
+   & $php scripts/create-admin.php 30000 admin@example.test 管理员
+   ```
+
+4. 在同一个 PowerShell 窗口启动 PHP。运行期间保持窗口开启。
+
+   ```powershell
+   & $php -S 127.0.0.1:8091 -t website
+   ```
+
+5. 浏览器打开 [买家集市](http://127.0.0.1:8091/index.php)、[卖家中心](http://127.0.0.1:8091/seller.php) 或 [管理员后台](http://127.0.0.1:8091/admin.php)。[打开管理员后台.html](打开管理员后台.html) 也会跳到真实后台。买家在注册登录后可下单，卖家中心需要登录，管理员后台需要管理员权限。三个页面共用一个 PHP 服务。若使用其他端口，直接访问对应服务地址。
+
+### 怎么验证后端
+
+| 测试 | 操作和预期 |
+| --- | --- |
+| 集市、注册、登录 | 通过 `index.php` 查看导入商品。用不同的测试学号和对应学校邮箱注册买家与卖家。普通用户访问 `admin.php` 应返回 403。 |
+| 发布与购买 | 卖家发布一件新商品，买家在集市搜索、加购并下单。商品进入已预订，订单进入待付款。面交商品需要填写地点。 |
+| 模拟支付与交付 | 先模拟支付失败，订单应保持待付款。重试成功后订单进入已付款，当前买家的对应购物车条目移除。面交商品由卖家确认发货，再由买家确认收货；无需面交的商品可直接确认收货。完成后商品变为已售出。 |
+| 取消与软删除 | 用另一件商品创建待付款单，然后取消。预订释放后商品回到在售。成功支付的订单不接受取消。删除终态订单只影响买家列表，历史交易仍在库中。 |
+| 管理与 SQL 耗时 | 使用管理员账号检查用户、商品、举报和订单的搜索、筛选与详情。操作后查看右下角 SQL 总耗时，展开列表下的「SQL 执行明细」。用自己发布的测试商品演示审核、手动下架、封禁和解封。 |
+
+联调时可用[购买模块接口说明](docs/购买模块后端.md)核对请求路径。双击静态预览入口只适合检查界面。
+
+### 新版 SQL 的业务约定
+
+- `requires_shipping = 1` 表示需要面交，`0` 表示无需面交。当前商品表中的 `Digital Materials` 分类用于线上交付。
+- 审核事务先插入审核记录，再更新举报状态。举报核实后，无进行中订单且可下架的商品由触发器下架。有进行中订单时保留交易状态，但商品从公开集市隐藏，违规仍计入卖家。已售商品的直接下架会被数据库拦截。累计 3 件不同商品后卖家会被封禁。
+- 订单终态只允许保留原状态的更新，软删除用 `deleted_at`。支付是模拟流程，订单、支付尝试和商品状态实际写入数据库。
 
 ## 买卖家切换与卖家中心（2026-11-21）
 
@@ -50,10 +89,10 @@ COMP3013 团队项目。当前提供校园集市、卖家中心和管理员后�
 
 - **用户管理**：查看每位用户被确认违规的商品数，可手动封禁和解封。
 - **商品管理**：搜索和筛选商品，并执行下架。
-- **举报处理**：支持待处理 `pending`、核实属实 `approved`、驳回 `rejected`。举报核实后下架关联商品，同一商品最多计一次。审核时按不同商品计数，达到 3 件或以上时自动封禁。
+- **举报处理**：支持待处理 `pending`、核实属实 `approved`、驳回 `rejected`。审核按不同商品累计违规次数，达到 3 件或以上时自动封禁。商品下架规则见上文。
 - **订单信息**：按已完成、未完成和已取消筛选，并查看订单详情。
 
-后台列表、筛选、详情和管理操作通过 `website/api/admin.php` 访问 MySQL。右下角显示本次操作执行 SQL 的总耗时，列表下方的「SQL 执行明细」可查看每条语句的耗时。时间由 PHP 的 `microtime(true)` 计算。买家提交的举报通过 `website/api/report.php` 入库，管理员核实后由数据库触发器联动下架、统计和封禁。
+后台列表、筛选、详情和管理操作通过 `website/api/admin.php` 访问 MySQL。右下角显示本次操作执行 SQL 的总耗时，列表下方的「SQL 执行明细」可查看每条语句的耗时。时间由 PHP 的 `microtime(true)` 计算。买家提交的举报通过 `website/api/report.php` 入库，管理员核实后由数据库触发器处理关联商品与账号。
 
 ## 购买 / 购物车 / 支付（2026-11-21）
 
@@ -63,7 +102,7 @@ COMP3013 团队项目。当前提供校园集市、卖家中心和管理员后�
 - 新增 `seller.php` 卖家中心：发布/编辑/下架商品、上传封面，发布后立即出现在买家集市；卖家订单可确认发货，买家确认收货后商品置为已售。
 - 商品图片存 `product_image`（BLOB），通过 `api/image.php?id=` 输出；无图片时使用占位图。
 - 每个操作显示 PHP `microtime(true)` 计算出的“查询耗时 xx ms”，阈值：下单 1s，购物车/支付/订单 2s；超过阈值标红。
-- 购买接口依赖 `in_cart.added_at/price_at_add`、`order.message/paid_at/cancelled_at/deleted_at` 和 `payment.created_at/paid_at/transaction_no`。当前用于管理员验证的根目录建表脚本缺少这些列，整站联调须按上文核对版本。
+- 新版 SQL 包含购买接口需要的购物车、订单与支付字段。已用导入新版 SQL 的独立数据库验证面交下单、无需面交下单、失败重试、取消及订单软删除。
 - 详细接口与验收步骤见 [购买模块后端](docs/购买模块后端.md)。
 
 
@@ -81,7 +120,7 @@ COMP3013 团队项目。当前提供校园集市、卖家中心和管理员后�
 | `website/seller-motion.css` / `seller-motion.js` | 卖家中心动效层，支持减少动态效果设置 |
 | `website/role-switch.css` | 买家/卖家顶部身份切换控件样式 |
 | `website/api/image.php` | 输出 product_image 中的 BLOB 图片 |
-| `Project_database.sql` | 管理员后台验证所用的建表脚本，包含约束和触发器 |
+| `Project_database.sql` | 完整 MySQL 导入文件，包含表结构、测试数据、约束和触发器 |
 | `migrations/` | 增量迁移脚本 |
 | `scripts/` | 管理员账号创建，以及购买/卖家流程的回归检查脚本 |
 | `docs/账号模块.md` | PHP 账号模块安装、验收说明 |
@@ -99,7 +138,7 @@ COMP3013 团队项目。当前提供校园集市、卖家中心和管理员后�
 
 主色保持 #EB5E0B，集市保留顶部橙底白字与圆润按钮。集市和后台共用 `website/assets/huishi-logo.svg`。最新入场为精简版，不要从历史截图恢复已删除的按钮。详细交互见 `website/README.md`。
 
-修改集市后检查搜索与筛选、直接购买、购物车勾选购买、删除与撤销、支付失败重试和移动端显示。修改后台后检查举报审核、下架、封禁与解封，以及订单筛选。真实后端仍需实现服务端权限、价格与库存校验、订单事务及用户购物车隔离。
+修改集市后检查搜索与筛选、直接购买、购物车勾选购买、删除与撤销、支付失败重试和移动端显示。修改后台后检查举报审核、下架、封禁与解封，以及订单筛选。验收时应确认结果已写入数据库，并在数据库中核对订单、商品及支付记录的相互状态。
 
 ## 迁移说明
 

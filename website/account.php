@@ -67,7 +67,7 @@ try {
             if (password_verify($password, $hash) && $account && $account['status'] === 'active') {
                 session_regenerate_id(true);
                 $afterLogin = (string) ($_SESSION['after_login'] ?? '');
-                $_SESSION = ['user_id' => (int) $account['user_id'], 'login_query_ms' => $loginQueryMs];
+                $_SESSION = ['user_id' => (int) $account['user_id'], 'user_email' => $email, 'login_query_ms' => $loginQueryMs];
                 if ($afterLogin === 'seller.php' && $account['role'] !== 'administrator') {
                     redirect('seller.php');
                 }

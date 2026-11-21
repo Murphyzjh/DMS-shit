@@ -49,7 +49,7 @@ const statuses = {
   removed: "已下架", completed: "已完成", unfinished: "未完成", cancelled: "已取消",
 };
 const actions = {
-  approve: { title: "核实举报", confirm: "确认核实", summary: "核实通过会下架关联商品。系统按不同商品重新计算卖家的违规次数。" },
+  approve: { title: "核实举报", confirm: "确认核实", summary: "核实通过后，系统按不同商品重新计算卖家的违规次数，并下架没有进行中订单的商品。" },
   reject: { title: "驳回举报", confirm: "确认驳回", summary: "举报将标记为已驳回，此次举报不计入违规次数。" },
   suspend: { title: "封禁账号", confirm: "封禁账号", summary: "封禁后该账号无法登录，历史记录继续保留。" },
   reinstate: { title: "解封账号", confirm: "解封账号", summary: "解封后该账号可以重新登录，历史举报和违规计数继续保留。" },
@@ -188,7 +188,7 @@ function reportBoard(rows, total) {
 
 function reportDetail(row) {
   const reportActions = row.status === "pending"
-    ? `<div class="review-actions">${button("reject", row.id, "驳回举报")}${button("approve", row.id, "核实并下架", "strong")}</div>`
+    ? `<div class="review-actions">${button("reject", row.id, "驳回举报")}${button("approve", row.id, "核实举报", "strong")}</div>`
     : "";
   return `<div class="detail-top"><span class="reference">举报 ${row.id}</span>${badge(row.status)}</div>
     <div class="subject">${thumb(row)}<div>

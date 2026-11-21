@@ -144,7 +144,7 @@ function seller_read_form(): array
         'category_id' => $categoryId,
         'condition' => $condition,
         'description' => $description,
-        'requires_shipping' => $delivery === 'none' ? 1 : 0,
+        'requires_shipping' => $delivery === 'meetup' ? 1 : 0,
     ];
 }
 
@@ -220,7 +220,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
             $check->execute([$orderId, $userId]);
             $order = $check->fetch();
-            if (!$order || $order['status'] !== 'paid' || (int) $order['requires_shipping'] !== 0) {
+            if (!$order || $order['status'] !== 'paid' || (int) $order['requires_shipping'] !== 1) {
                 throw new RuntimeException('只有已付款的面交订单可以确认发货。');
             }
             $pdo->prepare('UPDATE `order` SET status = ? WHERE order_id = ?')->execute(['awaiting_meetup', $orderId]);
@@ -396,8 +396,8 @@ function seller_tab_url(string $tab, array $extra = []): string
       <fieldset>
         <legend>交付方式</legend>
         <div class="choices">
-          <label class="choice"><input type="radio" name="delivery" value="meetup" <?= (int) ($editProduct['requires_shipping'] ?? 0) === 0 ? 'checked' : '' ?>><span>发货后面交<small>买家付款后由卖家确认发货，约定校内面交。</small></span></label>
-          <label class="choice"><input type="radio" name="delivery" value="none" <?= (int) ($editProduct['requires_shipping'] ?? 0) === 1 ? 'checked' : '' ?>><span>无需发货<small>付款后由买家确认收货。</small></span></label>
+          <label class="choice"><input type="radio" name="delivery" value="meetup" <?= (int) ($editProduct['requires_shipping'] ?? 1) === 1 ? 'checked' : '' ?>><span>发货后面交<small>买家付款后由卖家确认发货，约定校内面交。</small></span></label>
+          <label class="choice"><input type="radio" name="delivery" value="none" <?= (int) ($editProduct['requires_shipping'] ?? 1) === 0 ? 'checked' : '' ?>><span>无需发货<small>付款后由买家确认收货。</small></span></label>
         </div>
       </fieldset>
       <button type="submit"><?= $tab === 'edit' ? '保存修改' : '发布商品' ?></button>
@@ -413,10 +413,10 @@ function seller_tab_url(string $tab, array $extra = []): string
         <article class="panel order-card">
           <div class="row"><span class="muted"><?= escape($order['order_no']) ?> · <?= escape((string) $order['created_at']) ?></span><span class="statuslabel"><?= escape(ORDER_LABELS[$order['status']] ?? $order['status']) ?></span></div>
           <div class="listitem">
-            <div class="grow"><h3><?= escape($order['title']) ?></h3><p class="muted">买家 <?= escape($order['buyer']) ?> · <?= (int) $order['requires_shipping'] === 1 ? '无需发货' : '发货后面交' ?></p></div>
+            <div class="grow"><h3><?= escape($order['title']) ?></h3><p class="muted">买家 <?= escape($order['buyer']) ?> · <?= (int) $order['requires_shipping'] === 0 ? '无需发货' : '发货后面交' ?></p></div>
             <strong>¥<?= number_format((float) $order['unit_price'], 2) ?></strong>
           </div>
-          <div class="row rule"><span class="muted"><?= (int) $order['requires_shipping'] === 1 ? '付款后由买家确认收货' : escape((string) ($order['meetup_place'] ?? '')) ?></span><a class="button secondary" href="<?= seller_tab_url('order', ['id' => $order['order_id']]) ?>">查看订单 →</a></div>
+          <div class="row rule"><span class="muted"><?= (int) $order['requires_shipping'] === 0 ? '付款后由买家确认收货' : escape((string) ($order['meetup_place'] ?? '')) ?></span><a class="button secondary" href="<?= seller_tab_url('order', ['id' => $order['order_id']]) ?>">查看订单 →</a></div>
         </article>
       <?php endforeach; ?>
     <?php endif; ?>
@@ -429,17 +429,17 @@ function seller_tab_url(string $tab, array $extra = []): string
         <dl>
           <div><dt>买家</dt><dd><?= escape($orderDetail['buyer']) ?></dd></div>
           <div><dt>下单时间</dt><dd><?= escape((string) $orderDetail['created_at']) ?></dd></div>
-          <div><dt>交付方式</dt><dd><?= (int) $orderDetail['requires_shipping'] === 1 ? '无需发货' : '发货后面交' ?></dd></div>
-          <?php if ((int) $orderDetail['requires_shipping'] === 0): ?><div><dt>面交地点</dt><dd><?= escape((string) ($orderDetail['meetup_place'] ?? '')) ?></dd></div><?php endif; ?>
+          <div><dt>交付方式</dt><dd><?= (int) $orderDetail['requires_shipping'] === 0 ? '无需发货' : '发货后面交' ?></dd></div>
+          <?php if ((int) $orderDetail['requires_shipping'] === 1): ?><div><dt>面交地点</dt><dd><?= escape((string) ($orderDetail['meetup_place'] ?? '')) ?></dd></div><?php endif; ?>
           <div><dt>付款时间</dt><dd><?= escape((string) ($orderDetail['paid_at'] ?? '尚未付款')) ?></dd></div>
           <div><dt>完成时间</dt><dd><?= escape((string) ($orderDetail['completed_at'] ?? '尚未完成')) ?></dd></div>
         </dl>
       </section>
       <aside class="panel">
         <h2>处理订单</h2>
-        <?php if ($orderDetail['status'] === 'paid' && (int) $orderDetail['requires_shipping'] === 0): ?>
+        <?php if ($orderDetail['status'] === 'paid' && (int) $orderDetail['requires_shipping'] === 1): ?>
           <form method="post" action="seller.php"><input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>"><input type="hidden" name="action" value="ship"><input type="hidden" name="order_id" value="<?= (int) $orderDetail['order_id'] ?>"><button type="submit" class="wide">确认发货，等待面交</button></form>
-        <?php elseif ((int) $orderDetail['requires_shipping'] === 1): ?>
+        <?php elseif ((int) $orderDetail['requires_shipping'] === 0): ?>
           <p class="muted">无需发货，等待买家确认收货。</p>
         <?php elseif ($orderDetail['status'] === 'awaiting_meetup'): ?>
           <p class="muted">已确认发货，等待买家面交后确认收货。</p>
@@ -461,7 +461,7 @@ function seller_tab_url(string $tab, array $extra = []): string
           <article class="card seller-card">
             <img src="<?= escape(seller_product_image($product)) ?>" alt="<?= escape($product['title']) ?>" loading="lazy">
             <div class="body">
-              <div class="row"><span class="tag"><?= escape(PRODUCT_LABELS[$product['status']] ?? $product['status']) ?></span><span class="muted"><?= (int) $product['requires_shipping'] === 1 ? '无需发货' : '发货后面交' ?></span></div>
+              <div class="row"><span class="tag"><?= escape(PRODUCT_LABELS[$product['status']] ?? $product['status']) ?></span><span class="muted"><?= (int) $product['requires_shipping'] === 0 ? '无需发货' : '发货后面交' ?></span></div>
               <h3><?= escape($product['title']) ?></h3>
               <div class="row"><span class="price">¥<?= number_format((float) $product['price'], 2) ?></span><span class="muted"><?= escape((string) ($product['category_name'] ?? '')) ?></span></div>
               <div class="actions">
