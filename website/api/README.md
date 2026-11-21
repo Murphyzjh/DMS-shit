@@ -30,8 +30,8 @@
 
 ## 启用步骤
 
-1. 按 `../docs/账号模块.md` 建库 `huishi` 并导入根目录 `Project_database.sql`。
-2. 目录、账号和购买接口共用数据库配置。默认连接 `127.0.0.1:3306/huishi`，也可使用 `HUISHI_DB_DSN`、`HUISHI_DB_USER`、`HUISHI_DB_PASSWORD` 覆盖。
+1. 按 `../docs/账号模块.md` 建库 `huishi_en_integrated` 并导入根目录 `Project_database.sql`。
+2. 目录、账号和购买接口共用数据库配置。默认连接 `127.0.0.1:3306/huishi_en_integrated`，也可使用 `HUISHI_DB_DSN`、`HUISHI_DB_USER`、`HUISHI_DB_PASSWORD` 覆盖。
 3. 如需在本地测试库恢复五件原有演示商品，先设置 `HUISHI_DB_DSN` 指向测试库，再从项目根目录执行 `php scripts/seed-demo-products.php`。重复执行会跳过已导入的商品。
 3. 用 PHP 服务（XAMPP 或 `php -S`）打开 `website/index.php`，前端才走接口；直接双击 `index.html` 仍使用演示数据。
 
