@@ -14,6 +14,8 @@ COMP3013 团队项目。当前提供校园集市、卖家中心和管理员后�
 
 ### 导入数据库并启动后端
 
+> **数据库文件说明：** 约 22 MB 的 `Project_database.sql` 因体积原因不随 Git 仓库提交；请向团队获取完整导出，放到项目根目录后再执行下面的导入步骤。
+
 1. 启动 XAMPP 的 MySQL。使用 phpMyAdmin 新建空的 `huishi_en_integrated` 数据库，字符集选 `utf8mb4`，选中后导入 [Project_database.sql](Project_database.sql)。新版 SQL 约 22 MB，包含 12 张表、30 个触发器、12,000 件商品、11,000 笔订单和 12,000 条举报。SQL 导出头中的 `huishi_en_modified` 是原库名，项目默认连接 `huishi_en_integrated`。已有同名库时，先备份旧数据，再导入空库。phpMyAdmin 上传受限时，可以用 MySQL 命令行导入。
 
    ```powershell
