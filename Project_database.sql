@@ -171939,28 +171939,30 @@ DELIMITER ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
 /*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
+/*!50003 SET sql_mode              = 'NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
 /*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_report_approved` AFTER UPDATE ON `report` FOR EACH ROW BEGIN
     IF OLD.status = 'pending' AND NEW.status = 'approved' THEN
         
-        IF NOT EXISTS(
-            SELECT 1 FROM `order` WHERE product_id = NEW.product_id AND status IN ('pending_payment','paid','awaiting_meetup')
+        IF NOT EXISTS (
+            SELECT 1 FROM `order`
+            WHERE product_id = NEW.product_id AND status IN ('pending_payment','paid','awaiting_meetup')
         ) THEN
-            UPDATE product SET status = 'removed' WHERE product_id = NEW.product_id;
+            UPDATE product SET status = 'removed'
+            WHERE product_id = NEW.product_id AND status IN ('available','reserved');
         END IF;
 
         UPDATE user u
-SET u.status = 'banned'
-WHERE u.user_id = (SELECT p.user_id FROM product p WHERE p.product_id = NEW.product_id)
-AND u.status <> 'banned'
-AND (
-    SELECT COUNT(DISTINCT r.product_id)
-    FROM report r
-    JOIN product p2 ON r.product_id = p2.product_id
-    WHERE r.status = 'approved'
-      AND p2.user_id = (SELECT p.user_id FROM product p WHERE p.product_id = NEW.product_id)
-) >= 3;
+        SET u.status = 'banned'
+        WHERE u.user_id = (SELECT p.user_id FROM product p WHERE p.product_id = NEW.product_id)
+          AND u.status <> 'banned'
+          AND (
+              SELECT COUNT(DISTINCT r.product_id)
+              FROM report r
+              JOIN product p2 ON r.product_id = p2.product_id
+              WHERE r.status = 'approved'
+                AND p2.user_id = (SELECT p.user_id FROM product p WHERE p.product_id = NEW.product_id)
+          ) >= 3;
     END IF;
 END */;;
 DELIMITER ;

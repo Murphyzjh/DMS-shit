@@ -49,7 +49,7 @@ const statuses = {
   removed: "已下架", completed: "已完成", unfinished: "未完成", cancelled: "已取消",
 };
 const actions = {
-  approve: { title: "核实举报", confirm: "确认核实", summary: "核实通过后，系统按不同商品重新计算卖家的违规次数，并下架没有进行中订单的商品。" },
+  approve: { title: "核实举报", confirm: "确认核实", summary: "核实后按不同商品累计违规次数。符合下架条件的商品会下架，交易中和已售商品保留当前状态。" },
   reject: { title: "驳回举报", confirm: "确认驳回", summary: "举报将标记为已驳回，此次举报不计入违规次数。" },
   suspend: { title: "封禁账号", confirm: "封禁账号", summary: "封禁后该账号无法登录，历史记录继续保留。" },
   reinstate: { title: "解封账号", confirm: "解封账号", summary: "解封后该账号可以重新登录，历史举报和违规计数继续保留。" },

@@ -200,7 +200,12 @@ function admin_review(PDO $pdo, int $adminId, int $reportId, bool $approve): str
         'SELECT status FROM `user` WHERE user_id = ?', [$report['sellerId']])->fetchColumn();
     $productStatus = admin_query($pdo, '查询联动后的商品状态',
         'SELECT status FROM product WHERE product_id = ?', [$report['productId']])->fetchColumn();
-    $message = $productStatus === 'removed' ? '举报已核实，商品已下架' : '举报已核实，保留交易中商品的状态';
+    $message = match ($productStatus) {
+        'removed' => '举报已核实，商品已下架',
+        'reserved' => '举报已核实，保留交易中商品的状态',
+        'sold' => '举报已核实，商品保留已售状态',
+        default => '举报已核实，商品状态已保留',
+    };
     return $message . ($previousStatus !== 'banned' && $newStatus === 'banned' ? '，卖家账号已封禁。' : '。');
 }
 
@@ -252,7 +257,10 @@ function admin_write(PDO $pdo, int $adminId): never
             $pdo->rollBack();
         }
         if ((string) $error->getCode() === '45000') {
-            admin_error('商品正在交易或已售出，无法下架，操作未保存。', 409);
+            if ($action === 'approve' || $action === 'reject') {
+                admin_error('数据库规则阻止了本次审核，审核结果未保存。', 409);
+            }
+            admin_error('数据库规则阻止了本次操作，变更未保存。', 409);
         }
         if (in_array((int) ($error->errorInfo[1] ?? 0), [1205, 1213], true)) {
             admin_error('记录正在处理，请刷新后重试。', 409);
