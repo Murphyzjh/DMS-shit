@@ -104,11 +104,11 @@ $featureCategoryOrder = "CASE p.category_id
 
 $order = "$realImageSql DESC, $featureCategoryOrder DESC, p.product_id DESC";
 if ($sort === 'price_asc') {
-    $order = "$realImageSql DESC, $featureCategoryOrder DESC, p.price ASC, p.product_id DESC";
+    $order = 'p.price ASC, p.product_id DESC';
 } elseif ($sort === 'price_desc') {
-    $order = "$realImageSql DESC, $featureCategoryOrder DESC, p.price DESC, p.product_id DESC";
-} elseif ($sort === 'newest' && $has['created_at']) {
-    $order = "$realImageSql DESC, $featureCategoryOrder DESC, p.created_at DESC, p.product_id DESC";
+    $order = 'p.price DESC, p.product_id DESC';
+} elseif ($sort === 'newest') {
+    $order = $has['created_at'] ? 'p.created_at DESC, p.product_id DESC' : 'p.product_id DESC';
 }
 
 $joins = ' FROM product p

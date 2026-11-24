@@ -194055,3 +194055,7 @@ UNLOCK TABLES;
 
 -- User profile data (also available as migration 002 for existing databases).
 ALTER TABLE `user` ADD COLUMN bio VARCHAR(280) NULL DEFAULT NULL;
+
+-- Publication timestamps for new products (migration 003).
+ALTER TABLE product ADD COLUMN created_at DATETIME NULL DEFAULT NULL;
+ALTER TABLE product ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;

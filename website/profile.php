@@ -42,14 +42,53 @@ $items = [];
 $total = 0;
 $page = 1;
 $pages = 1;
+$categories = [];
+$keyword = trim((string) filter_input(INPUT_GET, 'q', FILTER_UNSAFE_RAW));
+$keyword = mb_substr($keyword, 0, 100, 'UTF-8');
+$category = filter_input(INPUT_GET, 'category', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
+$status = filter_input(INPUT_GET, 'status', FILTER_UNSAFE_RAW);
+$status = in_array($status, ['available', 'reserved'], true) ? $status : '';
+$sort = filter_input(INPUT_GET, 'sort', FILTER_UNSAFE_RAW);
+$sort = in_array($sort, ['price_asc', 'price_desc'], true) ? $sort : 'newest';
+$orderBy = match ($sort) {
+    'price_asc' => 'p.price ASC, p.product_id DESC',
+    'price_desc' => 'p.price DESC, p.product_id DESC',
+    default => 'p.created_at DESC, p.product_id DESC',
+};
+$profileParams = isset($_GET['id']) ? ['id' => (int) $targetId] : [];
+$clearUrl = 'profile.php' . ($profileParams ? '?' . http_build_query($profileParams) : '') . '#profile-listings-title';
 if (!$profile) {
     http_response_code(404);
 } else {
     $pageSize = 12;
     $visibility = "p.user_id = ? AND p.status IN ('available', 'reserved') AND p.deleted_at IS NULL
         AND NOT EXISTS (SELECT 1 FROM report r WHERE r.product_id = p.product_id AND r.status = 'approved')";
+    $categoryList = $pdo->prepare(
+        "SELECT DISTINCT c.category_id, c.name FROM product p
+         JOIN category c ON c.category_id = p.category_id WHERE $visibility ORDER BY c.name"
+    );
+    $categoryList->execute([$profile['user_id']]);
+    $categories = $categoryList->fetchAll();
+    if (!in_array($category, array_map('intval', array_column($categories, 'category_id')), true)) {
+        $category = 0;
+    }
+
+    $values = [(int) $profile['user_id']];
+    if ($keyword !== '') {
+        $visibility .= " AND (p.title LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!')";
+        $like = '%' . strtr($keyword, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+        array_push($values, $like, $like);
+    }
+    if ($category) {
+        $visibility .= ' AND p.category_id = ?';
+        $values[] = $category;
+    }
+    if ($status !== '') {
+        $visibility .= ' AND p.status = ?';
+        $values[] = $status;
+    }
     $count = $pdo->prepare("SELECT COUNT(*) FROM product p WHERE $visibility");
-    $count->execute([$profile['user_id']]);
+    $count->execute($values);
     $total = (int) $count->fetchColumn();
     $pages = max(1, (int) ceil($total / $pageSize));
     $requestedPage = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -63,11 +102,11 @@ if (!$profile) {
                ORDER BY cover.is_cover DESC, cover.sort_order, cover.image_id LIMIT 1
            )
           WHERE $visibility
-          ORDER BY p.product_id DESC LIMIT ? OFFSET ?"
+          ORDER BY $orderBy LIMIT ? OFFSET ?"
     );
-    $list->bindValue(1, (int) $profile['user_id'], PDO::PARAM_INT);
-    $list->bindValue(2, $pageSize, PDO::PARAM_INT);
-    $list->bindValue(3, ($page - 1) * $pageSize, PDO::PARAM_INT);
+    foreach ([...$values, $pageSize, ($page - 1) * $pageSize] as $index => $value) {
+        $list->bindValue($index + 1, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
+    }
     $list->execute();
     $items = $list->fetchAll();
 }
@@ -78,7 +117,11 @@ if ($saved) {
 }
 $nickname = $profile ? $profile['nickname'] : '个人主页';
 $publish = $isOwner && $profile['role'] === 'normal user';
-$pageUrl = $isOwner ? 'profile.php?' : 'profile.php?id=' . (int) $targetId . '&';
+$hasFilters = $keyword !== '' || $category > 0 || $status !== '';
+$listingParams = $profileParams + array_filter(
+    ['q' => $keyword, 'category' => $category, 'status' => $status, 'sort' => $sort === 'newest' ? '' : $sort],
+    static fn ($value) => $value !== '' && $value !== 0
+);
 ?>
 <!doctype html>
 <html lang="zh-CN">
@@ -144,8 +187,38 @@ $pageUrl = $isOwner ? 'profile.php?' : 'profile.php?id=' . (int) $targetId . '&'
           <h2 id="profile-listings-title">公开商品</h2>
           <span class="profile-count"><?= $total ?> 件</span>
         </div>
+        <form class="profile-filters" method="get" action="profile.php#profile-listings-title" role="search" aria-label="筛选主页商品">
+          <?php if ($profileParams): ?><input type="hidden" name="id" value="<?= (int) $targetId ?>"><?php endif; ?>
+          <label class="profile-filter-search">搜索商品
+            <input type="search" name="q" value="<?= escape($keyword) ?>" maxlength="100" placeholder="搜索名称或描述">
+          </label>
+          <label>分类
+            <select name="category">
+              <option value="">全部分类</option>
+              <?php foreach ($categories as $option): ?>
+                <option value="<?= (int) $option['category_id'] ?>"<?= $category === (int) $option['category_id'] ? ' selected' : '' ?>><?= escape($option['name']) ?></option>
+              <?php endforeach; ?>
+            </select>
+          </label>
+          <label>状态
+            <select name="status">
+              <option value="">全部状态</option>
+              <option value="available"<?= $status === 'available' ? ' selected' : '' ?>>在售</option>
+              <option value="reserved"<?= $status === 'reserved' ? ' selected' : '' ?>>已预订</option>
+            </select>
+          </label>
+          <label>排序
+            <select name="sort">
+              <option value="newest">最新发布</option>
+              <option value="price_asc"<?= $sort === 'price_asc' ? ' selected' : '' ?>>价格从低到高</option>
+              <option value="price_desc"<?= $sort === 'price_desc' ? ' selected' : '' ?>>价格从高到低</option>
+            </select>
+          </label>
+          <button class="profile-button profile-button-primary" type="submit">应用</button>
+          <?php if ($hasFilters || $sort !== 'newest'): ?><a class="profile-button" href="<?= escape($clearUrl) ?>">重置</a><?php endif; ?>
+        </form>
         <?php if (!$items): ?>
-          <div class="profile-empty"><p>暂无公开商品。</p></div>
+          <div class="profile-empty"><p><?= $hasFilters ? '没有符合条件的商品。' : '暂无公开商品。' ?></p></div>
         <?php else: ?>
           <div class="profile-grid">
             <?php foreach ($items as $item):
@@ -169,9 +242,9 @@ $pageUrl = $isOwner ? 'profile.php?' : 'profile.php?id=' . (int) $targetId . '&'
           </div>
           <?php if ($pages > 1): ?>
             <nav class="profile-pagination" aria-label="商品分页">
-              <?php if ($page > 1): ?><a href="<?= escape($pageUrl . 'page=' . ($page - 1)) ?>">上一页</a><?php endif; ?>
+              <?php if ($page > 1): ?><a href="<?= escape('profile.php?' . http_build_query($listingParams + ['page' => $page - 1])) ?>#profile-listings-title">上一页</a><?php endif; ?>
               <span>第 <?= $page ?> / <?= $pages ?> 页</span>
-              <?php if ($page < $pages): ?><a href="<?= escape($pageUrl . 'page=' . ($page + 1)) ?>">下一页</a><?php endif; ?>
+              <?php if ($page < $pages): ?><a href="<?= escape('profile.php?' . http_build_query($listingParams + ['page' => $page + 1])) ?>#profile-listings-title">下一页</a><?php endif; ?>
             </nav>
           <?php endif; ?>
         <?php endif; ?>

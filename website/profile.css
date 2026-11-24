@@ -532,3 +532,48 @@ img.profile-product-image {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+.profile-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid var(--profile-line);
+  border-radius: 16px;
+  background: var(--profile-paper);
+}
+
+.profile-filters label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 130px;
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.profile-filters .profile-filter-search {
+  flex: 2 1 220px;
+}
+
+.profile-filters input,
+.profile-filters select {
+  width: 100%;
+  min-height: 42px;
+  padding: 7px 10px;
+  border: 1px solid var(--profile-line);
+  border-radius: 9px;
+  color: var(--profile-ink);
+  background: #fff;
+  font: inherit;
+}
+
+.profile-filters .profile-button {
+  min-height: 42px;
+}
+
+#profile-listings-title {
+  scroll-margin-top: 84px;
+}
