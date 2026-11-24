@@ -191,7 +191,8 @@
   }
 
   function adoptLive(items) {
-    if (!apiState.live) {
+    const firstLive = !apiState.live;
+    if (firstLive) {
       apiState.live = true;
       detailCache.clear();
       products.length = 0;
@@ -202,6 +203,7 @@
       }
     }
     items.forEach(mergeProduct);
+    if (firstLive) document.dispatchEvent(new CustomEvent('huishi:catalogue-live'));
   }
 
   async function list(params) {

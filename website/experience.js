@@ -32,6 +32,7 @@ function tryFeatureReveal(){
   playFeatureReveal();
 }
 document.addEventListener('huishi:intro-done',tryFeatureReveal);
+document.addEventListener('huishi:catalogue-live',()=>{featureSnapshot=null;renderFeature();});
 function featureKind(p){
   const text=(p.name||'')+' '+(p.categoryName||'');
   if(/台灯|阅读灯|床头灯|吊灯/.test(text))return 'lamp';
@@ -53,7 +54,7 @@ function renderFeature(){
   const base=physical.length?physical:visible;
   const cutouts=base.filter(q=>featureCutout(q));
   const picks=['headphones','books','lamp'].map(kind=>cutouts.find(q=>featureKind(q)===kind)).filter(Boolean);
-  if(!featureSnapshot && picks.length>=3){
+  if(!featureSnapshot && picks.length>=3 && (typeof shopApi==='undefined'||shopApi.isLive())){
     featureSnapshot=picks.slice(0,3);
   }
   const featured=(featureSnapshot||(picks.length>=3?picks:cutouts.length>=3?cutouts.slice(0,3):base)).slice(0,3);
