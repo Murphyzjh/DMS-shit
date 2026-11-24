@@ -68,8 +68,6 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
       const x=((magneticEvent.clientX-r.left)/r.width-.5)*2;
       const y=((magneticEvent.clientY-r.top)/r.height-.5)*2;
       target.style.translate=(x*4).toFixed(2)+'px '+(y*3).toFixed(2)+'px';
-      target.style.setProperty('--gx',((magneticEvent.clientX-r.left)/r.width*100).toFixed(1)+'%');
-      target.style.setProperty('--gy',((magneticEvent.clientY-r.top)/r.height*100).toFixed(1)+'%');
     });
   },{passive:true});
   document.addEventListener('pointerout',e=>{

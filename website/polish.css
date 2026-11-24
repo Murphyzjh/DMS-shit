@@ -61,10 +61,7 @@
 @keyframes feature-visual-in{from{opacity:.55;transform:scale(1.03)}to{opacity:1;transform:scale(1)}}
 .feature-photo img{translate:var(--px,0px) var(--py,0px);transition:transform .8s cubic-bezier(.2,.6,.3,1),translate .45s cubic-bezier(.2,.8,.2,1)}
 
-/* ---------- Magnetic pull + cursor sheen for primary calls to action (desktop) ---------- */
+/* ---------- Magnetic pull for primary calls to action (desktop) ---------- */
 .primary,.dark-button{position:relative;overflow:hidden;transition:background .2s,box-shadow .25s,transform .25s cubic-bezier(.2,.8,.2,1),translate .3s cubic-bezier(.2,.8,.2,1)}
-.primary::after,.dark-button::after{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(90px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.34),rgba(255,255,255,0) 64%);opacity:0;transition:opacity .25s;pointer-events:none}
-.primary:hover::after,.dark-button:hover::after{opacity:1}
-.primary:disabled::after{display:none}
 
-@media(prefers-reduced-motion:reduce){.feature.is-revealing,.feature.is-revealing *{animation:none!important}.feature-photo img{translate:none;transition:none}.primary::after,.dark-button::after{display:none}.step.done .step-number,.step.active .step-number{animation:none}}
+@media(prefers-reduced-motion:reduce){.feature.is-revealing,.feature.is-revealing *{animation:none!important}.feature-photo img{translate:none;transition:none}.step.done .step-number,.step.active .step-number{animation:none}}
