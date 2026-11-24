@@ -7,6 +7,5 @@
 @media(max-width:900px){.seller-header{padding:15px 22px;height:auto;flex-wrap:wrap}.seller-header .brand-en{display:none}.seller-header nav{gap:20px}.seller-main .split{grid-template-columns:1fr}}
 @media(max-width:600px){.seller-header .brand{font-size:23px}.seller-header .logo{width:32px;height:32px}.seller-header{gap:14px}.seller-header nav{order:3;width:100%;justify-content:space-between;margin:0;gap:15px}.seller-header nav a{padding:5px 0;font-size:13px}.seller-header>.primary{margin-left:auto;padding:10px 17px;font-size:12px}.seller-main h1{font-size:29px}.seller-main .formgrid{grid-template-columns:1fr;gap:0}.seller-main .choices{display:grid;grid-template-columns:1fr}.seller-main .listitem{gap:14px}.seller-main .listitem img{width:90px;height:90px}.seller-main .steps{display:flex;gap:10px}.seller-main .steps li{font-size:11px}.seller-main .seller-grid{grid-template-columns:1fr}.seller-main .seller-card img{height:240px}.seller-main .panel{padding:21px}.seller-main .row{flex-wrap:wrap}.seller-main .toolbar{width:100%}.seller-main .seller-card .actions{gap:10px}.seller-main .formintro h1{font-size:27px}}
 
-/* Product cut-outs blend into the card background. */
-.seller-card img { mix-blend-mode: multiply; }
+/* Product cards use the uploaded/remote photo as-is. */
 

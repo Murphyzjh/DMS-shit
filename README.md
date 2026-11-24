@@ -16,7 +16,7 @@ PHP 服务的根路径（`/`）现在指向 `index.php`；离线演示文件是 
 
 ### 导入数据库并启动后端
 
-1. 启动 XAMPP 的 MySQL。使用 phpMyAdmin 新建空的 `huishi_en_integrated` 数据库，字符集选 `utf8mb4`，选中后导入 [Project_database.sql](Project_database.sql)。新版 SQL 约 20 MB，包含 12 张表、30 个触发器、12,030 件商品（其中 30 件带真实抠图演示图，覆盖书籍、数码、生活、虚拟、服装和运动分类）、11,000 笔订单、10,080 条举报和约 52,000 条图片/购物车记录。已有同名库时，先备份旧数据，再导入空库。phpMyAdmin 上传受限时，可以用 MySQL 命令行导入。
+1. 启动 XAMPP 的 MySQL。使用 phpMyAdmin 新建空的 `huishi_en_integrated` 数据库，字符集选 `utf8mb4`，选中后导入 [Project_database.sql](Project_database.sql)。新版 SQL 约 20 MB，包含 12 张表、30 个触发器、12,030 件商品（其中 30 件带不同网图演示图，覆盖书籍、数码、生活、虚拟、服装和运动分类）、11,000 笔订单、10,080 条举报和约 52,000 条图片/购物车记录。已有同名库时，先备份旧数据，再导入空库。phpMyAdmin 上传受限时，可以用 MySQL 命令行导入。
 
    ```powershell
    $xamppDir = (Read-Host '请输入本机 XAMPP 安装目录').Trim().Trim('"')

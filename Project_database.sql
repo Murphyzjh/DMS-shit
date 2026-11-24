@@ -75219,7 +75219,8 @@ INSERT INTO `normal_user` VALUES
 (12000,NULL,'2026-09-08 15:44:58'),
 (30001,NULL,'2026-11-21 23:23:17'),
 (30002,NULL,'2026-11-21 23:23:17'),
-(30003,NULL,'2026-11-21 23:23:17');
+(30003,NULL,'2026-11-21 23:23:17'),
+(30004,'v530026208','2026-11-24 08:25:17');
 /*!40000 ALTER TABLE `normal_user` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -97227,7 +97228,7 @@ CREATE TABLE `product` (
   KEY `user_id` (`user_id`),
   CONSTRAINT `product_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `category` (`category_id`),
   CONSTRAINT `product_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=12099 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12129 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `product` WRITE;
@@ -109235,36 +109236,36 @@ INSERT INTO `product` VALUES
 (11998,'Cherry MX Mechanical Keyboard bundle deal',180.04,'Second-hand item from my dorm room, fair, works but visibly used. no highlights or notes inside, fixed price, no bargaining. urgent sale, available tonight','removed','2026-11-18 21:40:00',1,2,1867,'Fair'),
 (11999,'LED Desk Lamp (eye-care)',164.99,'Second-hand item from my dorm room, fair, works but visibly used. light scratches on the surface, price is negotiable. can drop it off on campus','removed','2026-11-18 21:40:00',1,3,438,'Fair'),
 (12000,'Casio Vintage Digital Watch',243.47,'Second-hand item from my dorm room, brand new, never opened. runs small, check the size, price is negotiable. urgent sale, available tonight','removed','2026-11-18 21:40:00',1,5,1216,'New'),
-(12069,'英文诗集 · Milk and Honey',58.00,'英文诗集，书页保存完好，支持校内面交。','available',NULL,1,1,30002,'Good'),
-(12070,'英文诗歌选集',42.00,'英文诗歌选集，适合课余阅读，封面有轻微使用痕迹。','available',NULL,1,1,30002,'Good'),
-(12071,'英文口袋诗集',28.00,'便携口袋诗集，适合随身阅读。','available',NULL,1,1,30001,'Good'),
-(12072,'英文文学读物',36.00,'英文文学入门读物，书页完整。','available',NULL,1,1,30003,'Good'),
-(12073,'英文散文小册',22.00,'英文散文小册，适合睡前阅读。','available',NULL,1,1,30002,'Fair'),
-(12074,'英文阅读练习册',30.00,'英文阅读练习册，部分页码有铅笔答案。','available',NULL,1,1,30001,'Fair'),
-(12075,'英文短篇故事集',32.00,'英文短篇故事集，适合作为阅读练习。','available',NULL,1,1,30003,'Good'),
-(12076,'头戴式无线耳机',680.00,'头戴式无线耳机，见面时可检查耳罩、按键与连接功能。','available',NULL,1,2,30001,'Like new'),
-(12077,'无线降噪耳机',520.00,'无线降噪耳机，充电和连接正常，附收纳袋。','available',NULL,1,2,30001,'Good'),
-(12078,'学习头戴耳机',180.00,'适合自习使用的头戴耳机，耳罩无明显磨损。','available',NULL,1,2,30002,'Good'),
-(12079,'通勤头戴耳机',240.00,'通勤用头戴耳机，可当面试听。','available',NULL,1,2,30003,'Like new'),
-(12080,'黑色头戴耳机',300.00,'黑色头戴耳机，配件齐全。','available',NULL,1,2,30001,'Good'),
-(12081,'灰色可调节阅读台灯',85.00,'灰色阅读台灯，可调节角度，面交时可通电检查。','available',NULL,1,3,30003,'Like new'),
-(12082,'可调光书桌台灯',70.00,'书桌台灯，亮度可调，适合宿舍学习。','available',NULL,1,3,30002,'Good'),
-(12083,'宿舍床头阅读灯',45.00,'床头阅读灯，体积小巧，USB 供电。','available',NULL,1,3,30003,'Good'),
-(12084,'护眼阅读台灯',95.00,'护眼阅读台灯，光线柔和，面交时可测试。','available',NULL,1,3,30002,'Like new'),
-(12085,'雅思口语题库 PDF',15.00,'口语题库整理版，包含高频题与参考答案，线上交付。','available',NULL,0,6,30001,'Not applicable'),
-(12086,'雅思写作范文 PDF',12.00,'写作常用句型和范文整理，付款后发下载链接。','available',NULL,0,6,30001,'Not applicable'),
-(12087,'视频会员月卡',25.00,'30 天会员兑换码，适用条件与兑换方式请与卖家确认。','available',NULL,0,6,30002,'Not applicable'),
-(12088,'简历模板合集',9.00,'中英文简历模板和排版说明，线上交付。','available',NULL,0,6,30001,'Not applicable'),
-(12089,'运动鞋',180.00,'运动鞋，鞋底磨损轻微，可当面检查。','available',NULL,1,4,30001,'Good'),
-(12090,'复古跑鞋',220.00,'复古跑鞋，鞋带和鞋盒齐全。','available',NULL,1,4,30003,'Like new'),
-(12091,'轻便休闲鞋',160.00,'轻便休闲鞋，适合日常穿搭。','available',NULL,1,4,30002,'Good'),
-(12092,'日常训练鞋',140.00,'日常训练鞋，鞋面干净，可试穿。','available',NULL,1,4,30001,'Good'),
-(12093,'白色针织开衫',80.00,'白色针织开衫，柔软保暖，洗过一次，无破损。','available',NULL,1,5,30002,'Like new'),
-(12094,'牛仔外套',95.00,'经典蓝色牛仔外套，版型偏宽松，适合春秋。','available',NULL,1,5,30001,'Good'),
-(12095,'基础款卫衣',60.00,'灰色基础款卫衣，适合上课穿。','available',NULL,1,5,30002,'Good'),
-(12096,'牛仔裤',55.00,'深蓝色牛仔裤，版型修身，无明显破损。','available',NULL,1,5,30003,'Good'),
-(12097,'秋冬穿搭套装',120.00,'毛衣、牛仔裤和配饰组合，适合秋冬。','available',NULL,1,5,30001,'Like new'),
-(12098,'日常搭配组合',90.00,'日常基础款搭配组合，可当面挑选。','available',NULL,1,5,30003,'Good');
+(12099,'英文诗集（二手）',42.00,'英文诗集，书页完整，适合课余阅读。','available',NULL,1,1,30002,'Good'),
+(12100,'英文小说 · 文学读物',36.00,'英文文学读物，封面有轻微使用痕迹。','available',NULL,1,1,30002,'Good'),
+(12101,'英文散文与短篇',30.00,'英文散文和短篇故事合集，内页干净。','available',NULL,1,1,30001,'Good'),
+(12102,'二手教材一摞',65.00,'几本公共课教材一起出，可单本询问。','available',NULL,1,1,30003,'Fair'),
+(12103,'英文阅读练习册',28.00,'阅读练习册，部分页码有铅笔标记。','available',NULL,1,1,30001,'Fair'),
+(12104,'头戴式无线耳机',680.00,'头戴式无线耳机，可当面试听和检查连接。','available',NULL,1,2,30001,'Like new'),
+(12105,'无线蓝牙耳机',260.00,'无线蓝牙耳机，充电盒和说明书齐全。','available',NULL,1,2,30002,'Good'),
+(12106,'黑色头戴耳机',300.00,'黑色头戴耳机，耳罩无破损，配件齐全。','available',NULL,1,2,30001,'Good'),
+(12107,'白色头戴耳机',420.00,'白色头戴耳机，外观干净，连接正常。','available',NULL,1,2,30003,'Like new'),
+(12108,'通勤降噪耳机',520.00,'通勤降噪耳机，续航正常，附收纳袋。','available',NULL,1,2,30002,'Good'),
+(12109,'金属阅读台灯',85.00,'金属阅读台灯，角度可调，面交可通电测试。','available',NULL,1,3,30003,'Like new'),
+(12110,'复古玻璃台灯',120.00,'复古玻璃台灯，暖光效果，适合宿舍桌面。','available',NULL,1,3,30002,'Good'),
+(12111,'书桌护眼台灯',95.00,'书桌护眼台灯，亮度可调，适合自习。','available',NULL,1,3,30001,'Like new'),
+(12112,'极简吊灯台灯',70.00,'极简造型台灯，适合书桌和床头。','available',NULL,1,3,30003,'Good'),
+(12113,'复古台灯摆件',60.00,'复古造型台灯摆件，可正常点亮。','available',NULL,1,3,30002,'Good'),
+(12114,'雅思口语题库 PDF',15.00,'口语题库整理版，包含高频题与参考答案。','available',NULL,0,6,30001,'Not applicable'),
+(12115,'雅思写作范文 PDF',12.00,'写作常用句型和范文整理，付款后发下载链接。','available',NULL,0,6,30001,'Not applicable'),
+(12116,'视频会员月卡',25.00,'30 天会员兑换码，兑换方式请与卖家确认。','available',NULL,0,6,30002,'Not applicable'),
+(12117,'简历模板合集',9.00,'中英文简历模板和排版说明，线上交付。','available',NULL,0,6,30001,'Not applicable'),
+(12118,'课程复习资料包',18.00,'课程重点、习题和复习清单打包，线上交付。','available',NULL,0,6,30003,'Not applicable'),
+(12119,'白色运动鞋',180.00,'白色运动鞋，鞋底磨损轻微，可当面检查。','available',NULL,1,4,30001,'Good'),
+(12120,'轻便跑鞋',220.00,'轻便跑鞋，鞋面干净，适合日常跑步。','available',NULL,1,4,30003,'Like new'),
+(12121,'复古篮球鞋',260.00,'复古篮球鞋，鞋盒和备用鞋带齐全。','available',NULL,1,4,30001,'Good'),
+(12122,'高帮运动鞋',190.00,'高帮运动鞋，保护脚踝，适合秋冬。','available',NULL,1,4,30002,'Good'),
+(12123,'白色休闲鞋',160.00,'白色休闲鞋，百搭耐穿，可试穿。','available',NULL,1,4,30002,'Like new'),
+(12124,'针织开衫与皮包',80.00,'针织开衫搭配小皮包，适合秋冬日常。','available',NULL,1,5,30002,'Good'),
+(12125,'秋冬穿搭套装',90.00,'秋冬针织穿搭参考，可单件询问。','available',NULL,1,5,30003,'Like new'),
+(12126,'蓝色针织套装',75.00,'蓝色针织上衣和配饰组合，颜色清爽。','available',NULL,1,5,30001,'Good'),
+(12127,'牛仔外套',95.00,'经典蓝色牛仔外套，版型宽松。','available',NULL,1,5,30001,'Good'),
+(12128,'秋冬毛衣组合',120.00,'几件基础色毛衣组合，适合秋冬叠穿。','available',NULL,1,5,30003,'Like new');
 /*!40000 ALTER TABLE `product` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -109483,7 +109484,7 @@ CREATE TABLE `product_image` (
   PRIMARY KEY (`image_id`),
   KEY `product_id` (`product_id`),
   CONSTRAINT `product_image_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `product` (`product_id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=52370 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=52400 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `product_image` WRITE;
@@ -161767,36 +161768,36 @@ INSERT INTO `product_image` VALUES
 (52269,12000,1,0,'�PNG\r\n\Z\n\0\0\0\rIHDR\0\0\0\0\0\0\0\0\0o��\0\0\0&IDATx�c���5UèA��\Z�נ#QTA��\Z4j^\0����\'F9\0\0\0\0IEND�B`�','image/png'),
 (52270,12000,2,0,'�PNG\r\n\Z\n\0\0\0\rIHDR\0\0\0\0\0\0\0\0\0o��\0\0\0&IDATx�cx��UèA��\Z�� ����Q�F\r\Z5/\0<`r���}a\0\0\0\0IEND�B`�','image/png'),
 (52271,12000,3,0,'�PNG\r\n\Z\n\0\0\0\rIHDR\0\0\0\0\0\0\0\0\0o��\0\0\0&IDATx�c���UèA��\Z�נ��TA��\Z4j^\0U��]�g�d\0\0\0\0IEND�B`�','image/png'),
-(52340,12069,0,1,'assets/demo-book-1.png','image/png'),
-(52341,12070,0,1,'assets/demo-book-2.png','image/png'),
-(52342,12071,0,1,'assets/demo-book-3.png','image/png'),
-(52343,12072,0,1,'assets/demo-book-4.png','image/png'),
-(52344,12073,0,1,'assets/demo-book-5.png','image/png'),
-(52345,12074,0,1,'assets/demo-book-6.png','image/png'),
-(52346,12075,0,1,'assets/demo-book-7.png','image/png'),
-(52347,12076,0,1,'assets/demo-headphones-1.png','image/png'),
-(52348,12077,0,1,'assets/demo-headphones-2.png','image/png'),
-(52349,12078,0,1,'assets/demo-headphones-3.png','image/png'),
-(52350,12079,0,1,'assets/demo-headphones-4.png','image/png'),
-(52351,12080,0,1,'assets/demo-headphones-5.png','image/png'),
-(52352,12081,0,1,'assets/demo-lamp-1.png','image/png'),
-(52353,12082,0,1,'assets/demo-lamp-2.png','image/png'),
-(52354,12083,0,1,'assets/demo-lamp-3.png','image/png'),
-(52355,12084,0,1,'assets/demo-lamp-4.png','image/png'),
-(52356,12085,0,1,'assets/demo-digital-1.svg','image/svg+xml'),
-(52357,12086,0,1,'assets/demo-digital-2.svg','image/svg+xml'),
-(52358,12087,0,1,'assets/demo-digital-3.svg','image/svg+xml'),
-(52359,12088,0,1,'assets/demo-digital-4.svg','image/svg+xml'),
-(52360,12089,0,1,'assets/demo-shoe-1.png','image/png'),
-(52361,12090,0,1,'assets/demo-shoe-2.png','image/png'),
-(52362,12091,0,1,'assets/demo-shoe-3.png','image/png'),
-(52363,12092,0,1,'assets/demo-shoe-4.png','image/png'),
-(52364,12093,0,1,'assets/demo-clothing-1.png','image/png'),
-(52365,12094,0,1,'assets/demo-clothing-2.png','image/png'),
-(52366,12095,0,1,'assets/demo-clothing-3.png','image/png'),
-(52367,12096,0,1,'assets/demo-clothing-4.png','image/png'),
-(52368,12097,0,1,'assets/demo-clothing-5.png','image/png'),
-(52369,12098,0,1,'assets/demo-clothing-6.png','image/png');
+(52370,12099,0,1,'assets/demo-web-book-1.jpg','image/jpeg'),
+(52371,12100,0,1,'assets/demo-web-book-2.jpg','image/jpeg'),
+(52372,12101,0,1,'assets/demo-web-book-3.jpg','image/jpeg'),
+(52373,12102,0,1,'assets/demo-web-book-4.jpg','image/jpeg'),
+(52374,12103,0,1,'assets/demo-web-book-5.jpg','image/jpeg'),
+(52375,12104,0,1,'assets/demo-web-headphones-1.jpg','image/jpeg'),
+(52376,12105,0,1,'assets/demo-web-headphones-2.jpg','image/jpeg'),
+(52377,12106,0,1,'assets/demo-web-headphones-3.jpg','image/jpeg'),
+(52378,12107,0,1,'assets/demo-web-headphones-4.jpg','image/jpeg'),
+(52379,12108,0,1,'assets/demo-web-headphones-5.jpg','image/jpeg'),
+(52380,12109,0,1,'assets/demo-web-lamp-1.jpg','image/jpeg'),
+(52381,12110,0,1,'assets/demo-web-lamp-2.jpg','image/jpeg'),
+(52382,12111,0,1,'assets/demo-web-lamp-3.jpg','image/jpeg'),
+(52383,12112,0,1,'assets/demo-web-lamp-4.jpg','image/jpeg'),
+(52384,12113,0,1,'assets/demo-web-lamp-5.jpg','image/jpeg'),
+(52385,12114,0,1,'assets/demo-digital-1.svg','image/svg+xml'),
+(52386,12115,0,1,'assets/demo-digital-2.svg','image/svg+xml'),
+(52387,12116,0,1,'assets/demo-digital-3.svg','image/svg+xml'),
+(52388,12117,0,1,'assets/demo-digital-4.svg','image/svg+xml'),
+(52389,12118,0,1,'assets/demo-digital-5.svg','image/svg+xml'),
+(52390,12119,0,1,'assets/demo-web-shoe-1.jpg','image/jpeg'),
+(52391,12120,0,1,'assets/demo-web-shoe-2.jpg','image/jpeg'),
+(52392,12121,0,1,'assets/demo-web-shoe-3.jpg','image/jpeg'),
+(52393,12122,0,1,'assets/demo-web-shoe-4.jpg','image/jpeg'),
+(52394,12123,0,1,'assets/demo-web-shoe-5.jpg','image/jpeg'),
+(52395,12124,0,1,'assets/demo-web-clothing-1.jpg','image/jpeg'),
+(52396,12125,0,1,'assets/demo-web-clothing-2.jpg','image/jpeg'),
+(52397,12126,0,1,'assets/demo-web-clothing-3.jpg','image/jpeg'),
+(52398,12127,0,1,'assets/demo-web-clothing-4.jpg','image/jpeg'),
+(52399,12128,0,1,'assets/demo-web-clothing-5.jpg','image/jpeg');
 /*!40000 ALTER TABLE `product_image` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -182018,7 +182019,7 @@ CREATE TABLE `user` (
   `role` varchar(20) NOT NULL,
   PRIMARY KEY (`user_id`),
   UNIQUE KEY `email` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=30004 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=30006 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `user` WRITE;
@@ -194038,7 +194039,8 @@ INSERT INTO `user` VALUES
 (30000,'测试管理员','admin@example.test','$2y$10$cGXMUmFwyDGn2yKJHsuNO.6Mi3jSWgTmcNo1x2EboSAD1AVODac7W','active','administrator'),
 (30001,'阿澄同学','demo-catalog-cheng@example.invalid','$2y$10$eyVNdbjbuLkmGtA9fewSuuEZMAlX/Nyg27UoMLXvz/3UXLL079M6C','active','normal user'),
 (30002,'小林的书架','demo-catalog-lin@example.invalid','$2y$10$yfWdxop6pcZwtdOBQnNBu.dMJdMtHGN2WickppXVe7VKdFXBAtGMq','active','normal user'),
-(30003,'周末慢一点','demo-catalog-weekend@example.invalid','$2y$10$e/mvuk5FSqOhmP4jo68T2.2xt7nPp4VMcskRlOAfsSVKR8xHGaXDO','active','normal user');
+(30003,'周末慢一点','demo-catalog-weekend@example.invalid','$2y$10$e/mvuk5FSqOhmP4jo68T2.2xt7nPp4VMcskRlOAfsSVKR8xHGaXDO','active','normal user'),
+(30004,'v530026208@mail.bnbu.edu.cn','v530026208@mail.bnbu.edu.cn','$2y$10$qQj/XZTo5jJJrvv1TqZx5OPQE8H.PfLebvCwfDLE1udjH6mAJ0fM6','active','normal user');
 /*!40000 ALTER TABLE `user` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

@@ -32,10 +32,10 @@ const path=require('path');
   await page.locator('form button[type=submit]').click();
   await page.waitForTimeout(600);
 
-  await page.goto(base+'/index.php#product-12093');
-  await page.waitForTimeout(500);
-  if(!(await page.locator('[data-add="12093"]').count()))throw Error('detail add button missing');
-  await page.locator('[data-add="12093"]').click();
+  await page.goto(base+'/index.php#product-12124');
+  await page.waitForTimeout(1400);
+  if(!(await page.locator('[data-add="12124"]').count()))throw Error('detail add button missing');
+  await page.locator('[data-add="12124"]').click();
   await page.locator('.bag-dialog[open]').waitFor({timeout:4000});
   await page.locator('#close-bag').click();
   await page.goto(base+'/index.php#cart');
@@ -53,7 +53,7 @@ const path=require('path');
   await page.waitForTimeout(1000);
   if(!page.url().includes('#success'))throw Error('pay did not reach success: '+page.url());
   await page.goto(base+'/index.php#orders');
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(1500);
   if(!(await page.locator('.order-card').count()))throw Error('order missing');
 
   const sellerContext=await browser.newContext({viewport:{width:1280,height:900}});
