@@ -32,17 +32,26 @@ function tryFeatureReveal(){
   playFeatureReveal();
 }
 document.addEventListener('huishi:intro-done',tryFeatureReveal);
+function featureCutout(p){
+  const text=(p.name||'')+' '+(p.categoryName||'');
+  if(/台灯|阅读灯|床头灯|吊灯/.test(text))return 'assets/lamp-cutout.png';
+  if(/头戴.*耳机|耳机.*头戴/.test(text))return 'assets/headphones-cutout.png';
+  if(/诗集|小说|读物|教材|散文|练习册|书籍|英文书/.test(text))return 'assets/books-cutout.png';
+  return '';
+}
 function renderFeature(){
   const el=document.querySelector('#feature');if(!el)return;el.hidden=false;
   const visible=products.filter(q=>typeof huishiVisible!=='function'||huishiVisible(q));
   const physical=visible.filter(q=>q.itemType!=='virtual');
-  const featured=(physical.length?physical:visible).slice(0,3);
+  const base=physical.length?physical:visible;
+  const cutouts=base.filter(q=>featureCutout(q));
+  const featured=(cutouts.length>=3?cutouts:base).slice(0,3);
   const wanted=byId(featuredId);
   const p=(wanted&&featured.includes(wanted))?wanted:featured[0];
   if(!p){el.hidden=true;el.innerHTML='';return}
   const d=detailsByType[p.type]||{title:p.name,label:p.categoryName||'CAMPUS EDIT'};
   const featureIndex=featured.indexOf(p)+1;
-  el.innerHTML=`<div class="feature-copy"><div class="feature-top"><span>会拾精选 / CAMPUS EDIT</span><span>0${featureIndex} — ${String(featured.length).padStart(2,'0')}</span></div><h2>${d.title.split('\n').join('<br>')}</h2><p>校园闲置，面对面交易。<br>从这里，找到你的下一件好物。</p><div class="feature-actions"><button class="dark-button" data-detail="${p.id}">探索这件商品 <span>↗</span></button><a href="#catalog" id="scroll-catalog">浏览全部 ↓</a></div><div class="feature-bottom"><span>SECOND HAND.<br>FIRST CHOICE.</span><div class="feature-tabs" aria-label="切换精选商品">${featured.map(q=>`<button data-feature="${q.id}" aria-label="精选商品 ${q.name}" aria-pressed="${q.id===p.id}">${String(featured.indexOf(q)+1).padStart(2,'0')}</button>`).join('')}</div></div></div><div class="feature-visual"><button class="feature-photo" data-detail="${p.id}" aria-label="查看${p.name}"><img src="${escapeHTML(p.image||productAsset(p.type))}" alt="${p.name}示意照片"><span class="photo-open">↗</span></button><div class="feature-label"><div><span>${d.label}</span><strong>${p.name}</strong></div><span class="feature-price">¥${p.price}</span></div><span class="feature-condition">${p.condition||(p.fulfillment==='digital'?'线上交付':p.fulfillment==='shipping'?'可快递':'校园面交')} / ${p.itemType==='virtual'?'虚拟物品':'校园交易'}</span></div>`;
+  el.innerHTML=`<div class="feature-copy"><div class="feature-top"><span>会拾精选 / CAMPUS EDIT</span><span>0${featureIndex} — ${String(featured.length).padStart(2,'0')}</span></div><h2>${d.title.split('\n').join('<br>')}</h2><p>校园闲置，面对面交易。<br>从这里，找到你的下一件好物。</p><div class="feature-actions"><button class="dark-button" data-detail="${p.id}">探索这件商品 <span>↗</span></button><a href="#catalog" id="scroll-catalog">浏览全部 ↓</a></div><div class="feature-bottom"><span>SECOND HAND.<br>FIRST CHOICE.</span><div class="feature-tabs" aria-label="切换精选商品">${featured.map(q=>`<button data-feature="${q.id}" aria-label="精选商品 ${q.name}" aria-pressed="${q.id===p.id}">${String(featured.indexOf(q)+1).padStart(2,'0')}</button>`).join('')}</div></div></div><div class="feature-visual"><button class="feature-photo" data-detail="${p.id}" aria-label="查看${p.name}"><img src="${escapeHTML(featureCutout(p)||p.image||productAsset(p.type))}" alt="${p.name}示意照片"><span class="photo-open">↗</span></button><div class="feature-label"><div><span>${d.label}</span><strong>${p.name}</strong></div><span class="feature-price">¥${p.price}</span></div><span class="feature-condition">${p.condition||(p.fulfillment==='digital'?'线上交付':p.fulfillment==='shipping'?'可快递':'校园面交')} / ${p.itemType==='virtual'?'虚拟物品':'校园交易'}</span></div>`;
 }
 
 function renderProduct(id){

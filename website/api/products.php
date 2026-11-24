@@ -96,13 +96,19 @@ $realImageSql = "(SELECT CASE
     WHERE pi.product_id = p.product_id
     ORDER BY pi.is_cover DESC, pi.sort_order ASC LIMIT 1)";
 
-$order = "$realImageSql DESC, p.product_id DESC";
+$featureCategoryOrder = "CASE p.category_id
+        WHEN 1 THEN 3
+        WHEN 2 THEN 3
+        WHEN 3 THEN 2
+        ELSE 1 END";
+
+$order = "$realImageSql DESC, $featureCategoryOrder DESC, p.product_id DESC";
 if ($sort === 'price_asc') {
-    $order = "$realImageSql DESC, p.price ASC, p.product_id DESC";
+    $order = "$realImageSql DESC, $featureCategoryOrder DESC, p.price ASC, p.product_id DESC";
 } elseif ($sort === 'price_desc') {
-    $order = "$realImageSql DESC, p.price DESC, p.product_id DESC";
+    $order = "$realImageSql DESC, $featureCategoryOrder DESC, p.price DESC, p.product_id DESC";
 } elseif ($sort === 'newest' && $has['created_at']) {
-    $order = "$realImageSql DESC, p.created_at DESC, p.product_id DESC";
+    $order = "$realImageSql DESC, $featureCategoryOrder DESC, p.created_at DESC, p.product_id DESC";
 }
 
 $joins = ' FROM product p
