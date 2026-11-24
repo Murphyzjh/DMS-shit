@@ -16,7 +16,54 @@ if (!$user) {
     $_SESSION['after_login'] = 'seller.php';
     redirect('login.php');
 }
+// Measure execute (including database triggers) for seller statements; rendering and upload decoding are excluded.
+final class SellerTimedStatement extends PDOStatement
+{
+    public function execute(?array $params = null): bool
+    {
+        $started = microtime(true);
+        $ok = false;
+        try {
+            $ok = parent::execute($params);
+            return $ok;
+        } finally {
+            $GLOBALS['seller_sql_timings'][] = [
+                'sql' => $this->queryString,
+                'ms' => (microtime(true) - $started) * 1000,
+                'ok' => $ok,
+            ];
+        }
+    }
+}
+function seller_remember_timing(bool $success): void
+{
+    $_SESSION['seller_sql_result'] = [
+        'action' => (string) ($_POST['action'] ?? ''),
+        'success' => $success,
+        'entries' => $GLOBALS['seller_sql_timings'],
+    ];
+}
+function seller_timing_html(array $entries, string $label, float $limitMs = 2000.0): string
+{
+    $total = array_sum(array_column($entries, 'ms'));
+    $html = timing_badge($total, $limitMs, $label);
+    if (!$entries) {
+        return $html . '<p>本次操作未执行 SQL。</p>';
+    }
+    $html .= '<details><summary>SQL 执行明细</summary><ol>';
+    foreach ($entries as $entry) {
+        $sql = preg_replace('/\s+/', ' ', trim($entry['sql']));
+        $limit = preg_match('/^INSERT\b/i', $sql) ? 1000.0 : 2000.0;
+        $html .= '<li>' . timing_badge((float) $entry['ms'], $limit, $entry['ok'] ? 'SQL 耗时' : 'SQL 失败耗时')
+            . ' <code>' . escape($sql) . '</code></li>';
+    }
+    return $html . '</ol></details>';
+}
+$seller_sql_timings = [];
+$previousSqlResult = $_SESSION['seller_sql_result'] ?? null;
+unset($_SESSION['seller_sql_result']);
 $pdo = db();
+$pdo->setAttribute(PDO::ATTR_STATEMENT_CLASS, [SellerTimedStatement::class]);
 $userId = (int) $user['user_id'];
 $pageStarted = timing_start();
 $tab = (string) ($_GET['tab'] ?? 'products');
@@ -46,6 +93,7 @@ const PRODUCT_LABELS = [
 
 function seller_flash(string $message): never
 {
+    seller_remember_timing($GLOBALS['seller_action_success'] ?? true);
     $_SESSION['seller_flash'] = $message;
     redirect('seller.php?tab=products');
 }
@@ -206,7 +254,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($action === 'delete') {
             $productId = (int) ($_POST['product_id'] ?? 0);
-            $pdo->prepare('UPDATE product SET status = ? WHERE product_id = ? AND user_id = ?')
+            $pdo->prepare('UPDATE product SET status = ?, deleted_at = COALESCE(deleted_at, NOW()) WHERE product_id = ? AND user_id = ? AND status <> \'removed\'')
                 ->execute(['removed', $productId, $userId]);
             seller_flash('商品已下架（逻辑删除），历史订单仍保留。');
         }
@@ -224,6 +272,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('只有已付款的面交订单可以确认发货。');
             }
             $pdo->prepare('UPDATE `order` SET status = ? WHERE order_id = ?')->execute(['awaiting_meetup', $orderId]);
+            seller_remember_timing(true);
             $_SESSION['seller_flash'] = '已确认发货，等待买家面交后确认收货。';
             redirect('seller.php?tab=order&id=' . $orderId);
         }
@@ -232,12 +281,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             seller_flash('没有需要执行的操作。');
         }
     } catch (PDOException $error) {
+        $seller_action_success = false;
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }
         $message = (string) ($error->errorInfo[2] ?? '');
         seller_flash($message !== '' ? $message : '操作失败，请稍后重试。');
     } catch (RuntimeException $error) {
+        $seller_action_success = false;
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }
@@ -245,7 +296,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$categories = $pdo->query('SELECT category_id, name FROM category ORDER BY category_id')->fetchAll();
+$categoriesStmt = $pdo->prepare('SELECT category_id, name FROM category ORDER BY category_id');
+$categoriesStmt->execute();
+$categories = $categoriesStmt->fetchAll();
 $productsStmt = $pdo->prepare(
     'SELECT p.*, c.name AS category_name,
             (SELECT COUNT(*) FROM `order` o
@@ -340,6 +393,13 @@ function seller_tab_url(string $tab, array $extra = []): string
 <link rel="stylesheet" href="seller.css">
 <link rel="stylesheet" href="seller-motion.css">
 <link rel="icon" type="image/svg+xml" href="assets/huishi-logo.svg">
+<style>
+.seller-main .timing-corner{max-width:min(560px,calc(100vw - 32px));max-height:40vh;overflow:auto}
+.seller-main .timing-corner details{font-size:12px;text-align:left;margin-top:8px}
+.seller-main .timing-corner summary{cursor:pointer}
+.seller-main .timing-corner ol{padding-left:22px}
+.seller-main .timing-corner code{white-space:normal;overflow-wrap:anywhere}
+</style>
 </head>
 <body data-page="seller">
 <header class="seller-header">
@@ -480,6 +540,11 @@ function seller_tab_url(string $tab, array $extra = []): string
 
   <div class="timing-corner" role="status">
     <?= login_query_notice() ?>
+    <?php if (is_array($previousSqlResult)): ?>
+      <?php $actionLabels = ['create' => '发布商品', 'update' => '编辑商品', 'delete' => '删除商品', 'ship' => '确认发货', 'noop' => '操作']; ?>
+      <?= seller_timing_html($previousSqlResult['entries'], ($actionLabels[$previousSqlResult['action']] ?? '操作') . ($previousSqlResult['success'] ? ' SQL 总耗时' : '未保存 · SQL 总耗时'), $previousSqlResult['action'] === 'create' ? 1000.0 : 2000.0) ?>
+    <?php endif; ?>
+    <?= seller_timing_html($seller_sql_timings, '页面查询 SQL 总耗时') ?>
     <?= timing_badge(timing_ms($pageStarted), 2000.0, '卖家页面处理耗时') ?>
   </div>
 </main>
