@@ -314,7 +314,7 @@ function seller_product_image(array $product): string
         return $path;
     }
     if (!empty($product['cover_id'])) {
-        return 'api/image.php?id=' . (int) $product['cover_id'];
+        return 'api/image.php?id=' . (int) $product['cover_id'] . '&v=2';
     }
     return 'assets/photo-placeholder.png';
 }

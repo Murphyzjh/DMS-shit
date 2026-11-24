@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>会拾 · ER Diagram</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f7f5ef;color:#1c1915;font-family:"PingFang SC","Microsoft YaHei",Arial,sans-serif}
+  .canvas{position:relative;width:1500px;height:1020px;background:
+    linear-gradient(rgba(28,25,21,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(28,25,21,.035) 1px,transparent 1px);
+    background-size:24px 24px;overflow:hidden}
+  .title{position:absolute;left:42px;top:28px;display:flex;align-items:baseline;gap:18px}
+  .title img{width:34px;height:34px}
+  .title h1{margin:0;font-family:"Times New Roman","Songti SC",serif;font-size:34px;font-weight:400;letter-spacing:-.035em}
+  .title span{font-family:"Courier New",monospace;font-size:8px;letter-spacing:.18em;color:#857c6e}
+  .note{position:absolute;right:42px;top:34px;font-family:"Courier New",monospace;font-size:8px;letter-spacing:.1em;color:#857c6e;text-align:right;line-height:1.8}
+  svg{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+  .entity{position:absolute;z-index:2;background:#fffdf8;border:1px solid #bdb2a1;box-shadow:7px 8px 0 rgba(28,25,21,.07);min-height:74px}
+  .entity header{padding:7px 10px;background:#1c1915;color:#f7f5ef;font-family:"Courier New",monospace;font-size:9px;font-weight:700;letter-spacing:.08em;display:flex;justify-content:space-between;gap:8px}
+  .entity header span{color:#e7b98f;font-weight:400;letter-spacing:.04em}
+  .entity ul{list-style:none;margin:0;padding:7px 10px 9px;font-family:"Courier New",monospace;font-size:9px;line-height:1.65;color:#413a31}
+  .entity li{white-space:nowrap}
+  .entity b{color:#b84d21;font-weight:700}
+  .entity .pk{color:#1c1915;font-weight:700}
+  .entity.user header{background:#b84d21}
+  .entity.user header span{color:#ffe3cf}
+  .entity.core header{background:#3d3932}
+  .entity.core header span{color:#e8d6bd}
+  .entity.log header{background:#7b6b57}
+  .entity.log header span{color:#f5e7d4}
+  .label{position:absolute;z-index:3;padding:2px 5px;background:#f7f5ef;border:1px solid #c9bdab;font-family:"Courier New",monospace;font-size:8px;color:#5e5447;white-space:nowrap}
+  .legend{position:absolute;left:42px;bottom:26px;z-index:4;display:flex;gap:18px;font-family:"Courier New",monospace;font-size:8px;letter-spacing:.08em;color:#6d6254}
+  .legend b{color:#b84d21}
+  .line{fill:none;stroke:#a99d8b;stroke-width:1.4}
+  .line.dash{stroke-dasharray:4 4}
+  .rel{font-family:"Courier New",monospace;font-size:8px;fill:#6d6254;letter-spacing:.04em}
+  .card{font-family:"Courier New",monospace;font-size:9px;font-weight:700;fill:#b84d21}
+  .e-normal{left:32px;top:92px;width:245px}
+  .e-user{left:385px;top:92px;width:265px}
+  .e-admin{left:760px;top:92px;width:220px}
+  .e-reviewed{left:1110px;top:92px;width:285px}
+  .e-category{left:32px;top:360px;width:220px}
+  .e-product{left:385px;top:350px;width:275px}
+  .e-image{left:760px;top:360px;width:235px}
+  .e-report{left:1110px;top:330px;width:275px}
+  .e-cart{left:32px;top:690px;width:220px}
+  .e-in-cart{left:385px;top:690px;width:260px}
+  .e-order{left:760px;top:660px;width:280px}
+  .e-payment{left:1110px;top:690px;width:285px}
+  @media print{body{background:#fff}.canvas{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="title"><img src="../website/assets/huishi-logo.svg" alt=""><h1>Hui Shi · ER Diagram</h1><span>COMP3013 / 26F / GROUP PROJECT</span></div>
+  <div class="note">12 ENTITIES / 15 RELATIONSHIPS<br>UNDERLINED = PRIMARY KEY · PK/FK IN ORANGE</div>
+
+  <svg viewBox="0 0 1500 1020" aria-hidden="true">
+    <!-- 1:1 subtype links -->
+    <path class="line" d="M277 150 L385 150"/>
+    <text class="card" x="304" y="141">1</text><text class="card" x="365" y="141">1</text>
+    <path class="line" d="M760 152 L650 152"/>
+    <text class="card" x="728" y="143">1</text><text class="card" x="660" y="143">1</text>
+
+    <!-- user sells product -->
+    <path class="line" d="M520 302 L520 350"/>
+    <text class="card" x="528" y="322">1</text><text class="card" x="528" y="344">N</text>
+
+    <!-- category product -->
+    <path class="line" d="M252 420 L385 420"/>
+    <text class="card" x="272" y="411">1</text><text class="card" x="362" y="411">N</text>
+
+    <!-- product images -->
+    <path class="line" d="M660 425 L760 425"/>
+    <text class="card" x="680" y="416">1</text><text class="card" x="732" y="416">N</text>
+
+    <!-- user cart -->
+    <path class="line dash" d="M385 235 L275 235 L275 690"/>
+    <text class="card" x="292" y="227">1</text><text class="card" x="282" y="675">1</text>
+
+    <!-- cart in_cart -->
+    <path class="line" d="M252 745 L385 745"/>
+    <text class="card" x="272" y="736">1</text><text class="card" x="362" y="736">N</text>
+
+    <!-- product in_cart -->
+    <path class="line dash" d="M500 570 L500 690"/>
+    <text class="card" x="508" y="594">1</text><text class="card" x="508" y="674">N</text>
+
+    <!-- user orders -->
+    <path class="line dash" d="M650 235 L700 235 L700 660"/>
+    <text class="card" x="668" y="227">1</text><text class="card" x="708" y="646">N</text>
+    <text class="rel" x="712" y="250">buys</text>
+
+    <!-- product orders -->
+    <path class="line" d="M580 570 L580 620 L900 620 L900 660"/>
+    <text class="card" x="588" y="594">1</text><text class="card" x="908" y="642">N</text>
+
+    <!-- order payment -->
+    <path class="line" d="M1040 780 L1110 780"/>
+    <text class="card" x="1054" y="771">1</text><text class="card" x="1084" y="771">N</text>
+
+    <!-- report product -->
+    <path class="line dash" d="M1110 420 L660 500"/>
+    <text class="card" x="1070" y="407">N</text><text class="card" x="670" y="491">1</text>
+    <text class="rel" x="870" y="451">reports</text>
+
+    <!-- user reports -->
+    <path class="line dash" d="M650 250 L700 250 L700 330 L1110 330"/>
+    <text class="card" x="668" y="241">1</text><text class="card" x="1088" y="321">N</text>
+    <text class="rel" x="850" y="322">files</text>
+
+    <!-- reviewed by -->
+    <path class="line" d="M1250 420 L1250 242"/>
+    <text class="card" x="1258" y="412">N</text><text class="card" x="1258" y="258">1</text>
+    <text class="rel" x="1262" y="340">reviewed_by</text>
+
+    <!-- admin reviews -->
+    <path class="line dash" d="M980 180 L1110 180"/>
+    <text class="card" x="1024" y="171">1</text><text class="card" x="1088" y="171">N</text>
+  </svg>
+
+  <div class="entity e-normal"><header>NORMAL_USER <span>subtype</span></header><ul>
+    <li><b class="pk">user_id</b> PK, FK → USER</li><li>student_number UNIQUE</li><li>created_at</li>
+  </ul></div>
+
+  <div class="entity user e-user"><header>USER <span>account</span></header><ul>
+    <li><b class="pk">user_id</b> PK, AUTO_INCREMENT</li><li>nickname</li><li>email UNIQUE</li><li>password_hash</li><li>status: active | banned</li><li>role: normal user | administrator</li>
+  </ul></div>
+
+  <div class="entity e-admin"><header>ADMINISTRATOR <span>subtype</span></header><ul>
+    <li><b class="pk">user_id</b> PK, FK → USER</li><li>no public registration</li>
+  </ul></div>
+
+  <div class="entity core e-reviewed"><header>REVIEWED_BY <span>review action</span></header><ul>
+    <li><b class="pk">report_id</b> PK, FK → REPORT</li><li><b class="pk">reviewed_admin_id</b> PK, FK → ADMINISTRATOR</li><li>reviewed_at</li>
+  </ul></div>
+
+  <div class="entity e-category"><header>CATEGORY <span>taxonomy</span></header><ul>
+    <li><b class="pk">category_id</b> PK</li><li>name UNIQUE</li>
+  </ul></div>
+
+  <div class="entity core e-product"><header>PRODUCT <span>listing</span></header><ul>
+    <li><b class="pk">product_id</b> PK</li><li>title, price, description</li><li>status: available | reserved | sold | removed</li><li>deleted_at</li><li><b>requires_shipping</b> (delivery flag)</li><li><b>category_id</b> FK → CATEGORY</li><li><b>user_id</b> FK → USER (seller)</li><li>item_condition</li>
+  </ul></div>
+
+  <div class="entity e-image"><header>PRODUCT_IMAGE <span>BLOB</span></header><ul>
+    <li><b class="pk">image_id</b> PK</li><li><b>product_id</b> FK → PRODUCT</li><li>sort_order</li><li>is_cover</li><li>image_path MEDIUMBLOB</li><li>mime_type</li>
+  </ul></div>
+
+  <div class="entity e-report"><header>REPORT <span>moderation</span></header><ul>
+    <li><b class="pk">report_id</b> PK</li><li><b>cid</b> FK → NORMAL_USER (reporter)</li><li><b>product_id</b> FK → PRODUCT</li><li>created_at</li><li>status: pending | approved | rejected</li><li>reason</li>
+  </ul></div>
+
+  <div class="entity e-cart"><header>CART <span>one per user</span></header><ul>
+    <li><b class="pk">cart_id</b> PK</li><li><b>user_id</b> FK → USER, UNIQUE</li><li>last_update</li>
+  </ul></div>
+
+  <div class="entity core e-in-cart"><header>IN_CART <span>line item</span></header><ul>
+    <li><b class="pk">cart_id</b> PK, FK → CART</li><li><b class="pk">product_id</b> PK, FK → PRODUCT</li><li>status (snapshot)</li><li>added_at</li><li>price_at_add (snapshot)</li>
+  </ul></div>
+
+  <div class="entity core e-order"><header>ORDER <span>transaction</span></header><ul>
+    <li><b class="pk">order_id</b> PK</li><li>order_no UNIQUE</li><li><b>user_id</b> FK → USER (buyer)</li><li><b>product_id</b> FK → PRODUCT</li><li>unit_price (snapshot)</li><li>contact_name, contact_phone</li><li>meetup_place, message</li><li>status: pending_payment | paid | awaiting_meetup | completed | cancelled</li><li>created_at, paid_at, completed_at, cancelled_at, deleted_at</li>
+  </ul></div>
+
+  <div class="entity core e-payment"><header>PAYMENT <span>attempt</span></header><ul>
+    <li><b class="pk">payment_id</b> PK</li><li><b>order_id</b> FK → ORDER</li><li>amount (attempt snapshot)</li><li>method: wallet | qr</li><li>status: created | success | failed | cancelled</li><li>idempotency_key UNIQUE</li><li>transaction_no UNIQUE</li><li>created_at, paid_at</li>
+  </ul></div>
+
+  <div class="legend"><span><b>1 : N</b> one-to-many</span><span><b>1 : 1</b> one-to-one</span><span>dashed = optional / lifecycle link</span><span>15 relationship sets</span></div>
+</div>
+</body>
+</html>

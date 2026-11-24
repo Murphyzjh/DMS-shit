@@ -1,5 +1,5 @@
 const {chromium}=require('C:/Users/13108/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
-const root='file:///C:/Users/13108/Desktop/DMS-shit/website/index.html';
+const root='file:///C:/Users/13108/Desktop/DMS-shit/website/offline.html';
 (async()=>{
   const browser=await chromium.launch({headless:true,channel:'msedge'});
   const page=await browser.newPage({viewport:{width:1280,height:900}});

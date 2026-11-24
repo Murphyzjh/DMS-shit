@@ -13,7 +13,13 @@ if ($id === null || $id <= 0) {
     exit;
 }
 
-$stmt = db()->prepare('SELECT image_path, mime_type FROM product_image WHERE image_id = ?');
+$stmt = db()->prepare(
+    'SELECT pi.image_path, pi.mime_type, c.name AS category_name
+       FROM product_image pi
+       JOIN product p ON p.product_id = pi.product_id
+       LEFT JOIN category c ON c.category_id = p.category_id
+      WHERE pi.image_id = ?'
+);
 $stmt->execute([$id]);
 $row = $stmt->fetch();
 if (!$row || $row['image_path'] === null || $row['image_path'] === '') {
@@ -27,9 +33,29 @@ if ($mime === '') {
 }
 $path = (string) $row['image_path'];
 if (preg_match('~^[A-Za-z0-9_./-]+$~', $path) === 1) {
-    header('Location: ' . $path, true, 302);
+    header('Location: ' . (str_starts_with($path, 'assets/') ? '../' . $path : $path), true, 302);
     exit;
 }
+
+/* Bulk demo data uses a tiny generic PNG as a placeholder. Serve a category
+   illustration instead of stretching that 24x24 blob across the UI. */
+if (strlen($path) < 256) {
+    $category = strtolower((string) ($row['category_name'] ?? ''));
+    $asset = 'photo-placeholder.png';
+    if (str_contains($category, 'book') || str_contains($category, '书') || str_contains($category, '教材')) {
+        $asset = 'books-cutout.png';
+    } elseif (str_contains($category, 'digital materials') || str_contains($category, '虚拟')) {
+        $asset = 'demo-digital-notes.svg';
+    } elseif (str_contains($category, 'dorm') || str_contains($category, 'home') || str_contains($category, '生活')) {
+        $asset = 'lamp-cutout.png';
+    } elseif (str_contains($category, 'digital') || str_contains($category, 'electronic') || str_contains($category, 'audio') || str_contains($category, '数码')) {
+        $asset = 'headphones-cutout.png';
+    }
+    header('Cache-Control: no-store');
+    header('Location: ../assets/' . $asset, true, 302);
+    exit;
+}
+
 header('Content-Type: ' . $mime);
 header('Cache-Control: public, max-age=86400');
 header('Content-Length: ' . (string) strlen($path));

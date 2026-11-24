@@ -31,3 +31,12 @@
   .order-body .art{width:68px;height:68px}
   .order-actions{justify-content:flex-start}
 }
+
+/* Product cut-outs: blend light photo backgrounds into the beige product well. */
+.product img,
+.feature-photo img,
+.detail-photo img,
+.bag-item img {
+  mix-blend-mode: multiply;
+}
+

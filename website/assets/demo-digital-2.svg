@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <rect width="600" height="600" fill="none"/>
+  <g transform="rotate(3 300 300)">
+    <rect x="170" y="90" width="260" height="400" rx="8" fill="#f3eadc" stroke="#d2c4b0" stroke-width="2"/>
+    <path d="M200 150h200M200 185h170M200 220h210M200 255h150M200 290h190M200 325h120M200 360h180" stroke="#bfae98" stroke-width="7" stroke-linecap="round"/>
+    <path d="M320 390l48-48 22 22-48 48-30 8z" fill="#e65318"/>
+    <path d="M368 342l22 22" stroke="#8f3514" stroke-width="5"/>
+    <text x="300" y="455" text-anchor="middle" font-family="Courier New, monospace" font-size="18" letter-spacing="4" fill="#8a7e6d">STUDY NOTES</text>
+  </g>
+</svg>

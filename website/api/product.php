@@ -55,7 +55,7 @@ $images = array_map(static function (array $img): array {
         'path' => $isPath
             ? $raw
             : ((int) ($img['image_id'] ?? 0) > 0
-                ? 'api/image.php?id=' . (int) $img['image_id']
+                ? 'api/image.php?id=' . (int) $img['image_id'] . '&v=2'
                 : image_value($raw, (string) ($img['mime_type'] ?? 'image/jpeg'))),
         'isCover' => !empty($img['is_cover']),
         'sortOrder' => (int) $img['sort_order'],

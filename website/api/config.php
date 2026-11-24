@@ -1,15 +1,28 @@
 <?php
 /**
  * Shared database defaults for the web pages and APIs.
- * HUISHI_DB_DSN, HUISHI_DB_USER and HUISHI_DB_PASSWORD override these defaults.
  *
- * Keep real passwords out of the repository.
+ * The application account is intentionally NOT the MySQL administrator.
+ * It only receives SELECT / INSERT / UPDATE / DELETE on the project schema.
+ * Local credentials belong in config.local.php (ignored by Git).
+ *
+ * HUISHI_DB_DSN, HUISHI_DB_USER and HUISHI_DB_PASSWORD override these values.
  */
-return [
+$config = [
     'host'    => '127.0.0.1',
-    'port'    => 3306, // reserved port; align with XAMPP or the local MySQL instance
-    'name'    => 'huishi_en_integrated', // shared database name for all PHP modules
-    'user'    => 'root',
+    'port'    => 3306,
+    'name'    => 'huishi_en_integrated',
+    'user'    => 'huishi_app',
     'pass'    => '',
     'charset' => 'utf8mb4',
 ];
+
+$local = __DIR__ . '/config.local.php';
+if (is_file($local)) {
+    $override = require $local;
+    if (is_array($override)) {
+        $config = array_merge($config, $override);
+    }
+}
+
+return $config;

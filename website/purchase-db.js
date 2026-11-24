@@ -1,7 +1,7 @@
 /* Server-backed purchase layer.
  *
  * Only activates when index.php injects window.HUISHI_BOOT.api === true.
- * Without PHP (file:// or the static index.html) the original demo flow keeps
+ * Without PHP (file:// or the static offline.html) the original demo flow keeps
  * working from localStorage.
  */
 (function () {

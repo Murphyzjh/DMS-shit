@@ -20,6 +20,18 @@
     return clean.includes('/') ? clean : 'assets/' + clean;
   }
 
+  function inferType(raw, categoryName, itemType) {
+    if (raw.type) return raw.type;
+    if (itemType === 'virtual' || itemType === 'digital') return 'digital';
+    const name = String(categoryName || '').toLowerCase();
+    if (/book|书籍|教材/.test(name)) return 'books';
+    if (/dorm|home|living|生活|家居/.test(name)) return 'lamp';
+    if (/digital|electronic|audio|数码|电子/.test(name)) return 'headphones';
+    if (/cloth|apparel|fashion|服饰|服装|衣|鞋/.test(name)) return 'fashion';
+    if (/sport|outdoor|运动|户外/.test(name)) return 'sports';
+    return 'books';
+  }
+
   function normalizeProduct(raw) {
     const images = Array.isArray(raw.images)
       ? raw.images.map((img, i) => ({
@@ -29,6 +41,8 @@
         }))
       : [];
     const id = Number(raw.id ?? raw.product_id);
+    const categoryName = raw.categoryName ?? raw.category_name ?? '其他';
+    const itemType = raw.itemType ?? raw.item_type ?? 'physical';
     return {
       id,
       name: raw.name ?? raw.title ?? '未命名商品',
@@ -37,10 +51,10 @@
       seller: raw.seller ?? raw.seller_name ?? raw.nickname ?? '卖家',
       place: raw.place ?? raw.meetup_area ?? '',
       condition: raw.condition ?? '',
-      type: raw.type || 'books',
+      type: inferType(raw, categoryName, itemType),
       categoryId: raw.categoryId ?? raw.category_id ?? 0,
-      categoryName: raw.categoryName ?? raw.category_name ?? '其他',
-      itemType: raw.itemType ?? raw.item_type ?? 'physical',
+      categoryName,
+      itemType,
       fulfillment: raw.fulfillment ?? (raw.requires_shipping ? 'shipping' : 'meetup'),
       stock: Number(raw.stock ?? raw.quantity ?? 1),
       status: raw.status || 'available',
@@ -181,7 +195,7 @@
       apiState.live = true;
       detailCache.clear();
       products.length = 0;
-      // The static index.html (no PHP account) starts with the three demo cart
+      // The static offline.html (no PHP account) starts with the three demo cart
       // rows; drop them once real catalogue data is in use.
       if (typeof account === 'undefined') {
         try { cart = []; selected = new Set(); save(); } catch (err) { /* cart module not ready */ }

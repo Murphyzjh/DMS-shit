@@ -59,7 +59,7 @@ function writeUrlState() {
   if (shopState.sort !== 'default') p.set('sort', shopState.sort);
   if (shopState.page > 1) p.set('page', shopState.page);
   const query = p.toString();
-  const file = location.pathname.split('/').pop() || 'index.html';
+  const file = location.pathname.split('/').pop() || 'index.php';
   const url = file + (query ? '?' + query : '') + (location.hash || '#browse');
   history.replaceState(null, '', url);
 }

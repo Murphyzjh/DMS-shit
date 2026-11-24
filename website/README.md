@@ -1,6 +1,6 @@
 # 会拾 校园二手交易前端原型
 
-通过 PHP 服务打开 `index.php` 进入买家集市（带注册、登录和账号购物车），右上角“买家 / 卖家”切换可进入卖家中心；也可打开 `admin.php` 进入管理员后台；没有 PHP 时可直接双击 `index.html` 预览集市。所有图片已随包保存，所有支付均为模拟，不产生真实交易。管理员后台复用集市的基础样式与 Logo，布局和交互在 `admin.css` / `admin.js`。
+通过 PHP 服务打开 `index.php` 进入买家集市（带注册、登录和账号购物车），右上角“买家 / 卖家”切换可进入卖家中心；也可打开 `admin.php` 进入管理员后台；没有 PHP 时可直接双击 `offline.html` 预览集市。所有图片已随包保存，所有支付均为模拟，不产生真实交易。管理员后台复用集市的基础样式与 Logo，布局和交互在 `admin.css` / `admin.js`。
 
 ## 买卖家切换与卖家中心
 
@@ -32,8 +32,8 @@
 
 ## 文件与组员复用
 
-- index.php：PHP 入口，注入账号菜单后输出 index.html。
-- index.html：公共页面外壳，按当前顺序加载样式与脚本（见文末 2026-11-19 节）。
+- index.php：PHP 入口，注入账号菜单后输出 offline.html。
+- offline.html：离线演示外壳，按当前顺序加载样式与脚本（见文末 2026-11-19 节）。
 - styles.css：购物车、表单、结算与基础组件样式，包含迭代覆盖规则。
 - experience.css：大幅商品展示、双栏详情、购物袋、收据及动画样式。
 - app.js：商品数据与购物车、订单、模拟支付基础逻辑；PHP 入口下由 purchase-db.js 切到服务端购物车，无 PHP 时按账号保存在浏览器。
@@ -60,7 +60,7 @@
 
 商品数量和交付方式来自数据库字段；当前演示数据包含单件实物、可快递实物和可重复出售的虚拟商品。购物袋“结算全部”会选择袋内全部商品；完整购物车可仅勾选部分。立即购买不改变未购买商品的购物车状态。
 
-PHP 入口使用数据库账号；购物车、订单和支付在 PHP 服务下已写入数据库，直接打开 `index.html` 时仍使用本地演示购物车。库存由订单 trigger 占用/释放，支付为模拟。商品图片是示意照片，不代表实际在售商品。
+PHP 入口使用数据库账号；购物车、订单和支付在 PHP 服务下已写入数据库，直接打开 `offline.html` 时仍使用本地演示购物车。库存由订单 trigger 占用/释放，支付为模拟。商品图片是示意照片，不代表实际在售商品。
 
 接入后端时，由服务端校验商品价格、库存、用户权限和订单状态；当前 `api/checkout.php` 已用事务和 `SELECT ... FOR UPDATE` 校验，多商品结算拆成单商品订单。支付避免重复执行由 trigger 和 `idempotency_key` 约束。
 
@@ -147,7 +147,7 @@ Unsplash 示意照片：photo-1546435770-a3e426bf472b（耳机）、photo-154494
 - 结算表单提交到 `api/checkout.php`，一件商品一笔订单；支付调 `api/payment.php`，支付成功才从购物车移除商品。
 - 新增 `#orders` 我的订单页：状态、取消、删除记录；取消恢复商品在售，删除写 `deleted_at` 软删除。
 - 每个操作显示“查询耗时 xx ms”（`timing.php`）：下单阈值 1s，购物车/支付/订单 2s。
-- 直接打开 `index.html` 或 `file://` 时没有 `window.HUISHI_BOOT.api`，`purchase-db.js` 不激活，仍是原来的 localStorage 演示购物车。
+- 直接打开 `offline.html` 或 `file://` 时没有 `window.HUISHI_BOOT.api`，`purchase-db.js` 不激活，仍是原来的 localStorage 演示购物车。
 - 数据库脚本已补充购买模块字段并修复导入问题；旧库需重建。接口与验收见 [购买模块后端](../docs/购买模块后端.md)。
 
 ## 2026-11-21 卖家中心整合
@@ -162,7 +162,7 @@ Unsplash 示意照片：photo-1546435770-a3e426bf472b（耳机）、photo-154494
 
 
 - 新增 `index.php`、`account.php`、`auth.php`、`auth.css`、`login.php`、`register.php`、`logout.php`：基于 `user` / `normal_user` / `administrator` 表实现注册、登录、会话和管理员权限。
-- `index.php` 在输出 `index.html` 前注入账号菜单，并设置 `body[data-account]`；`app.js` 据此按账号隔离本地购物车，访客点击加购/购买会跳转登录。
+- `index.php` 在输出 `offline.html` 前注入账号菜单，并设置 `body[data-account]`；`app.js` 据此按账号隔离本地购物车，访客点击加购/购买会跳转登录。
 - `admin.html` 改为跳转 `admin.php`；后台入口需要管理员账号。
 - 数据库脚本新增 `normal_user.student_number` 与 `product.item_condition`；只读商品接口会同时识别 `condition` / `item_condition`。
 - 账号安装与验收见 `../docs/账号模块.md`。

@@ -88,13 +88,21 @@ $bindAll = static function (PDOStatement $stmt, array $params): void {
 
 [$whereSql, $whereParams] = $build();
 
-$order = 'p.product_id DESC';
+$realImageSql = "(SELECT CASE
+        WHEN pi.image_path LIKE 'assets/%' THEN 1
+        WHEN LENGTH(pi.image_path) > 256 THEN 1
+        ELSE 0 END
+    FROM product_image pi
+    WHERE pi.product_id = p.product_id
+    ORDER BY pi.is_cover DESC, pi.sort_order ASC LIMIT 1)";
+
+$order = "$realImageSql DESC, p.product_id DESC";
 if ($sort === 'price_asc') {
-    $order = 'p.price ASC, p.product_id DESC';
+    $order = "$realImageSql DESC, p.price ASC, p.product_id DESC";
 } elseif ($sort === 'price_desc') {
-    $order = 'p.price DESC, p.product_id DESC';
+    $order = "$realImageSql DESC, p.price DESC, p.product_id DESC";
 } elseif ($sort === 'newest' && $has['created_at']) {
-    $order = 'p.created_at DESC, p.product_id DESC';
+    $order = "$realImageSql DESC, p.created_at DESC, p.product_id DESC";
 }
 
 $joins = ' FROM product p
@@ -148,7 +156,7 @@ $items = array_map(static function (array $row) use ($has, $conditionColumn): ar
         'image' => (preg_match('~^[A-Za-z0-9_./-]+$~', (string) ($row['cover_path'] ?? '')) === 1 && ($row['cover_path'] ?? '') !== '')
             ? (string) $row['cover_path']
             : ((int) ($row['cover_id'] ?? 0) > 0
-                ? 'api/image.php?id=' . (int) $row['cover_id']
+                ? 'api/image.php?id=' . (int) $row['cover_id'] . '&v=2'
                 : image_value($row['cover_path'] ?? '', (string) ($row['cover_mime'] ?? 'image/jpeg'))),
         'createdAt' => $has['created_at'] ? ($row['created_at'] ?? null) : null,
     ];

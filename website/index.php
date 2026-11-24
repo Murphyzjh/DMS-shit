@@ -80,7 +80,6 @@ if ($bootJson === false) {
 ob_start();
 ?>
 <div class="account-menu">
-<?php if ($user): ?>
   <div class="mode-switch" role="group" aria-label="切换买家或卖家身份">
     <a class="mode-link is-active" href="index.php" aria-current="page" title="买家集市">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.4 12H6.4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>买家
@@ -89,6 +88,7 @@ ob_start();
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 15v4h14v-4"/></svg>卖家
     </a>
   </div>
+<?php if ($user): ?>
   <span class="account-name"><?= escape($user['nickname']) ?></span>
   <?php if ($user['role'] === 'administrator'): ?><a href="admin.php">管理后台</a><?php endif; ?>
   <form method="post" action="logout.php"><input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>"><button type="submit">退出</button></form>
@@ -100,7 +100,7 @@ ob_start();
 <?php
 $menu = ob_get_clean();
 echo str_replace(
-    ['</head>', '<body>', '<span class="avatar">林</span>', '<script src="app.js"></script>', '<div class="timing-corner" role="status"></div>'],
+    ['</head>', '<body>', '<span class="avatar" title="离线演示，无账号">演示</span>', '<script src="app.js"></script>', '<div class="timing-corner" role="status"></div>'],
     [
         '<link rel="stylesheet" href="role-switch.css"><link rel="stylesheet" href="auth.css"></head>',
         '<body data-account="' . ($user ? (int) $user['user_id'] : 'guest') . '">',
@@ -108,5 +108,5 @@ echo str_replace(
         '<script>window.HUISHI_BOOT=' . $bootJson . ';</script><script src="app.js"></script>',
         '<div class="timing-corner" role="status">' . login_query_notice() . '</div>',
     ],
-    file_get_contents(__DIR__ . '/index.html')
+    file_get_contents(__DIR__ . '/offline.html')
 );

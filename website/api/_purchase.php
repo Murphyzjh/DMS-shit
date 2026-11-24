@@ -144,7 +144,7 @@ function purchase_cart_row(array $row): array
         'image' => (preg_match('~^[A-Za-z0-9_./-]+$~', (string) ($row['cover_path'] ?? '')) === 1 && ($row['cover_path'] ?? '') !== '')
             ? (string) $row['cover_path']
             : (!empty($row['cover_id'])
-                ? 'api/image.php?id=' . (int) $row['cover_id']
+                ? 'api/image.php?id=' . (int) $row['cover_id'] . '&v=2'
                 : purchase_image_value($row['cover_path'] ?? '')),
     ];
 }

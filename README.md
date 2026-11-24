@@ -12,9 +12,11 @@ COMP3013 团队项目。当前提供校园集市、卖家中心和管理员后�
 | 管理员后台 | 双击根目录的 [打开管理员后台.html](打开管理员后台.html)，或访问 PHP 服务的 `/admin.php` | MySQL |
 | 管理员后台静态预览 | 双击根目录的 [打开管理员后台_静态预览.html](打开管理员后台_静态预览.html) | 浏览器演示数据，无需 PHP 或 MySQL |
 
+PHP 服务的根路径（`/`）现在指向 `index.php`；离线演示文件是 `website/offline.html`，不再使用 `website/index.html`。如果浏览器仍显示右上角“林”，说明打开的是旧的静态页缓存，请强制刷新或直接访问 `/index.php`。
+
 ### 导入数据库并启动后端
 
-1. 启动 XAMPP 的 MySQL。使用 phpMyAdmin 新建空的 `huishi_en_integrated` 数据库，字符集选 `utf8mb4`，选中后导入 [Project_database.sql](Project_database.sql)。新版 SQL 约 22 MB，包含 12 张表、30 个触发器、12,000 件商品、11,000 笔订单和 12,000 条举报。SQL 导出头中的 `huishi_en_modified` 是原库名，项目默认连接 `huishi_en_integrated`。已有同名库时，先备份旧数据，再导入空库。phpMyAdmin 上传受限时，可以用 MySQL 命令行导入。
+1. 启动 XAMPP 的 MySQL。使用 phpMyAdmin 新建空的 `huishi_en_integrated` 数据库，字符集选 `utf8mb4`，选中后导入 [Project_database.sql](Project_database.sql)。新版 SQL 约 20 MB，包含 12 张表、30 个触发器、12,030 件商品（其中 30 件带真实抠图演示图，覆盖书籍、数码、生活、虚拟、服装和运动分类）、11,000 笔订单、10,080 条举报和约 52,000 条图片/购物车记录。已有同名库时，先备份旧数据，再导入空库。phpMyAdmin 上传受限时，可以用 MySQL 命令行导入。
 
    ```powershell
    $xamppDir = (Read-Host '请输入本机 XAMPP 安装目录').Trim().Trim('"')
@@ -24,7 +26,15 @@ COMP3013 团队项目。当前提供校园集市、卖家中心和管理员后�
 
    在仓库根目录执行。示例使用本机默认的 `root`，提示输入密码时使用本机 MySQL 密码。上一步需先建好同名空库。
 
-2. 在仓库根目录打开 PowerShell，设置当前电脑的 PHP 路径。如果 `php.exe` 已加入 PATH，会自动使用它。否则按提示输入本机的 XAMPP 安装目录。
+2. 创建受限应用账号（网页不使用 root）。把 `scripts/create-app-user.sql` 中的 `CHANGE_ME` 换成密码，然后以管理员身份执行：
+
+   ```powershell
+   & $mysql -u root -p < scripts\create-app-user.sql
+   ```
+
+   复制 `website/api/config.example.php` 为 `website/api/config.local.php`，填入同一个密码。`config.local.php` 已被 `.gitignore` 忽略。详细权限说明见 [数据库安全连接](docs/安全连接.md)。
+
+3. 在仓库根目录打开 PowerShell，设置当前电脑的 PHP 路径。如果 `php.exe` 已加入 PATH，会自动使用它。否则按提示输入本机的 XAMPP 安装目录。
 
    ```powershell
    $phpCommand = Get-Command php.exe -CommandType Application -ErrorAction SilentlyContinue
@@ -37,19 +47,21 @@ COMP3013 团队项目。当前提供校园集市、卖家中心和管理员后�
    if (!(Test-Path -LiteralPath $php -PathType Leaf)) { throw "找不到 PHP：$php" }
    ```
 
-3. 如果数据库还没有可用的管理员账号，通过同一个 PowerShell 窗口运行下列命令。把 `30000` 换成未占用的用户 ID，邮箱和密码自行设置。导入文件中的原有账号密码已禁用，测试时请创建自己的账号。已有可登录的测试管理员时可跳过这一步。
+4. 如果数据库还没有可用的管理员账号，通过同一个 PowerShell 窗口运行下列命令。把 `30000` 换成未占用的用户 ID，邮箱和密码自行设置。导入文件中的原有账号密码已禁用，测试时请创建自己的账号。已有可登录的测试管理员时可跳过这一步。
 
    ```powershell
    & $php scripts/create-admin.php 30000 admin@example.test 管理员
    ```
 
-4. 在同一个 PowerShell 窗口启动 PHP。运行期间保持窗口开启。
+5. 在同一个 PowerShell 窗口启动 PHP。运行期间保持窗口开启。
 
    ```powershell
    & $php -S 127.0.0.1:8091 -t website
    ```
 
-5. 浏览器打开 [买家集市](http://127.0.0.1:8091/index.php)、[卖家中心](http://127.0.0.1:8091/seller.php) 或 [管理员后台](http://127.0.0.1:8091/admin.php)。[打开管理员后台.html](打开管理员后台.html) 也会跳到真实后台。买家在注册登录后可下单，卖家中心需要登录，管理员后台需要管理员权限。三个页面共用一个 PHP 服务。若使用其他端口，直接访问对应服务地址。
+6. 浏览器打开 [买家集市](http://127.0.0.1:8091/index.php)、[卖家中心](http://127.0.0.1:8091/seller.php) 或 [管理员后台](http://127.0.0.1:8091/admin.php)。[打开管理员后台.html](打开管理员后台.html) 也会跳到真实后台。买家在注册登录后可下单，卖家中心需要登录，管理员后台需要管理员权限。三个页面共用一个 PHP 服务。若使用其他端口，直接访问对应服务地址。
+
+   课程要求最终部署在 XAMPP/Apache：把 `website/` 作为 Apache 站点目录，或放到 `htdocs` 下，通过 `http://localhost/...` 访问；上面的 `php -S` 只用于本地预览。Apache 的目录、PHP 模块和 `mod_rewrite` 不依赖额外配置。
 
 ### 怎么验证后端
 
@@ -119,12 +131,18 @@ COMP3013 团队项目。当前提供校园集市、卖家中心和管理员后�
 | `website/seller.css` | 卖家中心样式，来自卖家模块并接入主站 |
 | `website/seller-motion.css` / `seller-motion.js` | 卖家中心动效层，支持减少动态效果设置 |
 | `website/role-switch.css` | 买家/卖家顶部身份切换控件样式 |
-| `website/api/image.php` | 输出 product_image 中的 BLOB 图片 |
+| `website/api/image.php` | 输出 product_image 中的 BLOB 图片；批量占位图按分类回退演示素材 |
+| `website/api/config.example.php` | 受限应用账号配置模板；复制为 `config.local.php` 使用 |
 | `Project_database.sql` | 完整 MySQL 导入文件，包含表结构、测试数据、约束和触发器 |
 | `migrations/` | 增量迁移脚本 |
-| `scripts/` | 管理员账号创建，以及购买/卖家流程的回归检查脚本 |
+| `scripts/` | 管理员账号、受限数据库账号、演示商品与回归检查脚本 |
 | `docs/账号模块.md` | PHP 账号模块安装、验收说明 |
 | `docs/购买模块后端.md` | 购买 API、触发器与验收步骤 |
+| `docs/项目报告.md` | 项目目的、ER、关系模式、FD、3NF/BCNF、贡献声明 |
+| `docs/ER图.png` / `ER图.html` | 12 实体、15 关系的 ER 图与可编辑源文件 |
+| `docs/贡献声明.md` | 各成员模块与贡献比例填写模板 |
+| `docs/演示脚本.md` | 10 分钟演示流程、账号、时间分配和故障兜底 |
+| `docs/安全连接.md` | 受限 MySQL 应用账号与配置说明 |
 | `docs/提交说明.md` | 本次整合的 Summary、Description、验证与提交信息 |
 | `design/brand/` | 会拾 Logo 源文件与品牌预览 |
 | `docs/requirements/` | 原始课程要求、展示指南、示例压缩包 |
