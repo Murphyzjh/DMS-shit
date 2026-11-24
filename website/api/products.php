@@ -97,9 +97,9 @@ $realImageSql = "(SELECT CASE
     ORDER BY pi.is_cover DESC, pi.sort_order ASC LIMIT 1)";
 
 $featureCategoryOrder = "CASE p.category_id
-        WHEN 1 THEN 3
+        WHEN 3 THEN 4
         WHEN 2 THEN 3
-        WHEN 3 THEN 2
+        WHEN 1 THEN 2
         ELSE 1 END";
 
 $order = "$realImageSql DESC, $featureCategoryOrder DESC, p.product_id DESC";

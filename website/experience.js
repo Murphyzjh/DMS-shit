@@ -32,11 +32,18 @@ function tryFeatureReveal(){
   playFeatureReveal();
 }
 document.addEventListener('huishi:intro-done',tryFeatureReveal);
-function featureCutout(p){
+function featureKind(p){
   const text=(p.name||'')+' '+(p.categoryName||'');
-  if(/台灯|阅读灯|床头灯|吊灯/.test(text))return 'assets/lamp-cutout.png';
-  if(/头戴.*耳机|耳机.*头戴/.test(text))return 'assets/headphones-cutout.png';
-  if(/诗集|小说|读物|教材|散文|练习册|书籍|英文书/.test(text))return 'assets/books-cutout.png';
+  if(/台灯|阅读灯|床头灯|吊灯/.test(text))return 'lamp';
+  if(/头戴.*耳机|耳机.*头戴/.test(text))return 'headphones';
+  if(/诗集|小说|读物|教材|散文|练习册|书籍|英文书/.test(text))return 'books';
+  return '';
+}
+function featureCutout(p){
+  const kind=featureKind(p);
+  if(kind==='lamp')return 'assets/lamp-cutout.png';
+  if(kind==='headphones')return 'assets/headphones-cutout.png';
+  if(kind==='books')return 'assets/books-cutout.png';
   return '';
 }
 function renderFeature(){
@@ -45,7 +52,8 @@ function renderFeature(){
   const physical=visible.filter(q=>q.itemType!=='virtual');
   const base=physical.length?physical:visible;
   const cutouts=base.filter(q=>featureCutout(q));
-  const featured=(cutouts.length>=3?cutouts:base).slice(0,3);
+  const picks=['headphones','books','lamp'].map(kind=>cutouts.find(q=>featureKind(q)===kind)).filter(Boolean);
+  const featured=(picks.length>=3?picks:cutouts.length>=3?cutouts.slice(0,3):base).slice(0,3);
   const wanted=byId(featuredId);
   const p=(wanted&&featured.includes(wanted))?wanted:featured[0];
   if(!p){el.hidden=true;el.innerHTML='';return}

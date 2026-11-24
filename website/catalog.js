@@ -16,7 +16,6 @@ const shopState = {
 const shopView = { loading: true, error: null, data: null, seq: 0 };
 let shopStarted = false;
 
-const TYPE_LABELS = { all: '全部', physical: '实物', virtual: '虚拟' };
 const FULFILL_LABELS = { all: '全部', meetup: '面交', shipping: '快递', digital: '线上交付' };
 
 function huishiVisible(p) {
@@ -109,19 +108,10 @@ function facetsOf(data) {
   };
 }
 
-function countOf(list, value) {
-  const hit = (list || []).find(x => String(x.value ?? x.id) === String(value));
-  return hit ? Number(hit.count) || 0 : 0;
-}
-
 function categoriesHtml(facets) {
   const cats = facets.categories || [];
   const allCount = cats.reduce((n, c) => n + (Number(c.count) || 0), 0);
   return `<h2>商品分类</h2><button class="category ${shopState.category === 'all' ? 'chosen' : ''}" data-shop-category="all">全部商品<span>${huishiPad(allCount)}</span></button>${cats.map(c => `<button class="category ${String(shopState.category) === String(c.id) ? 'chosen' : ''}" data-shop-category="${c.id}">${escapeHTML(c.name)}<span>${huishiPad(c.count)}</span></button>`).join('')}`;
-}
-
-function typeHtml(facets) {
-  return `<div class="filter-group type-group"><h2>物品类型</h2><div class="shop-chips">${['all', 'physical', 'virtual'].map(value => `<button type="button" class="shop-chip ${shopState.type === value ? 'chosen' : ''}" data-shop-type="${value}">${TYPE_LABELS[value]}<span>${value === 'all' ? huishiPad((facets.types || []).reduce((n, x) => n + Number(x.count || 0), 0)) : huishiPad(countOf(facets.types, value))}</span></button>`).join('')}</div></div>`;
 }
 
 function fulfillHtml(facets) {
@@ -136,7 +126,7 @@ function conditionHtml(facets) {
 }
 
 function filtersHtml(facets) {
-  return `<aside class="filters">${categoriesHtml(facets)}${typeHtml(facets)}${fulfillHtml(facets)}<div class="filter-group"><h2>价格区间</h2><div class="price-range"><input id="price-min" type="number" min="0" step="1" inputmode="numeric" placeholder="最低" aria-label="最低价格" value="${shopState.min ?? ''}"><span>–</span><input id="price-max" type="number" min="0" step="1" inputmode="numeric" placeholder="最高" aria-label="最高价格" value="${shopState.max ?? ''}"></div></div>${conditionHtml(facets)}<button class="clear-filters" id="clear-shop-filters" type="button">清除筛选</button><div class="filter-note"><span>交易方式</span><p>面交 · 快递 · 线上交付</p><span>商品数量</span><p>单件闲置 · 售完即止</p></div></aside>`;
+  return `<aside class="filters">${categoriesHtml(facets)}${fulfillHtml(facets)}<div class="filter-group"><h2>价格区间</h2><div class="price-range"><input id="price-min" type="number" min="0" step="1" inputmode="numeric" placeholder="最低" aria-label="最低价格" value="${shopState.min ?? ''}"><span>–</span><input id="price-max" type="number" min="0" step="1" inputmode="numeric" placeholder="最高" aria-label="最高价格" value="${shopState.max ?? ''}"></div></div>${conditionHtml(facets)}<button class="clear-filters" id="clear-shop-filters" type="button">清除筛选</button></aside>`;
 }
 
 /* ---------- cards / pagination ---------- */
@@ -268,19 +258,6 @@ document.addEventListener('change', e => {
 document.addEventListener('click', e => {
   const category = e.target.closest('[data-shop-category]');
   if (category) { applyShopState({ category: category.dataset.shopCategory }); return; }
-  const type = e.target.closest('[data-shop-type]');
-  if (type) {
-    const next = type.dataset.shopType;
-    const patch = { type: next };
-    if (next === 'virtual') {
-      patch.condition = 'all';
-      if (!['all', 'digital'].includes(shopState.fulfill)) patch.fulfill = 'all';
-    } else if (next === 'physical' && shopState.fulfill === 'digital') {
-      patch.fulfill = 'all';
-    }
-    applyShopState(patch);
-    return;
-  }
   const page = e.target.closest('[data-shop-page]');
   if (page && !page.disabled) {
     const n = Number(page.dataset.shopPage);
