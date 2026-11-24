@@ -83,3 +83,8 @@
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* Frosted glass pills for guest/login/register and logout. */
+.account-menu>a:not(.mode-link),.account-menu form button{padding:6px 10px;border:1px solid rgba(255,255,255,.62);border-radius:999px;background:rgba(255,255,255,.34);backdrop-filter:blur(12px) saturate(140%);-webkit-backdrop-filter:blur(12px) saturate(140%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55);transition:background .2s,border-color .2s}
+.account-menu>a:not(.mode-link):hover,.account-menu form button:hover{background:rgba(255,255,255,.62);border-color:rgba(255,255,255,.82)}
+

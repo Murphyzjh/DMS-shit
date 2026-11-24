@@ -110,8 +110,7 @@ function facetsOf(data) {
 
 function categoriesHtml(facets) {
   const cats = facets.categories || [];
-  const allCount = cats.reduce((n, c) => n + (Number(c.count) || 0), 0);
-  return `<h2>商品分类</h2><button class="category ${shopState.category === 'all' ? 'chosen' : ''}" data-shop-category="all">全部商品<span>${huishiPad(allCount)}</span></button>${cats.map(c => `<button class="category ${String(shopState.category) === String(c.id) ? 'chosen' : ''}" data-shop-category="${c.id}">${escapeHTML(c.name)}<span>${huishiPad(c.count)}</span></button>`).join('')}`;
+  return `<h2>商品分类</h2><button class="category ${shopState.category === 'all' ? 'chosen' : ''}" data-shop-category="all">全部商品</button>${cats.map(c => `<button class="category ${String(shopState.category) === String(c.id) ? 'chosen' : ''}" data-shop-category="${c.id}">${escapeHTML(c.name)}<span>${huishiPad(c.count)}</span></button>`).join('')}`;
 }
 
 function fulfillHtml(facets) {

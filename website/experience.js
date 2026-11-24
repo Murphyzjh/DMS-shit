@@ -1,6 +1,6 @@
 /* Visual experience layer. No framework or network dependencies. */
 const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-let featuredId=1,transitionProduct=null,bagTimer=null;
+let featuredId=1,transitionProduct=null,bagTimer=null,featureSnapshot=null;
 const detailsByType={
   headphones:{title:'把声音，\n留给自己。',label:'01 / DIGITAL',description:'一副适合自习、通勤和宿舍日常使用的头戴式无线耳机。具体品牌、续航与配件请在交易前向卖家核实。',facts:[['分类','数码设备'],['成色','九成新'],['数量','仅此 1 件']],note:'检查耳罩、按键与连接功能后，再确认交付。'},
   books:{title:'下一页，\n换你来读。',label:'02 / BOOKS',description:'英文诗集 Milk and Honey。适合课余阅读，也适合作为自己的第一本英文诗集。书页与封面状态以面交检查为准。',facts:[['分类','书籍教材'],['成色','保存完好'],['数量','1 本']],note:'面交时可以翻阅书页，检查是否有缺页或明显涂写。'},
@@ -53,7 +53,10 @@ function renderFeature(){
   const base=physical.length?physical:visible;
   const cutouts=base.filter(q=>featureCutout(q));
   const picks=['headphones','books','lamp'].map(kind=>cutouts.find(q=>featureKind(q)===kind)).filter(Boolean);
-  const featured=(picks.length>=3?picks:cutouts.length>=3?cutouts.slice(0,3):base).slice(0,3);
+  if(!featureSnapshot && picks.length>=3){
+    featureSnapshot=picks.slice(0,3);
+  }
+  const featured=(featureSnapshot||(picks.length>=3?picks:cutouts.length>=3?cutouts.slice(0,3):base)).slice(0,3);
   const wanted=byId(featuredId);
   const p=(wanted&&featured.includes(wanted))?wanted:featured[0];
   if(!p){el.hidden=true;el.innerHTML='';return}
