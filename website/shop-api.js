@@ -49,6 +49,7 @@
       price: Number(raw.price) || 0,
       description: raw.description || '',
       seller: raw.seller ?? raw.seller_name ?? raw.nickname ?? '卖家',
+      sellerId: Number(raw.sellerId) || null,
       place: raw.place ?? raw.meetup_area ?? '',
       condition: raw.condition ?? '',
       type: inferType(raw, categoryName, itemType),

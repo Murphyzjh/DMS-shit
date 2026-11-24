@@ -46,6 +46,7 @@ if ($user['role'] !== 'administrator') {
         <span>会拾</span><span class="brand-en">HUI SHI / CAMPUS</span>
       </a>
       <div class="header-actions">
+        <a class="market-link" href="profile.php">我的主页</a>
         <a class="market-link" href="index.php#browse">返回集市
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></svg>
         </a>

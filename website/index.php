@@ -90,6 +90,7 @@ ob_start();
   </div>
 <?php if ($user): ?>
   <span class="account-name"><?= escape($user['nickname']) ?></span>
+  <a href="profile.php">我的主页</a>
   <?php if ($user['role'] === 'administrator'): ?><a href="admin.php">管理后台</a><?php endif; ?>
   <form method="post" action="logout.php"><input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>"><button type="submit">退出</button></form>
 <?php else: ?>

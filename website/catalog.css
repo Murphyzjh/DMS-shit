@@ -481,3 +481,14 @@
   .report-actions .secondary,
   .report-actions .primary { flex: 1; }
 }
+.seller-profile-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #c6a28e;
+  text-underline-offset: .2em;
+}
+
+.seller-profile-link:hover,
+.seller-profile-link:focus-visible {
+  color: #a73908;
+}

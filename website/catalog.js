@@ -134,9 +134,11 @@ function cardHtml(p) {
   const soldOut = p.status !== 'available' || p.stock <= 0;
   const stockText = p.stock > 1 ? `剩余 ${p.stock} 件` : '仅 1 件';
   const metaRight = p.itemType === 'virtual' ? '线上交付' : p.fulfillment === 'shipping' ? '可快递' : '面交';
-  const sellerLine = p.seller + (p.fulfillment === 'meetup' && p.place ? ' · ' + p.place : '');
+  const sellerName = escapeHTML(p.seller);
+  const seller = p.sellerId ? `<a class="seller-profile-link" href="profile.php?id=${p.sellerId}">${sellerName}</a>` : sellerName;
+  const place = p.fulfillment === 'meetup' && p.place ? ' · ' + escapeHTML(p.place) : '';
   const actions = account === 'guest' ? '' : `<button class="primary wide ${cart.includes(p.id) ? 'added' : ''}" data-add="${p.id}" ${soldOut ? 'disabled' : ''}>${soldOut ? '暂不可购买' : cart.includes(p.id) ? '已加入购物车 ✓' : '加入购物车 +'}</button><button class="text wide buy-now" data-buy="${p.id}" ${soldOut ? 'disabled' : ''}>立即购买 ↗</button>`;
-  return `<article class="product"><button class="product-image-button" data-detail="${p.id}" aria-label="查看${escapeHTML(p.name)}">${art(p)}${huishiBadges(p)}<span class="image-action">查看商品 ↗</span></button><div class="product-meta"><span>${escapeHTML(p.categoryName)}</span><span>${metaRight}</span></div><h3>${escapeHTML(p.name)}</h3><p class="product-seller">${escapeHTML(sellerLine)}</p><div class="row"><strong class="price">¥${p.price}</strong><span class="small-caption">${stockText}</span></div>${actions}</article>`;
+  return `<article class="product"><button class="product-image-button" data-detail="${p.id}" aria-label="查看${escapeHTML(p.name)}">${art(p)}${huishiBadges(p)}<span class="image-action">查看商品 ↗</span></button><div class="product-meta"><span>${escapeHTML(p.categoryName)}</span><span>${metaRight}</span></div><h3>${escapeHTML(p.name)}</h3><p class="product-seller">${seller}${place}</p><div class="row"><strong class="price">¥${p.price}</strong><span class="small-caption">${stockText}</span></div>${actions}</article>`;
 }
 
 function paginationHtml(data) {

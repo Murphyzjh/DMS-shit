@@ -153,6 +153,7 @@ $items = array_map(static function (array $row) use ($has, $conditionColumn): ar
         'categoryId' => (int) $row['category_id'],
         'categoryName' => (string) ($row['category_name'] ?? '其他'),
         'seller' => (string) ($row['seller_name'] ?? '卖家'),
+        'sellerId' => (int) $row['user_id'],
         'itemType' => $row['catalogue_type'],
         'fulfillment' => $row['catalogue_fulfillment'],
         'condition' => $has['condition'] ? (string) ($row[$conditionColumn] ?? '') : '',
