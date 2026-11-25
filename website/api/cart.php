@@ -44,8 +44,8 @@ if ($action === 'add') {
     $cartId = purchase_ensure_cart($pdo, $userId);
     try {
         $add = $pdo->prepare(
-            "INSERT INTO in_cart (cart_id, product_id, status)
-             SELECT ?, p.product_id, 'available' FROM product p
+            "INSERT INTO in_cart (cart_id, product_id, price_at_add)
+             SELECT ?, p.product_id, p.price FROM product p
              WHERE p.product_id = ? AND " . BUYER_VISIBLE_PRODUCT_SQL
         );
         $add->execute([$cartId, $productId]);
@@ -71,7 +71,7 @@ if ($action === 'add') {
         "DELETE ic FROM in_cart ic
            JOIN product p ON p.product_id = ic.product_id
           WHERE ic.cart_id = ?
-            AND (ic.status <> 'available' OR NOT (" . BUYER_VISIBLE_PRODUCT_SQL . '))'
+            AND NOT (" . BUYER_VISIBLE_PRODUCT_SQL . ')'
     )->execute([$cartId]);
     purchase_touch_cart($pdo, $cartId);
 } else {

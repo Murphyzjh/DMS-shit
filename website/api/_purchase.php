@@ -120,11 +120,10 @@ function purchase_image_value(?string $path): string
 function purchase_cart_row(array $row): array
 {
     $productStatus = (string) ($row['product_status'] ?? 'available');
-    $cartStatus = (string) ($row['cart_status'] ?? 'available');
     $sellerStatus = (string) ($row['seller_status'] ?? 'active');
     $deleted = !empty($row['deleted_at']);
     $moderated = (bool) $row['under_moderation'];
-    $available = !$deleted && !$moderated && $productStatus === 'available' && $cartStatus === 'available' && $sellerStatus === 'active';
+    $available = !$deleted && !$moderated && $productStatus === 'available' && $sellerStatus === 'active';
 
     return [
         'id' => (int) $row['product_id'],
@@ -138,7 +137,7 @@ function purchase_cart_row(array $row): array
         'categoryName' => (string) ($row['category_name'] ?? '其他'),
         'status' => $productStatus,
         'productStatus' => $productStatus,
-        'cartStatus' => $cartStatus,
+        'cartStatus' => in_array($productStatus, ['removed', 'sold'], true) ? 'removed' : 'available',
         'available' => $available,
         'requiresShipping' => !empty($row['requires_shipping']),
         'priceAtAdd' => $row['price_at_add'] !== null ? (float) $row['price_at_add'] : null,
@@ -157,8 +156,8 @@ function purchase_cart_row(array $row): array
 function purchase_cart_items(PDO $pdo, int $cartId): array
 {
     $stmt = $pdo->prepare(
-        'SELECT ic.product_id, ic.status AS cart_status, ic.price_at_add, ic.added_at,
-                p.title, p.price, p.description, p.status AS product_status, p.deleted_at,
+        'SELECT ic.product_id, ic.price_at_add, ic.added_at,
+                p.title, p.price, p.description, ps.status AS product_status, p.deleted_at,
                 p.requires_shipping, p.item_condition,
                 u.nickname AS seller,
                 u.status AS seller_status,
@@ -171,6 +170,7 @@ function purchase_cart_items(PDO $pdo, int $cartId): array
                   ORDER BY pi.is_cover DESC, pi.sort_order ASC, pi.image_id ASC LIMIT 1) AS cover_path
            FROM in_cart ic
            JOIN product p ON p.product_id = ic.product_id
+           JOIN product_status ps ON ps.product_id = p.product_id
            JOIN `user` u ON u.user_id = p.user_id
            LEFT JOIN category c ON c.category_id = p.category_id
           WHERE ic.cart_id = ?

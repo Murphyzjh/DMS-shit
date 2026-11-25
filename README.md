@@ -16,23 +16,33 @@ PHP 服务的根路径（`/`）现在指向 `index.php`；离线演示文件是 
 
 ### 导入数据库并启动后端
 
-1. 启动 XAMPP 的 MySQL。使用 phpMyAdmin 新建空的 `huishi_en_integrated` 数据库，字符集选 `utf8mb4`，选中后导入 [Project_database.sql](Project_database.sql)。新版 SQL 约 20 MB，包含 12 张表、30 个触发器、12,030 件商品（其中 30 件带不同网图演示图，覆盖书籍、数码、生活、虚拟、服装和运动分类）、11,000 笔订单、10,080 条举报和约 52,000 条图片/购物车记录。已有同名库时，先备份旧数据，再导入空库。phpMyAdmin 上传受限时，可以用 MySQL 命令行导入。
+1. 启动 XAMPP 的 MySQL，创建空库 `huishi_en_normalized`，字符集选 `utf8mb4`。从团队获取单独分发的数据库包，将 15 个编号 SQL 文件（`00_*.sql` 到 `14_*.sql`）放在仓库根目录，并将网页兼容脚本 `005-normalized-web-columns.sql` 放入 `migrations/`。依编号运行，`14` 只核对种子数据。随后依次运行网页兼容脚本、[订单状态修复](migrations/004-completed-order-soft-delete.sql) 和 [举报触发器修复](scripts/fix-sold-product-report-trigger.sql)，也可按以下命令一次导入。新版包含 14 张表、32 个触发器、12,000 件商品、11,000 笔订单和 12,000 条举报。
 
    ```powershell
    $xamppDir = (Read-Host '请输入本机 XAMPP 安装目录').Trim().Trim('"')
    $mysql = Join-Path $xamppDir 'mysql/bin/mysql.exe'
-   & $mysql -u root -p --default-character-set=utf8mb4 huishi_en_integrated -e 'SOURCE Project_database.sql'
+   $seedFiles = @(Get-ChildItem -File -Filter '*.sql' |
+       Where-Object { $_.Name -match '^(0[0-9]|1[0-4])_' } | Sort-Object Name)
+   if ($seedFiles.Count -ne 15) { throw '需要完整的 00 至 14 号 SQL 文件。' }
+   $sqlFiles = @($seedFiles.FullName) + @(
+       'migrations/005-normalized-web-columns.sql',
+       'migrations/004-completed-order-soft-delete.sql',
+       'scripts/fix-sold-product-report-trigger.sql'
+   )
+   foreach ($sqlFile in $sqlFiles) {
+       if (!(Test-Path -LiteralPath $sqlFile -PathType Leaf)) { throw "缺少 SQL 文件 $sqlFile" }
+   }
+   & $mysql -u root -p -e 'CREATE DATABASE huishi_en_normalized CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci'
+   if ($LASTEXITCODE) { throw '建库失败，请确认数据库名未被占用。' }
+   $OutputEncoding = [Text.UTF8Encoding]::new($false)
+   Get-Content -LiteralPath $sqlFiles -Encoding utf8 |
+       & $mysql -u root -p --default-character-set=utf8mb4 huishi_en_normalized
+   if ($LASTEXITCODE) { throw '导入失败，请查看 MySQL 输出。' }
    ```
 
-   在仓库根目录执行。示例使用本机默认的 `root`，提示输入密码时使用本机 MySQL 密码。上一步需先建好同名空库。
+   从仓库根目录用 PowerShell 执行，`root` 密码使用本机的 MySQL 管理密码。若已经用 phpMyAdmin 建好空库，可跳过命令中的建库部分。
 
-2. 创建受限应用账号（网页不使用 root）。把 `scripts/create-app-user.sql` 中的 `CHANGE_ME` 换成密码，然后以管理员身份执行：
-
-   ```powershell
-   & $mysql -u root -p < scripts\create-app-user.sql
-   ```
-
-   复制 `website/api/config.example.php` 为 `website/api/config.local.php`，填入同一个密码。`config.local.php` 已被 `.gitignore` 忽略。详细权限说明见 [数据库安全连接](docs/安全连接.md)。
+2. 按[数据库安全连接说明](docs/安全连接.md)创建受限应用账号，将权限授予 `huishi_en_normalized`。复制 `website/api/config.example.php` 为 `website/api/config.local.php`，填入应用账号密码。`config.local.php` 已被 `.gitignore` 忽略。
 
 3. 在仓库根目录打开 PowerShell，设置当前电脑的 PHP 路径。如果 `php.exe` 已加入 PATH，会自动使用它。否则按提示输入本机的 XAMPP 安装目录。
 
@@ -65,10 +75,10 @@ PHP 服务的根路径（`/`）现在指向 `index.php`；离线演示文件是 
 
 ### 已有数据库如何更新举报审核触发器
 
-新导入的数据库已包含修复。如果之前已导入旧版，在项目数据库中执行 [举报审核触发器更新](scripts/fix-sold-product-report-trigger.sql)。可以在 phpMyAdmin 选中当前项目数据库后导入该文件，或从仓库根目录用 MySQL 客户端执行以下命令。使用自定义库名时替换 `huishi_en_integrated`。脚本只替换 `trg_report_approved`，保留现有数据和账号。
+上述完整导入步骤已经运行 [举报审核触发器更新](scripts/fix-sold-product-report-trigger.sql)。若已有库只需补这一项，选中该库后导入更新脚本即可。使用自定义库名时替换下面的库名。脚本仅替换 `trg_report_approved`，保留现有数据和账号。
 
 ```powershell
-& $mysql -u root -p --default-character-set=utf8mb4 huishi_en_integrated -e 'SOURCE scripts/fix-sold-product-report-trigger.sql'
+& $mysql -u root -p --default-character-set=utf8mb4 huishi_en_normalized -e 'SOURCE scripts/fix-sold-product-report-trigger.sql'
 ```
 
 ### 怎么验证后端
@@ -78,7 +88,7 @@ PHP 服务的根路径（`/`）现在指向 `index.php`；离线演示文件是 
 | 集市、注册、登录 | 通过 `index.php` 查看导入商品。用不同的测试学号和对应学校邮箱注册买家与卖家。普通用户访问 `admin.php` 应返回 403。 |
 | 发布与购买 | 卖家发布一件新商品，买家在集市搜索、加购并下单。商品进入已预订，订单进入待付款。面交商品需要填写地点。 |
 | 模拟支付与交付 | 先模拟支付失败，订单应保持待付款。重试成功后订单进入已付款，当前买家的对应购物车条目移除。面交商品由卖家确认发货，再由买家确认收货；无需面交的商品可直接确认收货。完成后商品变为已售出。 |
-| 取消与软删除 | 用另一件商品创建待付款单，然后取消。预订释放后商品回到在售。成功支付的订单不接受取消。删除终态订单只影响买家列表，历史交易仍在库中。 |
+| 取消与软删除 | 用另一件商品创建待付款单，然后取消。预订释放后商品回到在售。已付款、尚未进入面交或完成流程的订单也可按界面操作取消。删除终态订单只影响买家列表，历史交易仍在库中。 |
 | 管理与 SQL 耗时 | 使用管理员账号检查用户、商品、举报和订单的搜索、筛选与详情。操作后查看右下角 SQL 总耗时，展开列表下的「SQL 执行明细」。用自己发布的测试商品演示审核、手动下架、封禁和解封。 |
 
 在刚导入的测试库中，还可以在「举报处理」搜索 `10740`，核实这条已售商品的待处理举报。预期举报变为 `approved` 并保留审核记录，商品仍为 `sold`，关联订单状态保持原样。
@@ -88,6 +98,7 @@ PHP 服务的根路径（`/`）现在指向 `index.php`；离线演示文件是 
 ### 新版 SQL 的业务约定
 
 - `requires_shipping = 1` 表示需要面交，`0` 表示无需面交。当前商品表中的 `Digital Materials` 分类用于线上交付。
+- 支付金额从 `order_amount` 读取，购物车从 `product_status` 读取商品状态。两个表由数据库触发器维护。
 - 审核事务先保存审核记录，再更新举报状态。举报核实后，触发器只下架没有进行中订单且状态为在售或预订的商品。进行中的交易保留原状态，商品从公开集市隐藏。商品成交后的待处理举报也可以核实，商品保留已售状态，原订单保留。所有核实属实的举报按不同商品计入卖家违规次数，累计 3 件时封禁卖家。
 - 订单终态只允许保留原状态的更新，软删除用 `deleted_at`。支付是模拟流程，订单、支付尝试和商品状态实际写入数据库。
 
@@ -143,7 +154,7 @@ PHP 服务的根路径（`/`）现在指向 `index.php`；离线演示文件是 
 | `website/role-switch.css` | 买家/卖家顶部身份切换控件样式 |
 | `website/api/image.php` | 输出 product_image 中的 BLOB 图片；批量占位图按分类回退演示素材 |
 | `website/api/config.example.php` | 受限应用账号配置模板；复制为 `config.local.php` 使用 |
-| `Project_database.sql` | 完整 MySQL 导入文件，包含表结构、测试数据、约束和触发器 |
+| `00_*.sql` 至 `14_*.sql` | 团队提供的新版建表脚本、种子数据、状态推进和核对查询 |
 | `migrations/` | 增量迁移脚本 |
 | `scripts/` | 管理员账号、受限数据库账号、演示商品与回归检查脚本 |
 | `docs/账号模块.md` | PHP 账号模块安装、验收说明 |

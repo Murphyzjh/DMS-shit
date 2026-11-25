@@ -11,7 +11,7 @@
 $config = [
     'host'    => '127.0.0.1',
     'port'    => 3306,
-    'name'    => 'huishi_en_integrated',
+    'name'    => 'huishi_en_normalized',
     'user'    => 'huishi_app',
     'pass'    => '',
     'charset' => 'utf8mb4',

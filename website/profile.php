@@ -16,7 +16,7 @@ if (!isset($_GET['id']) && !$viewer) {
 
 $pdo = db();
 $started = timing_start();
-$findProfile = $pdo->prepare("SELECT user_id, nickname, bio, role FROM `user` WHERE user_id = ? AND status = 'active'");
+$findProfile = $pdo->prepare("SELECT user_id, nickname, personal_intro AS bio, role FROM `user` WHERE user_id = ? AND status = 'active'");
 $findProfile->execute([$targetId ?: 0]);
 $profile = $findProfile->fetch();
 $isOwner = $profile && $viewer && (int) $profile['user_id'] === (int) $viewer['user_id'];
@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         http_response_code(422);
         $error = '简介最多可填写 280 个字符。';
     } else {
-        $update = $pdo->prepare('UPDATE `user` SET bio = ? WHERE user_id = ?');
+        $update = $pdo->prepare('UPDATE `user` SET personal_intro = ? WHERE user_id = ?');
         $update->execute([$bio === '' ? null : $bio, (int) $viewer['user_id']]);
         $_SESSION['profile_saved'] = true;
         redirect('profile.php');

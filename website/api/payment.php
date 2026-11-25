@@ -43,9 +43,10 @@ try {
     $pdo->beginTransaction();
 
     $orderStmt = $pdo->prepare(
-        'SELECT o.order_id, o.order_no, o.unit_price, o.status, o.product_id,
+        'SELECT o.order_id, o.order_no, oa.amount, o.status, o.product_id,
                 s.status AS seller_status
            FROM `order` o
+           JOIN order_amount oa ON oa.order_id = o.order_id
            JOIN product p ON p.product_id = o.product_id
            JOIN `user` s ON s.user_id = p.user_id
           WHERE o.order_id = ? AND o.user_id = ? FOR UPDATE'
@@ -68,7 +69,7 @@ try {
                 'order_no' => (string) $order['order_no'],
                 'payment_status' => 'success',
                 'order_status' => (string) $order['status'],
-                'amount' => (float) $order['unit_price'],
+                'amount' => (float) $order['amount'],
                 'method' => (string) $paid['method'],
                 'ms' => timing_ms($started),
             ]);
@@ -83,27 +84,18 @@ try {
 
     $idempotency = bin2hex(random_bytes(16));
     $pdo->prepare(
-        "INSERT INTO payment (order_id, amount, method, status, idempotency_key, created_at)
-         VALUES (?, ?, ?, 'created', ?, NOW())"
-    )->execute([$orderId, (float) $order['unit_price'], $method, $idempotency]);
+        "INSERT INTO payment (order_id, method, status, idempotency_key)
+         VALUES (?, ?, 'created', ?)"
+    )->execute([$orderId, $method, $idempotency]);
     $paymentId = (int) $pdo->lastInsertId();
 
-    $transactionNo = 'SIM' . date('YmdHis') . random_int(1000, 9999);
+    $pdo->prepare('UPDATE payment SET status = ? WHERE payment_id = ?')
+        ->execute([$outcome, $paymentId]);
 
     if ($outcome === 'success') {
         $pdo->prepare(
-            'UPDATE payment SET status = ?, paid_at = NOW(), transaction_no = ? WHERE payment_id = ?'
-        )->execute([$outcome, $transactionNo, $paymentId]);
-        $pdo->prepare(
-            'UPDATE `order` SET paid_at = (SELECT paid_at FROM payment WHERE payment_id = ?) WHERE order_id = ?'
-        )->execute([$paymentId, $orderId]);
-    } else {
-        $pdo->prepare(
-            'UPDATE payment SET status = ?, paid_at = NULL, transaction_no = ? WHERE payment_id = ?'
-        )->execute([$outcome, $transactionNo, $paymentId]);
-    }
-
-    if ($outcome === 'success') {
+            'UPDATE `order` SET paid_at = NOW() WHERE order_id = ?'
+        )->execute([$orderId]);
         $pdo->prepare(
             'DELETE ic FROM in_cart ic
                JOIN cart c ON c.cart_id = ic.cart_id
@@ -136,7 +128,7 @@ purchase_out([
     'order_no' => (string) $order['order_no'],
     'payment_status' => $outcome,
     'order_status' => $orderStatus,
-    'amount' => (float) $order['unit_price'],
+    'amount' => (float) $order['amount'],
     'method' => $method,
     'ms' => timing_ms($started),
 ]);

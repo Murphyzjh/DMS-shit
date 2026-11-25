@@ -33,11 +33,12 @@ if ($user) {
         $cartId = $cartStmt->fetchColumn();
         if ($cartId !== false && $cartId !== null) {
             $itemsStmt = $pdo->prepare(
-                'SELECT ic.product_id, p.title, p.price, p.description, p.status,
+                'SELECT ic.product_id, p.title, p.price, p.description, ps.status,
                         p.item_condition, p.requires_shipping, p.deleted_at,
                         u.nickname, c.name AS category_name
                    FROM in_cart ic
                    JOIN product p ON p.product_id = ic.product_id
+                   JOIN product_status ps ON ps.product_id = p.product_id
                    JOIN `user` u ON u.user_id = p.user_id
                    LEFT JOIN category c ON c.category_id = p.category_id
                   WHERE ic.cart_id = ?
