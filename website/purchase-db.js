@@ -390,11 +390,13 @@
     if (item.can_complete) {
       actions.push('<button type="button" data-order-complete="' + item.order_id + '">确认收货</button>');
     }
-    if (item.can_cancel) {
+    if (item.can_cancel && item.status !== 'paid') {
       actions.push('<button type="button" data-order-cancel="' + item.order_id + '">取消订单</button>');
     }
     if (item.can_delete) {
-      actions.push('<button type="button" class="danger" data-order-delete="' + item.order_id + '">删除记录</button>');
+      const label = item.status === 'paid' ? '删除订单' : '删除记录';
+      const title = item.status === 'paid' ? ' title="取消并删除订单"' : '';
+      actions.push('<button type="button" class="danger" data-order-delete="' + item.order_id + '"' + title + '>' + label + '</button>');
     }
     return '<article class="panel order-card">'
       + '<div class="order-head"><strong>订单号 ' + escapeHTML(item.order_no) + '</strong>'
@@ -406,7 +408,7 @@
       + (item.meetup_place ? ' · 面交 ' + escapeHTML(item.meetup_place) : '') + '</p></div>'
       + '<div style="margin-left:auto;text-align:right"><span class="order-status ' + statusClass(item.status) + '">'
       + escapeHTML(STATUS_LABEL[item.status] || item.status) + '</span>'
-      + (item.can_cancel || item.can_delete ? '<div class="order-actions">' + actions.join('') + '</div>' : '')
+      + (actions.length ? '<div class="order-actions">' + actions.join('') + '</div>' : '')
       + '</div></div></article>';
   }
 

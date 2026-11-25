@@ -51,7 +51,8 @@ try {
 
     $select = $pdo->prepare(
         'SELECT p.product_id, p.price, p.user_id AS seller_id, p.status, p.deleted_at,
-                p.requires_shipping, s.status AS seller_status
+                p.requires_shipping, s.status AS seller_status,
+                (' . PRODUCT_UNDER_MODERATION_SQL . ') AS under_moderation
            FROM product p
            JOIN `user` s ON s.user_id = p.user_id
           WHERE p.product_id = ? FOR UPDATE'
@@ -72,6 +73,9 @@ try {
         $product = $select->fetch();
         if (!$product) {
             throw new RuntimeException('商品不存在或已被删除。');
+        }
+        if ($product['under_moderation']) {
+            throw new RuntimeException('商品正在审核，暂时无法下单。');
         }
         if (!empty($product['deleted_at']) || (string) $product['status'] !== 'available') {
             throw new RuntimeException('商品已下架、已售出或正在交易中，无法下单。');

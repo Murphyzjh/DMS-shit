@@ -83,7 +83,11 @@ async function huishiSubmitReport(p, reason, detail, form) {
     p.reportStatus = "pending";
     if (form.isConnected && reportDialog.open) reportDialog.close();
     toast("举报已提交，等待管理员审核");
-    if (location.hash.slice(1) === "product-" + p.id) renderDetail(p);
+    ShopData.remember(p);
+    if (location.hash.slice(1) === "product-" + p.id) {
+      showUnavailable();
+      location.hash = "browse";
+    }
     window.showQueryTiming(data.ms, "提交举报 SQL 耗时", 1000);
   } catch (error) {
     const message = document.createElement("p");

@@ -301,6 +301,8 @@ $categoriesStmt->execute();
 $categories = $categoriesStmt->fetchAll();
 $productsStmt = $pdo->prepare(
     'SELECT p.*, c.name AS category_name,
+            EXISTS (SELECT 1 FROM report r
+                    WHERE r.product_id = p.product_id AND r.status = \'pending\') AS pending_report,
             (SELECT COUNT(*) FROM `order` o
               WHERE o.product_id = p.product_id
                 AND o.status IN (\'pending_payment\',\'paid\',\'awaiting_meetup\')) AS active_orders,
@@ -519,10 +521,11 @@ function seller_tab_url(string $tab, array $extra = []): string
       <div class="grid seller-grid">
         <?php foreach ($products as $product): ?>
           <?php $active = (int) $product['active_orders'] > 0; $editable = $product['status'] === 'available' && !$active; $deletable = $product['status'] !== 'removed' && !$active; ?>
+          <?php $underReview = $product['status'] === 'available' && (bool) $product['pending_report']; ?>
           <article class="card seller-card">
             <img src="<?= escape(seller_product_image($product)) ?>" alt="<?= escape($product['title']) ?>" loading="lazy">
             <div class="body">
-              <div class="row"><span class="tag"><?= escape(PRODUCT_LABELS[$product['status']] ?? $product['status']) ?></span><span class="muted"><?= (int) $product['requires_shipping'] === 0 ? '无需发货' : '发货后面交' ?></span></div>
+              <div class="row"><span class="tag<?= $underReview ? ' tag-under-review' : '' ?>"><?= escape($underReview ? '被举报待审核' : (PRODUCT_LABELS[$product['status']] ?? $product['status'])) ?></span><span class="muted"><?= (int) $product['requires_shipping'] === 0 ? '无需发货' : '发货后面交' ?></span></div>
               <h3><?= escape($product['title']) ?></h3>
               <div class="row"><span class="price">¥<?= number_format((float) $product['price'], 2) ?></span><span class="muted"><?= escape((string) ($product['category_name'] ?? '')) ?></span></div>
               <div class="actions">

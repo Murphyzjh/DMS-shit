@@ -5,6 +5,7 @@ ini_set('display_errors', '0');
 error_reporting(E_ALL);
 require_once __DIR__ . '/../auth.php';
 require_once __DIR__ . '/../timing.php';
+require_once __DIR__ . '/../product-visibility.php';
 
 /**
  * Shared read-only API helpers.

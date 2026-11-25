@@ -9,3 +9,8 @@
 
 /* Product cards use the uploaded/remote photo as-is. */
 
+
+.seller-card .tag-under-review {
+  background: #fff0d9;
+  color: #854007;
+}

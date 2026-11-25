@@ -100,9 +100,7 @@
 
   function visible(p) {
     if (!p) return false;
-    if (p.status === 'sold' || p.status === 'removed') return false;
-    if (p.reportStatus === 'approved' || p.reportStatus === 'removed') return false;
-    return true;
+    return p.status === 'available' && !['pending', 'approved', 'removed'].includes(p.reportStatus);
   }
 
   function matches(p, f, ignore) {
@@ -236,7 +234,6 @@
 
   async function detail(id) {
     const numeric = Number(id);
-    if (detailCache.has(numeric)) return detailCache.get(numeric);
     if (canUseApi()) {
       try {
         const data = await apiGet('product.php', { id: numeric });
@@ -252,6 +249,7 @@
         apiState.warned = true;
       }
     }
+    if (detailCache.has(numeric)) return detailCache.get(numeric);
     const item = products.find(p => p.id === numeric) || null;
     if (item) detailCache.set(numeric, item);
     return item;

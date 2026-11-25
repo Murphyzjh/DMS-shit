@@ -8,7 +8,7 @@
  *
  * Cancel changes the status (and the existing trigger releases the reserved
  * product); delete is a soft delete of the order record, so payment history is
- * kept. Only cancelled or completed orders can be removed from the list.
+ * kept. Removing a paid order first cancels it in the same update.
  */
 declare(strict_types=1);
 
@@ -42,9 +42,9 @@ function purchase_order_row(array $row): array
         'completed_at' => $row['completed_at'] ?? null,
         'cancelled_at' => $row['cancelled_at'] ?? null,
         'image' => purchase_image_value($row['cover_path'] ?? ''),
-        'can_cancel' => $status === 'pending_payment',
+        'can_cancel' => in_array($status, ['pending_payment', 'paid'], true),
         'can_complete' => in_array($status, ['paid', 'awaiting_meetup'], true),
-        'can_delete' => in_array($status, ['cancelled', 'completed'], true),
+        'can_delete' => in_array($status, ['paid', 'cancelled', 'completed'], true),
     ];
 }
 
@@ -87,7 +87,7 @@ if ($orderId <= 0) {
     purchase_fail('订单编号不正确。', 422);
 }
 
-$stmt = $pdo->prepare('SELECT order_id, status FROM `order` WHERE order_id = ? AND user_id = ?');
+$stmt = $pdo->prepare('SELECT order_id, status, deleted_at FROM `order` WHERE order_id = ? AND user_id = ?');
 $stmt->execute([$orderId, $userId]);
 $order = $stmt->fetch();
 if (!$order) {
@@ -95,27 +95,48 @@ if (!$order) {
 }
 
 try {
+    $status = (string) $order['status'];
     if ($action === 'cancel') {
-        if ($order['status'] !== 'pending_payment') {
-            purchase_fail('只有待付款订单可以取消。', 409);
+        if (!in_array($status, ['pending_payment', 'paid'], true)) {
+            purchase_fail('只有待付款或已支付的订单可以取消。', 409);
         }
-        $pdo->prepare(
-            "UPDATE `order` SET status = 'cancelled', cancelled_at = NOW() WHERE order_id = ? AND user_id = ?"
-        )->execute([$orderId, $userId]);
+        $change = $pdo->prepare(
+            "UPDATE `order` SET status = 'cancelled', cancelled_at = NOW()
+              WHERE order_id = ? AND user_id = ? AND status = ? AND deleted_at IS NULL"
+        );
+        $change->execute([$orderId, $userId, $status]);
+        if ($change->rowCount() === 0) {
+            purchase_fail('订单状态已变化，请刷新后重试。', 409);
+        }
     } elseif ($action === 'delete') {
-        if (!in_array((string) $order['status'], ['cancelled', 'completed'], true)) {
-            purchase_fail('只有已取消或已完成的订单可以删除记录。', 409);
+        if (!in_array($status, ['paid', 'cancelled', 'completed'], true)) {
+            purchase_fail('只有已支付、已取消或已完成的订单可以删除。', 409);
         }
-        $pdo->prepare(
-            'UPDATE `order` SET deleted_at = NOW() WHERE order_id = ? AND user_id = ?'
-        )->execute([$orderId, $userId]);
+        if ($order['deleted_at'] === null) {
+            $fields = $status === 'paid'
+                ? "status = 'cancelled', cancelled_at = NOW(), deleted_at = NOW()"
+                : 'deleted_at = NOW()';
+            $change = $pdo->prepare(
+                "UPDATE `order` SET $fields
+                  WHERE order_id = ? AND user_id = ? AND status = ? AND deleted_at IS NULL"
+            );
+            $change->execute([$orderId, $userId, $status]);
+            if ($change->rowCount() === 0) {
+                purchase_fail('订单状态已变化，请刷新后重试。', 409);
+            }
+        }
     } elseif ($action === 'complete') {
         if (!in_array((string) $order['status'], ['paid', 'awaiting_meetup'], true)) {
             purchase_fail('只有已支付的订单可以确认收货。', 409);
         }
-        $pdo->prepare(
-            "UPDATE `order` SET status = 'completed', completed_at = NOW() WHERE order_id = ? AND user_id = ?"
-        )->execute([$orderId, $userId]);
+        $change = $pdo->prepare(
+            "UPDATE `order` SET status = 'completed', completed_at = NOW()
+              WHERE order_id = ? AND user_id = ? AND status = ? AND deleted_at IS NULL"
+        );
+        $change->execute([$orderId, $userId, $status]);
+        if ($change->rowCount() === 0) {
+            purchase_fail('订单状态已变化，请刷新后重试。', 409);
+        }
     } else {
         purchase_fail('未知操作。', 422);
     }

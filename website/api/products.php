@@ -27,20 +27,15 @@ $has = [
     'stock' => column_exists($pdo, 'product', 'stock'),
     'meetup_area' => column_exists($pdo, 'product', 'meetup_area'),
     'created_at' => column_exists($pdo, 'product', 'created_at'),
-    'deleted_at' => column_exists($pdo, 'product', 'deleted_at'),
 ];
 
 /**
  * Build the shared WHERE clause. $skip lets facet queries ignore one dimension.
  */
 $build = static function (array $skip = []) use ($has, $typeSql, $fulfillmentSql, $conditionColumn, $q, $category, $type, $fulfill, $condition, $min, $max): array {
-    $where = ["p.status IN ('available','reserved')"];
+    $where = [BUYER_VISIBLE_PRODUCT_SQL];
     $params = [];
 
-    if ($has['deleted_at']) {
-        $where[] = 'p.deleted_at IS NULL';
-    }
-    $where[] = "NOT EXISTS (SELECT 1 FROM report r2 WHERE r2.product_id = p.product_id AND r2.status = 'approved')";
 
     if ($q !== '') {
         $where[] = '(p.title LIKE ? OR p.description LIKE ? OR u.nickname LIKE ?)';
@@ -131,9 +126,7 @@ $sql = "SELECT p.*, c.name AS category_name, u.nickname AS seller_name,
           ORDER BY pi.is_cover DESC, pi.sort_order ASC LIMIT 1) AS cover_path,
         (SELECT pi.mime_type FROM product_image pi
           WHERE pi.product_id = p.product_id
-          ORDER BY pi.is_cover DESC, pi.sort_order ASC LIMIT 1) AS cover_mime,
-        (SELECT COUNT(*) FROM report r
-          WHERE r.product_id = p.product_id AND r.status = \'pending\') AS pending_reports'
+          ORDER BY pi.is_cover DESC, pi.sort_order ASC LIMIT 1) AS cover_mime'
     . $joins . ' WHERE ' . $whereSql . ' ORDER BY ' . $order . ' LIMIT ? OFFSET ?';
 $stmt = $pdo->prepare($sql);
 $bindAll($stmt, $whereParams);
@@ -143,7 +136,6 @@ $stmt->execute();
 $rows = $stmt->fetchAll();
 
 $items = array_map(static function (array $row) use ($has, $conditionColumn): array {
-    $pending = (int) ($row['pending_reports'] ?? 0);
     return [
         'id' => (int) $row['product_id'],
         'name' => (string) $row['title'],
@@ -159,7 +151,7 @@ $items = array_map(static function (array $row) use ($has, $conditionColumn): ar
         'condition' => $has['condition'] ? (string) ($row[$conditionColumn] ?? '') : '',
         'stock' => $has['stock'] ? max(0, (int) $row['stock']) : 1,
         'place' => $has['meetup_area'] ? (string) ($row['meetup_area'] ?? '') : '',
-        'reportStatus' => $pending > 0 ? 'pending' : 'none',
+        'reportStatus' => 'none',
         'image' => (preg_match('~^[A-Za-z0-9_./-]+$~', (string) ($row['cover_path'] ?? '')) === 1 && ($row['cover_path'] ?? '') !== '')
             ? (string) $row['cover_path']
             : ((int) ($row['cover_id'] ?? 0) > 0

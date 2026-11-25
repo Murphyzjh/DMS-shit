@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../auth.php';
 require_once __DIR__ . '/../timing.php';
+require_once __DIR__ . '/../product-visibility.php';
 
 startAuth();
 header('Content-Type: application/json; charset=utf-8');
@@ -122,7 +123,8 @@ function purchase_cart_row(array $row): array
     $cartStatus = (string) ($row['cart_status'] ?? 'available');
     $sellerStatus = (string) ($row['seller_status'] ?? 'active');
     $deleted = !empty($row['deleted_at']);
-    $available = !$deleted && $productStatus === 'available' && $cartStatus === 'available' && $sellerStatus === 'active';
+    $moderated = (bool) $row['under_moderation'];
+    $available = !$deleted && !$moderated && $productStatus === 'available' && $cartStatus === 'available' && $sellerStatus === 'active';
 
     return [
         'id' => (int) $row['product_id'],
@@ -141,11 +143,11 @@ function purchase_cart_row(array $row): array
         'requiresShipping' => !empty($row['requires_shipping']),
         'priceAtAdd' => $row['price_at_add'] !== null ? (float) $row['price_at_add'] : null,
         'addedAt' => $row['added_at'] ?? null,
-        'image' => (preg_match('~^[A-Za-z0-9_./-]+$~', (string) ($row['cover_path'] ?? '')) === 1 && ($row['cover_path'] ?? '') !== '')
+        'image' => $moderated ? 'assets/demo-placeholder.svg' : ((preg_match('~^[A-Za-z0-9_./-]+$~', (string) ($row['cover_path'] ?? '')) === 1 && ($row['cover_path'] ?? '') !== '')
             ? (string) $row['cover_path']
             : (!empty($row['cover_id'])
                 ? 'api/image.php?id=' . (int) $row['cover_id'] . '&v=2'
-                : purchase_image_value($row['cover_path'] ?? '')),
+                : purchase_image_value($row['cover_path'] ?? ''))),
     ];
 }
 
@@ -160,7 +162,7 @@ function purchase_cart_items(PDO $pdo, int $cartId): array
                 p.requires_shipping, p.item_condition,
                 u.nickname AS seller,
                 u.status AS seller_status,
-                c.name AS category_name,
+                c.name AS category_name, (' . PRODUCT_UNDER_MODERATION_SQL . ') AS under_moderation,
                 (SELECT pi.image_id FROM product_image pi
                   WHERE pi.product_id = p.product_id
                   ORDER BY pi.is_cover DESC, pi.sort_order ASC, pi.image_id ASC LIMIT 1) AS cover_id,

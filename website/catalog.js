@@ -287,6 +287,10 @@ window.addEventListener('popstate', () => {
   loadCatalogue();
 });
 
+window.addEventListener('hashchange', () => {
+  if (window.HUISHI_BOOT && (!location.hash || location.hash === '#browse')) loadCatalogue();
+});
+
 /* ---------- boot ---------- */
 
 readUrlState();

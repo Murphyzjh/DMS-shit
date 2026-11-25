@@ -14,7 +14,8 @@ if ($id === null || $id <= 0) {
 }
 
 $stmt = db()->prepare(
-    'SELECT pi.image_path, pi.mime_type, c.name AS category_name
+    'SELECT pi.image_path, pi.mime_type, c.name AS category_name, p.user_id,
+            (' . BUYER_VISIBLE_PRODUCT_SQL . ') AS public_image
        FROM product_image pi
        JOIN product p ON p.product_id = pi.product_id
        LEFT JOIN category c ON c.category_id = p.category_id
@@ -26,6 +27,16 @@ if (!$row || $row['image_path'] === null || $row['image_path'] === '') {
     http_response_code(404);
     exit;
 }
+if (!$row['public_image']) {
+    startAuth();
+    $viewer = currentUser();
+    session_write_close();
+    if (!$viewer || ($viewer['role'] !== 'administrator' && (int) $viewer['user_id'] !== (int) $row['user_id'])) {
+        http_response_code(404);
+        exit;
+    }
+}
+header('Cache-Control: private, no-store');
 
 $mime = (string) ($row['mime_type'] ?? 'image/jpeg');
 if ($mime === '') {
@@ -57,7 +68,6 @@ if (strlen($path) < 256) {
 }
 
 header('Content-Type: ' . $mime);
-header('Cache-Control: public, max-age=86400');
 header('Content-Length: ' . (string) strlen($path));
 echo $path;
 exit;

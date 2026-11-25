@@ -19,21 +19,14 @@ $has = [
     'condition' => $conditionColumn !== null,
     'stock' => column_exists($pdo, 'product', 'stock'),
     'meetup_area' => column_exists($pdo, 'product', 'meetup_area'),
-    'deleted_at' => column_exists($pdo, 'product', 'deleted_at'),
 ];
 
-$where = ["p.product_id = ?", "p.status IN ('available','reserved')"];
+$where = ['p.product_id = ?', BUYER_VISIBLE_PRODUCT_SQL];
 $params = [$id];
-if ($has['deleted_at']) {
-    $where[] = 'p.deleted_at IS NULL';
-}
-$where[] = "NOT EXISTS (SELECT 1 FROM report r2 WHERE r2.product_id = p.product_id AND r2.status = 'approved')";
 
 $sql = "SELECT p.*, c.name AS category_name, u.nickname AS seller_name,
-        $typeSql AS catalogue_type, $fulfillmentSql AS catalogue_fulfillment,"
+        $typeSql AS catalogue_type, $fulfillmentSql AS catalogue_fulfillment"
     . '
-        (SELECT COUNT(*) FROM report r
-          WHERE r.product_id = p.product_id AND r.status = \'pending\') AS pending_reports
         FROM product p
         LEFT JOIN category c ON c.category_id = p.category_id
         LEFT JOIN `user` u ON u.user_id = p.user_id
@@ -62,7 +55,6 @@ $images = array_map(static function (array $img): array {
     ];
 }, $imgStmt->fetchAll());
 
-$pending = (int) ($row['pending_reports'] ?? 0);
 send_json([
     'ok' => true,
     'ms' => timing_ms($started),
@@ -81,7 +73,7 @@ send_json([
         'condition' => $has['condition'] ? (string) ($row[$conditionColumn] ?? '') : '',
         'stock' => $has['stock'] ? max(0, (int) $row['stock']) : 1,
         'place' => $has['meetup_area'] ? (string) ($row['meetup_area'] ?? '') : '',
-        'reportStatus' => $pending > 0 ? 'pending' : 'none',
+        'reportStatus' => 'none',
         'image' => $images[0]['path'] ?? '',
         'images' => $images,
     ],

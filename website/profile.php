@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/auth.php';
 require __DIR__ . '/timing.php';
+require __DIR__ . '/product-visibility.php';
 
 startAuth();
 $viewer = currentUser();
@@ -19,6 +20,7 @@ $findProfile = $pdo->prepare("SELECT user_id, nickname, bio, role FROM `user` WH
 $findProfile->execute([$targetId ?: 0]);
 $profile = $findProfile->fetch();
 $isOwner = $profile && $viewer && (int) $profile['user_id'] === (int) $viewer['user_id'];
+$canReviewListings = $isOwner || ($viewer && $viewer['role'] === 'administrator');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$isOwner) {
@@ -47,7 +49,7 @@ $keyword = trim((string) filter_input(INPUT_GET, 'q', FILTER_UNSAFE_RAW));
 $keyword = mb_substr($keyword, 0, 100, 'UTF-8');
 $category = filter_input(INPUT_GET, 'category', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
 $status = filter_input(INPUT_GET, 'status', FILTER_UNSAFE_RAW);
-$status = in_array($status, ['available', 'reserved'], true) ? $status : '';
+$status = in_array($status, $canReviewListings ? ['available', 'reserved'] : ['available'], true) ? $status : '';
 $sort = filter_input(INPUT_GET, 'sort', FILTER_UNSAFE_RAW);
 $sort = in_array($sort, ['price_asc', 'price_desc'], true) ? $sort : 'newest';
 $orderBy = match ($sort) {
@@ -61,8 +63,11 @@ if (!$profile) {
     http_response_code(404);
 } else {
     $pageSize = 12;
-    $visibility = "p.user_id = ? AND p.status IN ('available', 'reserved') AND p.deleted_at IS NULL
-        AND NOT EXISTS (SELECT 1 FROM report r WHERE r.product_id = p.product_id AND r.status = 'approved')";
+    $listable = $canReviewListings
+        ? "p.status IN ('available', 'reserved') AND p.deleted_at IS NULL
+           AND NOT EXISTS (SELECT 1 FROM report r WHERE r.product_id = p.product_id AND r.status = 'approved')"
+        : BUYER_VISIBLE_PRODUCT_SQL;
+    $visibility = "p.user_id = ? AND ($listable)";
     $categoryList = $pdo->prepare(
         "SELECT DISTINCT c.category_id, c.name FROM product p
          JOIN category c ON c.category_id = p.category_id WHERE $visibility ORDER BY c.name"
@@ -95,7 +100,7 @@ if (!$profile) {
     $page = min($pages, $requestedPage ?: 1);
     $list = $pdo->prepare(
         "SELECT p.product_id, p.title, p.price, p.status, c.name AS category_name,
-                pi.image_id, pi.image_path
+                pi.image_id, pi.image_path, (" . PRODUCT_UNDER_MODERATION_SQL . ") AS under_moderation
            FROM product p JOIN category c ON c.category_id = p.category_id
            LEFT JOIN product_image pi ON pi.image_id = (
                SELECT cover.image_id FROM product_image cover WHERE cover.product_id = p.product_id
@@ -184,7 +189,7 @@ $listingParams = $profileParams + array_filter(
       <?php endif; ?>
       <section class="profile-listings" aria-labelledby="profile-listings-title">
         <div class="profile-section-heading">
-          <h2 id="profile-listings-title">公开商品</h2>
+          <h2 id="profile-listings-title"><?= $canReviewListings ? '商品列表' : '公开商品' ?></h2>
           <span class="profile-count"><?= $total ?> 件</span>
         </div>
         <form class="profile-filters" method="get" action="profile.php#profile-listings-title" role="search" aria-label="筛选主页商品">
@@ -204,7 +209,7 @@ $listingParams = $profileParams + array_filter(
             <select name="status">
               <option value="">全部状态</option>
               <option value="available"<?= $status === 'available' ? ' selected' : '' ?>>在售</option>
-              <option value="reserved"<?= $status === 'reserved' ? ' selected' : '' ?>>已预订</option>
+              <?php if ($canReviewListings): ?><option value="reserved"<?= $status === 'reserved' ? ' selected' : '' ?>>已预订</option><?php endif; ?>
             </select>
           </label>
           <label>排序
@@ -226,13 +231,17 @@ $listingParams = $profileParams + array_filter(
                 $image = preg_match('~^assets/[A-Za-z0-9_./-]+$~D', $path) && !str_contains($path, '..')
                     ? $path
                     : ($item['image_id'] ? 'api/image.php?id=' . (int) $item['image_id'] : 'assets/demo-placeholder.svg');
+                $listingUrl = $item['status'] !== 'available' || $item['under_moderation']
+                    ? ($isOwner && $viewer['role'] !== 'administrator' ? 'seller.php?tab=products' : 'admin.php#products')
+                    : 'index.php#product-' . (int) $item['product_id'];
             ?>
-              <a class="profile-product" href="index.php#product-<?= (int) $item['product_id'] ?>">
+              <a class="profile-product" href="<?= escape($listingUrl) ?>">
                 <div class="profile-product-image"><img src="<?= escape($image) ?>" alt="" loading="lazy" width="320" height="240"></div>
                 <div class="profile-product-info">
                   <div class="profile-product-meta">
                     <span><?= escape($item['category_name']) ?></span>
                     <?php if ($item['status'] === 'reserved'): ?><span>已预订</span><?php endif; ?>
+                    <?php if ($item['under_moderation']): ?><span>待审核</span><?php endif; ?>
                   </div>
                   <h3><?= escape($item['title']) ?></h3>
                   <strong>¥<?= escape(number_format((float) $item['price'], 2, '.', '')) ?></strong>

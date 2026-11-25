@@ -43,9 +43,15 @@ if ($action === 'add') {
     }
     $cartId = purchase_ensure_cart($pdo, $userId);
     try {
-        $pdo->prepare(
-            "INSERT INTO in_cart (cart_id, product_id, status) VALUES (?, ?, 'available')"
-        )->execute([$cartId, $productId]);
+        $add = $pdo->prepare(
+            "INSERT INTO in_cart (cart_id, product_id, status)
+             SELECT ?, p.product_id, 'available' FROM product p
+             WHERE p.product_id = ? AND " . BUYER_VISIBLE_PRODUCT_SQL
+        );
+        $add->execute([$cartId, $productId]);
+        if ($add->rowCount() === 0) {
+            purchase_fail('商品目前无法加入购物车。', 409);
+        }
         purchase_touch_cart($pdo, $cartId);
     } catch (PDOException $error) {
         $message = (string) ($error->errorInfo[2] ?? $error->getMessage());
@@ -65,7 +71,7 @@ if ($action === 'add') {
         "DELETE ic FROM in_cart ic
            JOIN product p ON p.product_id = ic.product_id
           WHERE ic.cart_id = ?
-            AND (ic.status <> 'available' OR p.status <> 'available' OR p.deleted_at IS NOT NULL)"
+            AND (ic.status <> 'available' OR NOT (" . BUYER_VISIBLE_PRODUCT_SQL . '))'
     )->execute([$cartId]);
     purchase_touch_cart($pdo, $cartId);
 } else {
