@@ -1,4 +1,4 @@
-﻿/* Server-backed purchase layer.
+/* Server-backed purchase layer.
  *
  * Only activates when index.php injects window.HUISHI_BOOT.api === true.
  * Without PHP (file:// or the static offline.html) the original demo flow keeps
