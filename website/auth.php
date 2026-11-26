@@ -90,21 +90,36 @@ function validNewPassword(string $password): bool
     return strlen($password) >= 8 && strlen($password) <= 72 && !str_contains($password, "\0");
 }
 
-function createAccount(?int $id, string $nickname, string $email, string $password, string $role, ?string $studentNumber = null): void
+function createAccount(?int $id, string $nickname, string $email, string $password, string $role): void
 {
     $connection = db();
     $connection->beginTransaction();
     try {
+        if ($id === null) {
+            // `user.user_id` is not AUTO_INCREMENT in the shared schema, so the
+            // next identifier is allocated under a row lock. The unique email
+            // constraint still protects against a duplicate registration.
+            $lastStatement = $connection->query('SELECT user_id FROM `user` ORDER BY user_id DESC LIMIT 1 FOR UPDATE');
+            $id = ((int) $lastStatement->fetchColumn()) + 1;
+        }
         $insert = $connection->prepare(
-            'INSERT INTO `user` (user_id, nickname, email, password, status, role) VALUES (?, ?, ?, ?, ?, ?)'
+            'INSERT INTO `user` (user_id, nickname, email, password, status, role, profile_pic)
+             VALUES (?, ?, ?, ?, ?, ?, ?)'
         );
-        $insert->execute([$id, $nickname, $email, password_hash($password, PASSWORD_DEFAULT), 'active', $role]);
-        $userId = $id ?? (int) $connection->lastInsertId();
+        $insert->bindValue(1, $id, PDO::PARAM_INT);
+        $insert->bindValue(2, $nickname);
+        $insert->bindValue(3, $email);
+        $insert->bindValue(4, password_hash($password, PASSWORD_DEFAULT));
+        $insert->bindValue(5, 'active');
+        $insert->bindValue(6, $role);
+        // profile_pic is NOT NULL in the shared schema; an empty blob means the
+        // account keeps the generated letter avatar on the profile page.
+        $insert->bindValue(7, '', PDO::PARAM_LOB);
+        $insert->execute();
         if ($role === 'administrator') {
-            $connection->prepare('INSERT INTO administrator (user_id) VALUES (?)')->execute([$userId]);
+            $connection->prepare('INSERT INTO administrator (user_id) VALUES (?)')->execute([$id]);
         } else {
-            $connection->prepare('INSERT INTO normal_user (user_id, student_number, created_at) VALUES (?, ?, CURRENT_TIMESTAMP)')
-                ->execute([$userId, $studentNumber]);
+            $connection->prepare('INSERT INTO normal_user (user_id, created_at) VALUES (?, NOW())')->execute([$id]);
         }
         $connection->commit();
     } catch (Throwable $error) {

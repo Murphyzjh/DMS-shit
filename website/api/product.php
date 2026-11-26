@@ -39,19 +39,14 @@ if (!$row) {
     fail('商品不存在或已下架。', 404);
 }
 
-$imgStmt = $pdo->prepare('SELECT image_id, image_path, mime_type, is_cover, sort_order FROM product_image WHERE product_id = ? ORDER BY is_cover DESC, sort_order ASC');
+$imgStmt = $pdo->prepare('SELECT image_id, mime_type, is_cover, sort_order FROM product_image WHERE product_id = ? ORDER BY is_cover DESC, sort_order ASC, image_id ASC');
 $imgStmt->execute([$id]);
 $images = array_map(static function (array $img): array {
-    $raw = (string) ($img['image_path'] ?? '');
-    $isPath = $raw !== '' && preg_match('~^[A-Za-z0-9_./-]+$~', $raw) === 1;
     return [
-        'path' => $isPath
-            ? $raw
-            : ((int) ($img['image_id'] ?? 0) > 0
-                ? 'api/image.php?id=' . (int) $img['image_id'] . '&v=2'
-                : image_value($raw, (string) ($img['mime_type'] ?? 'image/jpeg'))),
+        'path' => (int) $img['image_id'] > 0 ? 'api/image.php?id=' . (int) $img['image_id'] . '&v=3' : '',
         'isCover' => !empty($img['is_cover']),
         'sortOrder' => (int) $img['sort_order'],
+        'mime' => (string) ($img['mime_type'] ?? 'image/jpeg'),
     ];
 }, $imgStmt->fetchAll());
 

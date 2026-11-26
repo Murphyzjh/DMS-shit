@@ -7,3 +7,4 @@ Thumbs.db
 .env.*
 !.env.example
 website/api/config.local.php
+_inbox/

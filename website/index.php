@@ -41,8 +41,8 @@ if ($user) {
                    JOIN product_status ps ON ps.product_id = p.product_id
                    JOIN `user` u ON u.user_id = p.user_id
                    LEFT JOIN category c ON c.category_id = p.category_id
-                  WHERE ic.cart_id = ?
-                  ORDER BY ic.added_at DESC, ic.product_id ASC'
+                  WHERE ic.cart_id = ? AND p.status <> \'removed\' AND p.deleted_at IS NULL
+                  ORDER BY ic.product_id ASC'
             );
             $itemsStmt->execute([(int) $cartId]);
             foreach ($itemsStmt->fetchAll() as $row) {

@@ -83,21 +83,16 @@ $bindAll = static function (PDOStatement $stmt, array $params): void {
 
 [$whereSql, $whereParams] = $build();
 
-$realImageSql = "(SELECT CASE
-        WHEN pi.image_path LIKE 'assets/%' THEN 1
-        WHEN LENGTH(pi.image_path) > 256 THEN 1
-        ELSE 0 END
+$coverBytesSql = "(SELECT LENGTH(pi.image_data)
     FROM product_image pi
     WHERE pi.product_id = p.product_id
-    ORDER BY pi.is_cover DESC, pi.sort_order ASC LIMIT 1)";
+    ORDER BY pi.is_cover DESC, pi.sort_order ASC, pi.image_id ASC LIMIT 1)";
 
-$featureCategoryOrder = "CASE p.category_id
-        WHEN 3 THEN 4
-        WHEN 2 THEN 3
-        WHEN 1 THEN 2
-        ELSE 1 END";
-
-$order = "$realImageSql DESC, $featureCategoryOrder DESC, p.product_id DESC";
+// Listings backed by a real photograph carry a much larger cover blob than the
+// tiny generated placeholder, so they rise to the front of the demo catalogue;
+// within them the six categories alternate so the first page shows variety.
+$realCoverSql = "CASE WHEN $coverBytesSql > 1024 THEN 1 ELSE 0 END";
+$order = "$realCoverSql DESC, p.category_id ASC, p.product_id DESC";
 if ($sort === 'price_asc') {
     $order = 'p.price ASC, p.product_id DESC';
 } elseif ($sort === 'price_desc') {
@@ -120,13 +115,7 @@ $sql = "SELECT p.*, c.name AS category_name, u.nickname AS seller_name,
     . '
         (SELECT pi.image_id FROM product_image pi
           WHERE pi.product_id = p.product_id
-          ORDER BY pi.is_cover DESC, pi.sort_order ASC LIMIT 1) AS cover_id,
-        (SELECT pi.image_path FROM product_image pi
-          WHERE pi.product_id = p.product_id
-          ORDER BY pi.is_cover DESC, pi.sort_order ASC LIMIT 1) AS cover_path,
-        (SELECT pi.mime_type FROM product_image pi
-          WHERE pi.product_id = p.product_id
-          ORDER BY pi.is_cover DESC, pi.sort_order ASC LIMIT 1) AS cover_mime'
+          ORDER BY pi.is_cover DESC, pi.sort_order ASC LIMIT 1) AS cover_id'
     . $joins . ' WHERE ' . $whereSql . ' ORDER BY ' . $order . ' LIMIT ? OFFSET ?';
 $stmt = $pdo->prepare($sql);
 $bindAll($stmt, $whereParams);
@@ -152,11 +141,9 @@ $items = array_map(static function (array $row) use ($has, $conditionColumn): ar
         'stock' => $has['stock'] ? max(0, (int) $row['stock']) : 1,
         'place' => $has['meetup_area'] ? (string) ($row['meetup_area'] ?? '') : '',
         'reportStatus' => 'none',
-        'image' => (preg_match('~^[A-Za-z0-9_./-]+$~', (string) ($row['cover_path'] ?? '')) === 1 && ($row['cover_path'] ?? '') !== '')
-            ? (string) $row['cover_path']
-            : ((int) ($row['cover_id'] ?? 0) > 0
-                ? 'api/image.php?id=' . (int) $row['cover_id'] . '&v=2'
-                : image_value($row['cover_path'] ?? '', (string) ($row['cover_mime'] ?? 'image/jpeg'))),
+        'image' => (int) ($row['cover_id'] ?? 0) > 0
+            ? 'api/image.php?id=' . (int) $row['cover_id'] . '&v=3'
+            : 'assets/photo-placeholder.png',
         'createdAt' => $has['created_at'] ? ($row['created_at'] ?? null) : null,
     ];
 }, $rows);

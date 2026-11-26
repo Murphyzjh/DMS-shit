@@ -14,7 +14,7 @@ if ($id === null || $id <= 0) {
 }
 
 $stmt = db()->prepare(
-    'SELECT pi.image_path, pi.mime_type, c.name AS category_name, p.user_id,
+    'SELECT pi.image_data, pi.mime_type, c.name AS category_name, p.user_id,
             (' . BUYER_VISIBLE_PRODUCT_SQL . ') AS public_image
        FROM product_image pi
        JOIN product p ON p.product_id = pi.product_id
@@ -23,7 +23,7 @@ $stmt = db()->prepare(
 );
 $stmt->execute([$id]);
 $row = $stmt->fetch();
-if (!$row || $row['image_path'] === null || $row['image_path'] === '') {
+if (!$row || $row['image_data'] === null || $row['image_data'] === '') {
     http_response_code(404);
     exit;
 }
@@ -38,19 +38,16 @@ if (!$row['public_image']) {
 }
 header('Cache-Control: private, no-store');
 
+$data = (string) $row['image_data'];
 $mime = (string) ($row['mime_type'] ?? 'image/jpeg');
 if ($mime === '') {
     $mime = 'image/jpeg';
 }
-$path = (string) $row['image_path'];
-if (preg_match('~^[A-Za-z0-9_./-]+$~', $path) === 1) {
-    header('Location: ' . (str_starts_with($path, 'assets/') ? '../' . $path : $path), true, 302);
-    exit;
-}
 
 /* Bulk demo data uses a tiny generic PNG as a placeholder. Serve a category
-   illustration instead of stretching that 24x24 blob across the UI. */
-if (strlen($path) < 256) {
+   illustration instead of stretching that 24x24 blob across the UI. Real
+   product photographs are much larger and are streamed below. */
+if (strlen($data) < 256) {
     $category = strtolower((string) ($row['category_name'] ?? ''));
     $asset = 'photo-placeholder.png';
     if (str_contains($category, 'book') || str_contains($category, '书') || str_contains($category, '教材')) {
@@ -61,6 +58,10 @@ if (strlen($path) < 256) {
         $asset = 'lamp-cutout.png';
     } elseif (str_contains($category, 'digital') || str_contains($category, 'electronic') || str_contains($category, 'audio') || str_contains($category, '数码')) {
         $asset = 'headphones-cutout.png';
+    } elseif (str_contains($category, 'sport')) {
+        $asset = 'photo-placeholder.png';
+    } elseif (str_contains($category, 'cloth')) {
+        $asset = 'photo-placeholder.png';
     }
     header('Cache-Control: no-store');
     header('Location: ../assets/' . $asset, true, 302);
@@ -68,6 +69,6 @@ if (strlen($path) < 256) {
 }
 
 header('Content-Type: ' . $mime);
-header('Content-Length: ' . (string) strlen($path));
-echo $path;
+header('Content-Length: ' . (string) strlen($data));
+echo $data;
 exit;

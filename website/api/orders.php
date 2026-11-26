@@ -35,13 +35,13 @@ function purchase_order_row(array $row): array
         'meetup_place' => (string) ($row['meetup_place'] ?? ''),
         'contact_name' => (string) ($row['contact_name'] ?? ''),
         'contact_phone' => (string) ($row['contact_phone'] ?? ''),
-        'message' => (string) ($row['message'] ?? ''),
+        'message' => '',
         'requires_shipping' => !empty($row['requires_shipping']),
         'created_at' => $row['created_at'] ?? null,
         'paid_at' => $row['paid_at'] ?? null,
         'completed_at' => $row['completed_at'] ?? null,
         'cancelled_at' => $row['cancelled_at'] ?? null,
-        'image' => purchase_image_value($row['cover_path'] ?? ''),
+        'image' => purchase_cover_url($row['cover_id'] ?? 0),
         'can_cancel' => in_array($status, ['pending_payment', 'paid'], true),
         'can_complete' => in_array($status, ['paid', 'awaiting_meetup'], true),
         'can_delete' => in_array($status, ['paid', 'cancelled', 'completed'], true),
@@ -53,12 +53,12 @@ function purchase_orders(PDO $pdo, int $userId): array
     $stmt = $pdo->prepare(
         "SELECT o.order_id, o.order_no, o.unit_price, o.status, o.created_at, o.paid_at,
                 o.completed_at, o.cancelled_at, o.meetup_place, o.contact_name,
-                o.contact_phone, o.message, o.product_id,
+                o.contact_phone, o.product_id,
                 p.title, p.item_condition, p.requires_shipping,
                 u.nickname AS seller,
-                (SELECT pi.image_path FROM product_image pi
+                (SELECT pi.image_id FROM product_image pi
                   WHERE pi.product_id = p.product_id
-                  ORDER BY pi.is_cover DESC, pi.sort_order ASC, pi.image_id ASC LIMIT 1) AS cover_path
+                  ORDER BY pi.is_cover DESC, pi.sort_order ASC, pi.image_id ASC LIMIT 1) AS cover_id
            FROM `order` o
            JOIN product p ON p.product_id = o.product_id
            JOIN `user` u ON u.user_id = p.user_id

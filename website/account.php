@@ -41,7 +41,7 @@ try {
                 $error = '两次输入的密码不一致。';
             } else {
                 try {
-                    createAccount(null, $nickname, $email, $password, 'normal user', $studentId);
+                    createAccount(null, $nickname, $email, $password, 'normal user');
                     $_SESSION['registered'] = true;
                     redirect('login.php');
                 } catch (PDOException $exception) {

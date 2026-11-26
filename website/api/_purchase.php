@@ -99,19 +99,12 @@ function purchase_touch_cart(PDO $pdo, int $cartId): void
     $pdo->prepare('UPDATE cart SET last_update = NOW() WHERE cart_id = ?')->execute([$cartId]);
 }
 
-function purchase_image_value(?string $path): string
+function purchase_cover_url($imageId): string
 {
-    $path = trim((string) $path);
-    if ($path === '') {
-        return '';
-    }
-    // The schema stores image_path as MEDIUMBLOB. Existing fixtures usually
-    // contain a relative path; a real blob is converted to a data URI so the
-    // JSON response stays valid.
-    if (preg_match('~^[A-Za-z0-9_./-]+$~', $path) === 1) {
-        return $path;
-    }
-    return 'data:image/jpeg;base64,' . base64_encode($path);
+    // Every product image is stored as a MEDIUMBLOB and served by api/image.php.
+    return (int) $imageId > 0
+        ? 'api/image.php?id=' . (int) $imageId . '&v=3'
+        : 'assets/photo-placeholder.png';
 }
 
 /**
@@ -122,8 +115,7 @@ function purchase_cart_row(array $row): array
     $productStatus = (string) ($row['product_status'] ?? 'available');
     $sellerStatus = (string) ($row['seller_status'] ?? 'active');
     $deleted = !empty($row['deleted_at']);
-    $moderated = (bool) $row['under_moderation'];
-    $available = !$deleted && !$moderated && $productStatus === 'available' && $sellerStatus === 'active';
+    $available = !$deleted && $productStatus === 'available' && $sellerStatus === 'active';
 
     return [
         'id' => (int) $row['product_id'],
@@ -140,13 +132,9 @@ function purchase_cart_row(array $row): array
         'cartStatus' => in_array($productStatus, ['removed', 'sold'], true) ? 'removed' : 'available',
         'available' => $available,
         'requiresShipping' => !empty($row['requires_shipping']),
-        'priceAtAdd' => $row['price_at_add'] !== null ? (float) $row['price_at_add'] : null,
-        'addedAt' => $row['added_at'] ?? null,
-        'image' => $moderated ? 'assets/demo-placeholder.svg' : ((preg_match('~^[A-Za-z0-9_./-]+$~', (string) ($row['cover_path'] ?? '')) === 1 && ($row['cover_path'] ?? '') !== '')
-            ? (string) $row['cover_path']
-            : (!empty($row['cover_id'])
-                ? 'api/image.php?id=' . (int) $row['cover_id'] . '&v=2'
-                : purchase_image_value($row['cover_path'] ?? ''))),
+        'priceAtAdd' => null,
+        'addedAt' => null,
+        'image' => purchase_cover_url($row['cover_id'] ?? 0),
     ];
 }
 
@@ -155,26 +143,25 @@ function purchase_cart_row(array $row): array
  */
 function purchase_cart_items(PDO $pdo, int $cartId): array
 {
+    // A removed listing disappears from the cart instead of lingering as an
+    // "invalid" row, because the seller and the buyer must not see it at all.
     $stmt = $pdo->prepare(
-        'SELECT ic.product_id, ic.price_at_add, ic.added_at,
+        'SELECT ic.product_id,
                 p.title, p.price, p.description, ps.status AS product_status, p.deleted_at,
                 p.requires_shipping, p.item_condition,
                 u.nickname AS seller,
                 u.status AS seller_status,
-                c.name AS category_name, (' . PRODUCT_UNDER_MODERATION_SQL . ') AS under_moderation,
+                c.name AS category_name,
                 (SELECT pi.image_id FROM product_image pi
                   WHERE pi.product_id = p.product_id
-                  ORDER BY pi.is_cover DESC, pi.sort_order ASC, pi.image_id ASC LIMIT 1) AS cover_id,
-                (SELECT pi.image_path FROM product_image pi
-                  WHERE pi.product_id = p.product_id
-                  ORDER BY pi.is_cover DESC, pi.sort_order ASC, pi.image_id ASC LIMIT 1) AS cover_path
+                  ORDER BY pi.is_cover DESC, pi.sort_order ASC, pi.image_id ASC LIMIT 1) AS cover_id
            FROM in_cart ic
            JOIN product p ON p.product_id = ic.product_id
            JOIN product_status ps ON ps.product_id = p.product_id
            JOIN `user` u ON u.user_id = p.user_id
            LEFT JOIN category c ON c.category_id = p.category_id
-          WHERE ic.cart_id = ?
-          ORDER BY ic.added_at DESC, ic.product_id ASC'
+          WHERE ic.cart_id = ? AND ' . CART_VISIBLE_PRODUCT_SQL . '
+          ORDER BY ic.product_id ASC'
     );
     $stmt->execute([$cartId]);
     return array_map('purchase_cart_row', $stmt->fetchAll());

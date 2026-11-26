@@ -55,7 +55,7 @@ $sort = in_array($sort, ['price_asc', 'price_desc'], true) ? $sort : 'newest';
 $orderBy = match ($sort) {
     'price_asc' => 'p.price ASC, p.product_id DESC',
     'price_desc' => 'p.price DESC, p.product_id DESC',
-    default => 'p.created_at DESC, p.product_id DESC',
+    default => 'p.product_id DESC',
 };
 $profileParams = isset($_GET['id']) ? ['id' => (int) $targetId] : [];
 $clearUrl = 'profile.php' . ($profileParams ? '?' . http_build_query($profileParams) : '') . '#profile-listings-title';
@@ -100,7 +100,7 @@ if (!$profile) {
     $page = min($pages, $requestedPage ?: 1);
     $list = $pdo->prepare(
         "SELECT p.product_id, p.title, p.price, p.status, c.name AS category_name,
-                pi.image_id, pi.image_path, (" . PRODUCT_UNDER_MODERATION_SQL . ") AS under_moderation
+                pi.image_id
            FROM product p JOIN category c ON c.category_id = p.category_id
            LEFT JOIN product_image pi ON pi.image_id = (
                SELECT cover.image_id FROM product_image cover WHERE cover.product_id = p.product_id
@@ -227,12 +227,11 @@ $listingParams = $profileParams + array_filter(
         <?php else: ?>
           <div class="profile-grid">
             <?php foreach ($items as $item):
-                $path = (string) ($item['image_path'] ?? '');
-                $image = preg_match('~^assets/[A-Za-z0-9_./-]+$~D', $path) && !str_contains($path, '..')
-                    ? $path
-                    : ($item['image_id'] ? 'api/image.php?id=' . (int) $item['image_id'] : 'assets/demo-placeholder.svg');
-                $listingUrl = $item['status'] !== 'available' || $item['under_moderation']
-                    ? ($isOwner && $viewer['role'] !== 'administrator' ? 'seller.php?tab=products' : 'admin.php#products')
+                $image = !empty($item['image_id'])
+                    ? 'api/image.php?id=' . (int) $item['image_id'] . '&v=3'
+                    : 'assets/photo-placeholder.png';
+                $listingUrl = $item['status'] !== 'available'
+                    ? ($isOwner && $viewer['role'] !== 'administrator' ? 'seller.php?tab=products' : 'index.php#browse')
                     : 'index.php#product-' . (int) $item['product_id'];
             ?>
               <a class="profile-product" href="<?= escape($listingUrl) ?>">
@@ -241,7 +240,6 @@ $listingParams = $profileParams + array_filter(
                   <div class="profile-product-meta">
                     <span><?= escape($item['category_name']) ?></span>
                     <?php if ($item['status'] === 'reserved'): ?><span>已预订</span><?php endif; ?>
-                    <?php if ($item['under_moderation']): ?><span>待审核</span><?php endif; ?>
                   </div>
                   <h3><?= escape($item['title']) ?></h3>
                   <strong>¥<?= escape(number_format((float) $item['price'], 2, '.', '')) ?></strong>

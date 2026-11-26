@@ -44,8 +44,8 @@ if ($action === 'add') {
     $cartId = purchase_ensure_cart($pdo, $userId);
     try {
         $add = $pdo->prepare(
-            "INSERT INTO in_cart (cart_id, product_id, price_at_add)
-             SELECT ?, p.product_id, p.price FROM product p
+            "INSERT INTO in_cart (cart_id, product_id)
+             SELECT ?, p.product_id FROM product p
              WHERE p.product_id = ? AND " . BUYER_VISIBLE_PRODUCT_SQL
         );
         $add->execute([$cartId, $productId]);

@@ -230,7 +230,8 @@ function admin_write(PDO $pdo, int $adminId): never
             $message = admin_review($pdo, $adminId, $id, $action === 'approve');
         } elseif ($action === 'remove') {
             $updated = admin_query($pdo, '更新商品状态',
-                "UPDATE product SET status = 'removed' WHERE product_id = ? AND status = 'available'",
+                "UPDATE product SET status = 'removed', deleted_at = COALESCE(deleted_at, NOW())
+                  WHERE product_id = ? AND status = 'available' AND deleted_at IS NULL",
                 [$id])->rowCount();
             if (!$updated) {
                 throw new DomainException('该商品已下架、已售出、正在交易或不存在。');

@@ -16,35 +16,34 @@ PHP 服务的根路径（`/`）现在指向 `index.php`；离线演示文件是 
 
 ### 导入数据库并启动后端
 
-1. 启动 XAMPP 的 MySQL，创建空库 `huishi_en_normalized`，字符集选 `utf8mb4`。从团队获取单独分发的数据库包，将 15 个编号 SQL 文件（`00_*.sql` 到 `14_*.sql`）放在仓库根目录，并将网页兼容脚本 `005-normalized-web-columns.sql` 放入 `migrations/`。依编号运行，`14` 只核对种子数据。随后依次运行网页兼容脚本、[订单状态修复](migrations/004-completed-order-soft-delete.sql) 和 [举报触发器修复](scripts/fix-sold-product-report-trigger.sql)，也可按以下命令一次导入。新版包含 14 张表、32 个触发器、12,000 件商品、11,000 笔订单和 12,000 条举报。
+1. 启动 XAMPP 的 MySQL，创建空库 `huishi_v4`，字符集选 `utf8mb4`，然后导入团队分发的单文件数据包 `huishi_v4.sql`。数据库结构由负责数据库的同学维护，包含 14 张表、32 个触发器、12,000 件商品、11,000 笔订单和 12,000 条举报，页面只读写这些表，不要改动表结构。
 
    ```powershell
    $xamppDir = (Read-Host '请输入本机 XAMPP 安装目录').Trim().Trim('"')
    $mysql = Join-Path $xamppDir 'mysql/bin/mysql.exe'
-   $seedFiles = @(Get-ChildItem -File -Filter '*.sql' |
-       Where-Object { $_.Name -match '^(0[0-9]|1[0-4])_' } | Sort-Object Name)
-   if ($seedFiles.Count -ne 15) { throw '需要完整的 00 至 14 号 SQL 文件。' }
-   $sqlFiles = @($seedFiles.FullName) + @(
-       'migrations/005-normalized-web-columns.sql',
-       'migrations/004-completed-order-soft-delete.sql',
-       'scripts/fix-sold-product-report-trigger.sql'
-   )
-   foreach ($sqlFile in $sqlFiles) {
-       if (!(Test-Path -LiteralPath $sqlFile -PathType Leaf)) { throw "缺少 SQL 文件 $sqlFile" }
-   }
-   & $mysql -u root -p -e 'CREATE DATABASE huishi_en_normalized CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci'
+   $dump = (Read-Host '请输入 huishi_v4.sql 的完整路径').Trim().Trim('"')
+   if (!(Test-Path -LiteralPath $dump -PathType Leaf)) { throw "找不到 SQL 文件 $dump" }
+   & $mysql -u root -p -e 'CREATE DATABASE huishi_v4 CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci'
    if ($LASTEXITCODE) { throw '建库失败，请确认数据库名未被占用。' }
-   $OutputEncoding = [Text.UTF8Encoding]::new($false)
-   Get-Content -LiteralPath $sqlFiles -Encoding utf8 |
-       & $mysql -u root -p --default-character-set=utf8mb4 huishi_en_normalized
+   cmd /c "`"$mysql`" -u root -p --default-character-set=utf8mb4 huishi_v4 < `"$dump`""
    if ($LASTEXITCODE) { throw '导入失败，请查看 MySQL 输出。' }
    ```
 
-   从仓库根目录用 PowerShell 执行，`root` 密码使用本机的 MySQL 管理密码。若已经用 phpMyAdmin 建好空库，可跳过命令中的建库部分。
+   从仓库根目录用 PowerShell 执行，`root` 密码使用本机的 MySQL 管理密码。数据库包不放进仓库，避免把 20 MB 数据提交到 Git。
 
-2. 按[数据库安全连接说明](docs/安全连接.md)创建受限应用账号，将权限授予 `huishi_en_normalized`。复制 `website/api/config.example.php` 为 `website/api/config.local.php`，填入应用账号密码。`config.local.php` 已被 `.gitignore` 忽略。
+2. 演示前建议补一批带真实照片的商品：生成数据里的商品封面都是 95 字节的占位图，运行下面的脚本会新增 24 件图片与标题匹配的商品，并创建 4 个演示账号。集市按封面图大小排序，这些商品会自动排在最前面。
 
-3. 在仓库根目录打开 PowerShell，设置当前电脑的 PHP 路径。如果 `php.exe` 已加入 PATH，会自动使用它。否则按提示输入本机的 XAMPP 安装目录。
+   ```powershell
+   & $php scripts/seed-demo-catalogue.php
+   ```
+
+   - 卖家：`s279001@mail.bnbu.edu.cn`、`s279002@mail.bnbu.edu.cn`、`s279003@mail.bnbu.edu.cn`
+   - 买家：`s279100@mail.bnbu.edu.cn`
+   - 密码统一为 `huishi2026`
+
+3. 按[数据库安全连接说明](docs/安全连接.md)创建受限应用账号，将权限授予 `huishi_v4`。复制 `website/api/config.example.php` 为 `website/api/config.local.php`，填入应用账号密码。`config.local.php` 已被 `.gitignore` 忽略。
+
+4. 在仓库根目录打开 PowerShell，设置当前电脑的 PHP 路径。如果 `php.exe` 已加入 PATH，会自动使用它。否则按提示输入本机的 XAMPP 安装目录。
 
    ```powershell
    $phpCommand = Get-Command php.exe -CommandType Application -ErrorAction SilentlyContinue
@@ -57,19 +56,19 @@ PHP 服务的根路径（`/`）现在指向 `index.php`；离线演示文件是 
    if (!(Test-Path -LiteralPath $php -PathType Leaf)) { throw "找不到 PHP：$php" }
    ```
 
-4. 如果数据库还没有可用的管理员账号，通过同一个 PowerShell 窗口运行下列命令。把 `30000` 换成未占用的用户 ID，邮箱和密码自行设置。导入文件中的原有账号密码已禁用，测试时请创建自己的账号。已有可登录的测试管理员时可跳过这一步。
+5. 如果数据库还没有可用的管理员账号，通过同一个 PowerShell 窗口运行下列命令。把 `30000` 换成未占用的用户 ID，邮箱和密码自行设置。导入文件中的原有账号密码已禁用，测试时请创建自己的账号。已有可登录的测试管理员时可跳过这一步。
 
    ```powershell
    & $php scripts/create-admin.php 30000 admin@example.test 管理员
    ```
 
-5. 在同一个 PowerShell 窗口启动 PHP。运行期间保持窗口开启。
+6. 在同一个 PowerShell 窗口启动 PHP。运行期间保持窗口开启。
 
    ```powershell
    & $php -S 127.0.0.1:8091 -t website
    ```
 
-6. 浏览器打开 [买家集市](http://127.0.0.1:8091/index.php)、[卖家中心](http://127.0.0.1:8091/seller.php) 或 [管理员后台](http://127.0.0.1:8091/admin.php)。[打开管理员后台.html](打开管理员后台.html) 也会跳到真实后台。买家在注册登录后可下单，卖家中心需要登录，管理员后台需要管理员权限。三个页面共用一个 PHP 服务。若使用其他端口，直接访问对应服务地址。
+7. 浏览器打开 [买家集市](http://127.0.0.1:8091/index.php)、[卖家中心](http://127.0.0.1:8091/seller.php) 或 [管理员后台](http://127.0.0.1:8091/admin.php)。[打开管理员后台.html](打开管理员后台.html) 也会跳到真实后台。买家在注册登录后可下单，卖家中心需要登录，管理员后台需要管理员权限。三个页面共用一个 PHP 服务。若使用其他端口，直接访问对应服务地址。
 
    课程要求最终部署在 XAMPP/Apache：把 `website/` 作为 Apache 站点目录，或放到 `htdocs` 下，通过 `http://localhost/...` 访问；上面的 `php -S` 只用于本地预览。Apache 的目录、PHP 模块和 `mod_rewrite` 不依赖额外配置。
 
@@ -95,6 +94,15 @@ PHP 服务的根路径（`/`）现在指向 `index.php`；离线演示文件是 
 
 联调时可用[购买模块接口说明](docs/购买模块后端.md)核对请求路径。双击静态预览入口只适合检查界面。
 
+## 适配 huishi_v4 数据库（2026-11-26）
+
+- 连接配置改为 `huishi_v4`。`user.user_id` 不是自增列，注册时在事务内取 `MAX(user_id)+1` 并以空 BLOB 写入 `profile_pic`；`normal_user` 只写 `user_id` / `created_at`。
+- 图片统一存 `product_image.image_data`（MEDIUMBLOB），全部经 `api/image.php?id=` 输出。批量数据的 95 字节占位图仍按分类回退到 `assets/` 里的演示素材。
+- `in_cart` 只有 `(cart_id, product_id)`，购物车接口不再读写 `price_at_add` / `added_at`。
+- `order` 没有 `message` 列，下单接口不再写留言；`payment` 没有 `amount`，金额统一从 `order_amount` 读取。
+- 商品删除（卖家“删除”或管理员“下架”）会写 `status='removed'` 和 `deleted_at`，之后对买卖双方都不可见：集市、详情、购物车、卖家“我的商品”都不再返回它；已产生的订单（含进行中订单）仍可查看和推进，数据库触发器也会阻止删除有进行中订单的商品。
+- 集市按封面图大小排序，带真实照片的商品排在最前；`scripts/seed-demo-catalogue.php` 会补齐 24 件图片与标题匹配的演示商品和 4 个演示账号。
+
 ### 新版 SQL 的业务约定
 
 - `requires_shipping = 1` 表示需要面交，`0` 表示无需面交。当前商品表中的 `Digital Materials` 分类用于线上交付。
@@ -106,7 +114,7 @@ PHP 服务的根路径（`/`）现在指向 `index.php`；离线演示文件是 
 
 - 买家集市和卖家中心的右上角都有胶囊式“买家 / 卖家”切换控件：买家页显示买家选中，卖家页显示卖家选中；游客点卖家会先登录，登录后自动回到卖家中心。
 - 新增 `website/seller.php`：发布/编辑/下架商品、上传 1–4 张图片、我的商品、卖家订单与确认发货；数据写 `product` / `product_image` / `order`，不再是 localStorage。
-- 卖家发布后立即出现在买家集市；图片通过 `api/image.php?id=` 输出，支持 BLOB 和相对路径两种存储。
+- 卖家发布后立即出现在买家集市；图片以 MEDIUMBLOB 写入 `product_image.image_data`，统一通过 `api/image.php?id=` 输出。
 - 卖家页增加入场、卡片错峰、悬停抬升、图片缩放、按钮回弹、表单聚焦和提示条动效；`prefers-reduced-motion` 下自动关闭。
 - 原 `huishi-seller.zip` 已删除；卖家模块由 `seller.php` 接替，历史内容不再保留。
 
@@ -114,7 +122,7 @@ PHP 服务的根路径（`/`）现在指向 `index.php`；离线演示文件是 
 
 - 浏览页支持关键词（标题、描述、卖家、地点）、物品类型（实物/虚拟）、交付方式（面交/快递/线上）、分类、价格区间、成色筛选、排序和分页。
 - 桌面搜索框在“我的购物车”右侧，窄屏移到集市标题下方。
-- 详情页展示状态角标、库存、卖家、多图、交付区块和举报入口；`sold` / `removed` 隐藏，`pending` 举报加“被举报 · 待审核”角标。
+- 详情页展示状态角标、库存、卖家、多图、交付区块和举报入口；`sold` / `removed` 隐藏；待处理举报不隐藏商品，核实属实后才会下架。
 - 详情页“立即购买”加入购物车并跳转 `#cart`，不直接生成订单。
 - 集市优先通过 `website/shop-api.js` 读取只读接口 `api/products.php`、`api/product.php`；接口不可用或使用 `file://` 时回退演示数据。
 
@@ -154,9 +162,9 @@ PHP 服务的根路径（`/`）现在指向 `index.php`；离线演示文件是 
 | `website/role-switch.css` | 买家/卖家顶部身份切换控件样式 |
 | `website/api/image.php` | 输出 product_image 中的 BLOB 图片；批量占位图按分类回退演示素材 |
 | `website/api/config.example.php` | 受限应用账号配置模板；复制为 `config.local.php` 使用 |
-| `00_*.sql` 至 `14_*.sql` | 团队提供的新版建表脚本、种子数据、状态推进和核对查询 |
+| `huishi_v4.sql` | 团队分发的数据库单文件（建表、触发器、演示数据），不放进仓库 |
 | `migrations/` | 增量迁移脚本 |
-| `scripts/` | 管理员账号、受限数据库账号、演示商品与回归检查脚本 |
+| `scripts/` | 管理员账号、受限数据库账号、演示商品与回归检查脚本；`seed-demo-catalogue.php` 补真实图片的演示商品 |
 | `docs/账号模块.md` | PHP 账号模块安装、验收说明 |
 | `docs/购买模块后端.md` | 购买 API、触发器与验收步骤 |
 | `docs/项目报告.md` | 项目目的、ER、关系模式、FD、3NF/BCNF、贡献声明 |
@@ -184,3 +192,5 @@ PHP 服务的根路径（`/`）现在指向 `index.php`；离线演示文件是 
 2026-11-15 从桌面“会拾校园二手平台”完整复制并重新分类，逐文件核对 SHA256。原文件夹保留为备份；此后请在本仓库 website 中继续开发。
 
 交接文本及历史脚本内的桌面旧路径是历史记录；当前源码以本仓库 website 为准。历史 archive 与旧迁移清单已在整理中删除，不再作为开发依据。
+
+

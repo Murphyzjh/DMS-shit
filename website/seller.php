@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/auth.php';
 require __DIR__ . '/timing.php';
+require __DIR__ . '/product-visibility.php';
 startAuth();
 
 $user = currentUser();
@@ -146,7 +147,7 @@ function seller_save_images(PDO $pdo, int $productId, array $images, int $startO
     $coverStmt->execute([$productId]);
     $hasCover = (int) $coverStmt->fetchColumn() > 0;
     $insert = $pdo->prepare(
-        'INSERT INTO product_image (product_id, sort_order, is_cover, image_path, mime_type)
+        'INSERT INTO product_image (product_id, sort_order, is_cover, image_data, mime_type)
          VALUES (?, ?, ?, ?, ?)'
     );
     foreach ($images as $index => $image) {
@@ -256,7 +257,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $productId = (int) ($_POST['product_id'] ?? 0);
             $pdo->prepare('UPDATE product SET status = ?, deleted_at = COALESCE(deleted_at, NOW()) WHERE product_id = ? AND user_id = ? AND status <> \'removed\'')
                 ->execute(['removed', $productId, $userId]);
-            seller_flash('商品已下架（逻辑删除），历史订单仍保留。');
+            seller_flash('商品已删除，买卖双方都不会再看到它；历史订单仍保留。');
         }
 
         if ($action === 'ship') {
@@ -308,13 +309,10 @@ $productsStmt = $pdo->prepare(
                 AND o.status IN (\'pending_payment\',\'paid\',\'awaiting_meetup\')) AS active_orders,
             (SELECT pi.image_id FROM product_image pi
               WHERE pi.product_id = p.product_id
-              ORDER BY pi.is_cover DESC, pi.sort_order ASC, pi.image_id ASC LIMIT 1) AS cover_id,
-            (SELECT pi.image_path FROM product_image pi
-              WHERE pi.product_id = p.product_id
-              ORDER BY pi.is_cover DESC, pi.sort_order ASC, pi.image_id ASC LIMIT 1) AS cover_path
+              ORDER BY pi.is_cover DESC, pi.sort_order ASC, pi.image_id ASC LIMIT 1) AS cover_id
        FROM product p
        LEFT JOIN category c ON c.category_id = p.category_id
-      WHERE p.user_id = ?
+      WHERE p.user_id = ? AND ' . SELLER_VISIBLE_PRODUCT_SQL . '
       ORDER BY p.product_id DESC'
 );
 $productsStmt->execute([$userId]);
@@ -364,12 +362,8 @@ if ($tab === 'order') {
 
 function seller_product_image(array $product): string
 {
-    $path = (string) ($product['cover_path'] ?? '');
-    if ($path !== '' && preg_match('~^[A-Za-z0-9_./-]+$~', $path) === 1) {
-        return $path;
-    }
     if (!empty($product['cover_id'])) {
-        return 'api/image.php?id=' . (int) $product['cover_id'] . '&v=2';
+        return 'api/image.php?id=' . (int) $product['cover_id'] . '&v=3';
     }
     return 'assets/photo-placeholder.png';
 }
