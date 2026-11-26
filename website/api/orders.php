@@ -14,6 +14,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/_purchase.php';
+require_once __DIR__ . '/../handover.php';
 
 $started = timing_start();
 $user = purchase_user();
@@ -39,6 +40,9 @@ function purchase_order_row(array $row): array
         'contact_phone' => (string) ($row['contact_phone'] ?? ''),
         'message' => '',
         'requires_shipping' => !empty($row['requires_shipping']),
+        'meetup_code' => !empty($row['requires_shipping']) && in_array($status, ['paid', 'awaiting_meetup'], true)
+            ? handover_code((string) $row['order_no'])
+            : null,
         'created_at' => $row['created_at'] ?? null,
         'paid_at' => $row['paid_at'] ?? null,
         'completed_at' => $row['completed_at'] ?? null,
@@ -155,3 +159,4 @@ purchase_out([
     'orders' => purchase_orders($pdo, $userId),
     'ms' => timing_ms($started),
 ]);
+

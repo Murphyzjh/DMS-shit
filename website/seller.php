@@ -10,6 +10,7 @@ declare(strict_types=1);
 require __DIR__ . '/auth.php';
 require __DIR__ . '/timing.php';
 require __DIR__ . '/product-visibility.php';
+require __DIR__ . '/handover.php';
 startAuth();
 
 $user = currentUser();
@@ -263,21 +264,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'ship') {
             $orderId = (int) ($_POST['order_id'] ?? 0);
             $check = $pdo->prepare(
-                'SELECT o.order_id, o.status, p.requires_shipping
+                'SELECT o.order_id, o.order_no, o.status, p.requires_shipping
                    FROM `order` o JOIN product p ON p.product_id = o.product_id
                   WHERE o.order_id = ? AND p.user_id = ?'
             );
             $check->execute([$orderId, $userId]);
             $order = $check->fetch();
             if (!$order || $order['status'] !== 'paid' || (int) $order['requires_shipping'] !== 1) {
-                throw new RuntimeException('只有已付款的面交订单可以确认发货。');
+                throw new RuntimeException('只有已付款的面交订单可以确认交付。');
             }
+            $attempts = (int) ($_SESSION['handover_attempts'][(string) $orderId] ?? 0);
+            if ($attempts >= 5) {
+                throw new RuntimeException('面交码尝试次数过多，请让买家核对订单页后刷新重试。');
+            }
+            if (!handover_code_matches((string) $order['order_no'], (string) ($_POST['handover_code'] ?? ''))) {
+                $_SESSION['handover_attempts'][(string) $orderId] = $attempts + 1;
+                throw new RuntimeException('面交码不正确。请让买家打开「我的订单」读出 4 位面交码。');
+            }
+            unset($_SESSION['handover_attempts'][(string) $orderId]);
             $pdo->prepare('UPDATE `order` SET status = ? WHERE order_id = ?')->execute(['awaiting_meetup', $orderId]);
             seller_remember_timing(true);
-            $_SESSION['seller_flash'] = '已确认发货，等待买家面交后确认收货。';
+            $_SESSION['seller_flash'] = '面交码核对通过，已确认交付，等待买家确认收货。';
             redirect('seller.php?tab=order&id=' . $orderId);
         }
-
         if ($action === 'noop') {
             seller_flash('没有需要执行的操作。');
         }
@@ -495,8 +504,16 @@ function seller_tab_url(string $tab, array $extra = []): string
       <aside class="panel">
         <h2>处理订单</h2>
         <?php if ($orderDetail['status'] === 'paid' && (int) $orderDetail['requires_shipping'] === 1): ?>
-          <form method="post" action="seller.php"><input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>"><input type="hidden" name="action" value="ship"><input type="hidden" name="order_id" value="<?= (int) $orderDetail['order_id'] ?>"><button type="submit" class="wide">确认发货，等待面交</button></form>
-        <?php elseif ((int) $orderDetail['requires_shipping'] === 0): ?>
+          <form method="post" action="seller.php" class="handover-form">
+            <input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>">
+            <input type="hidden" name="action" value="ship">
+            <input type="hidden" name="order_id" value="<?= (int) $orderDetail['order_id'] ?>">
+            <label class="field">买家面交码
+              <input name="handover_code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="4 位数字" autocomplete="one-time-code">
+            </label>
+            <p class="formnote">面交时让买家打开「我的订单」读出 4 位面交码，核对通过才算交付。</p>
+            <button type="submit" class="wide">核对并确认交付</button>
+          </form>        <?php elseif ((int) $orderDetail['requires_shipping'] === 0): ?>
           <p class="muted">无需发货，等待买家确认收货。</p>
         <?php elseif ($orderDetail['status'] === 'awaiting_meetup'): ?>
           <p class="muted">已确认发货，等待买家面交后确认收货。</p>
@@ -549,3 +566,6 @@ function seller_tab_url(string $tab, array $extra = []): string
 <script src="seller-motion.js" defer></script>
 </body>
 </html>
+
+
+

@@ -15,7 +15,7 @@ if (account === 'guest') {
   document.querySelector('nav a[href="#cart"]')?.setAttribute('hidden', '');
   const goToLogin = () => location.replace('login.php');
   const checkRoute = () => {
-    if (['#cart', '#checkout', '#pay', '#success', '#orders'].includes(location.hash)) goToLogin();
+    if (['#cart', '#checkout', '#pay', '#success', '#orders', '#reports'].includes(location.hash)) goToLogin();
   };
   checkRoute();
   window.addEventListener('hashchange', checkRoute);

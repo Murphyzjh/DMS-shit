@@ -401,6 +401,13 @@
       const title = item.status === 'paid' ? ' title="取消并删除订单"' : '';
       actions.push('<button type="button" class="danger" data-order-delete="' + item.order_id + '"' + title + '>' + label + '</button>');
     }
+    if (item.meetup_place && ['paid', 'awaiting_meetup'].includes(item.status)) {
+      actions.push('<button type="button" data-calendar="' + item.order_id + '">加入日历</button>');
+    }
+    const handover = item.meetup_code
+      ? '<div class="handover-code"><span>面交码</span><strong>' + escapeHTML(item.meetup_code) + '</strong>'
+        + '<small>面交时出示给卖家；卖家输入后订单才会进入「待面交」。</small></div>'
+      : '';
     return '<article class="panel order-card">'
       + '<div class="order-head"><strong>订单号 ' + escapeHTML(item.order_no) + '</strong>'
       + '<span>' + escapeHTML(item.created_at || '') + '</span></div>'
@@ -412,7 +419,7 @@
       + '<div style="margin-left:auto;text-align:right"><span class="order-status ' + statusClass(item.status) + '">'
       + escapeHTML(STATUS_LABEL[item.status] || item.status) + '</span>'
       + (actions.length ? '<div class="order-actions">' + actions.join('') + '</div>' : '')
-      + '</div></div></article>';
+      + '</div></div>' + handover + '</article>';
   }
 
   /* ---------- 面交验货卡 ----------
@@ -608,6 +615,103 @@
     win.print();
   }
 
+  /* ---------- 面交日历 ----------
+   * 只在本机生成 .ics：面交时间不落库，地点和商品来自订单。
+   */
+
+  function pad2(value) {
+    return String(value).padStart(2, '0');
+  }
+
+  function defaultHandoverTime() {
+    const date = new Date();
+    date.setDate(date.getDate() + 1);
+    date.setHours(12, 0, 0, 0);
+    return date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate())
+      + 'T' + pad2(date.getHours()) + ':' + pad2(date.getMinutes());
+  }
+
+  function ensureCalendarDialog() {
+    let dialog = document.getElementById('calendar-dialog');
+    if (dialog) return dialog;
+    dialog = document.createElement('dialog');
+    dialog.id = 'calendar-dialog';
+    dialog.className = 'inspect-dialog';
+    document.body.appendChild(dialog);
+    return dialog;
+  }
+
+  function openCalendar(item) {
+    const dialog = ensureCalendarDialog();
+    dialog.innerHTML = '<div class="inspect-card calendar-card" data-calendar-card="' + item.order_id + '">'
+      + '<div class="inspect-head"><div><span class="inspect-kicker">MEETUP REMINDER</span><h2>加入手机日历</h2></div>'
+      + '<button type="button" class="inspect-close" data-calendar-close aria-label="关闭">×</button></div>'
+      + '<p class="inspect-meta">' + escapeHTML(item.product_name) + '<br>'
+      + '面交地点 ' + escapeHTML(item.meetup_place || '待约定') + ' · 金额 ¥' + Number(item.unit_price || 0).toFixed(2)
+      + '<br>订单号 ' + escapeHTML(item.order_no) + '</p>'
+      + '<label class="field">面交时间<input type="datetime-local" id="handover-when" value="' + defaultHandoverTime() + '"></label>'
+      + '<p class="compare-hint">只在你本机生成 .ics 文件，不上传时间，也不写入数据库。</p>'
+      + '<div class="inspect-foot"><button type="button" class="primary" data-calendar-download="' + item.order_id + '">下载日历文件</button></div>'
+      + '</div>';
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+  }
+
+  function closeCalendar() {
+    const dialog = document.getElementById('calendar-dialog');
+    if (!dialog) return;
+    if (typeof dialog.close === 'function') dialog.close();
+    else dialog.removeAttribute('open');
+  }
+
+  function icsDate(date) {
+    return date.getFullYear() + pad2(date.getMonth() + 1) + pad2(date.getDate())
+      + 'T' + pad2(date.getHours()) + pad2(date.getMinutes()) + '00';
+  }
+
+  function icsText(value) {
+    return String(value || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  }
+
+  function downloadCalendar(item) {
+    const input = document.getElementById('handover-when');
+    const raw = input && input.value ? input.value : defaultHandoverTime();
+    const start = new Date(raw);
+    if (Number.isNaN(start.getTime())) {
+      toast('请选择一个面交时间');
+      return;
+    }
+    const end = new Date(start.getTime() + 60 * 60 * 1000);
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Huishi//Campus Market//CN',
+      'CALSCALE:GREGORIAN',
+      'BEGIN:VEVENT',
+      'UID:huishi-' + icsText(item.order_no) + '@huishi.local',
+      'DTSTAMP:' + stamp,
+      'DTSTART:' + icsDate(start),
+      'DTEND:' + icsDate(end),
+      'SUMMARY:会拾面交 · ' + icsText(item.product_name),
+      'LOCATION:' + icsText(item.meetup_place || '校园内约定地点'),
+      'DESCRIPTION:' + icsText('订单号 ' + item.order_no + ' · 金额 ¥' + Number(item.unit_price || 0).toFixed(2)
+        + ' · 卖家 ' + (item.seller || '') + '\n面交时请核对商品并出示面交码。'),
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ];
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'huishi-' + String(item.order_no || item.order_id) + '.ics';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    toast('日历文件已下载，双击即可加入手机日历');
+  }
+
   let lastOrders = [];
 
   document.addEventListener('change', event => {
@@ -626,7 +730,8 @@
     const request = ++ordersRequest;
     document.body.dataset.page = 'orders';
     document.querySelectorAll('nav a').forEach(link => link.classList.toggle('nav-active', link.hash === '#orders'));
-    app.innerHTML = '<h1>我的订单 <sup>MY ORDERS</sup></h1><p class="subtitle">查看订单状态，取消或删除已结束的订单记录。</p>';
+    app.innerHTML = '<h1>我的订单 <sup>MY ORDERS</sup></h1><p class="subtitle">查看订单状态，取消或删除已结束的订单记录 · '
+      + '<a href="#reports" class="order-reports-link">我的举报 →</a></p>';
     try {
       const data = existingOrders ? null : await purchaseApi('orders.php', { background: true });
       if (request !== ordersRequest || location.hash !== '#orders') return;
@@ -687,6 +792,23 @@
       if (item) copyInspection(item);
       return;
     }
+    const calendarButton = event.target.closest('[data-calendar]');
+    if (calendarButton) {
+      event.preventDefault();
+      const item = lastOrders.find(entry => Number(entry.order_id) === Number(calendarButton.dataset.calendar));
+      if (item) openCalendar(item);
+      return;
+    }
+    if (event.target.id === 'calendar-dialog' || event.target.closest('[data-calendar-close]')) {
+      closeCalendar();
+      return;
+    }
+    const calendarDownload = event.target.closest('[data-calendar-download]');
+    if (calendarDownload) {
+      const item = lastOrders.find(entry => Number(entry.order_id) === Number(calendarDownload.dataset.calendarDownload));
+      if (item) downloadCalendar(item);
+      return;
+    }
     const payButton = event.target.closest('[data-order-pay]');
     if (payButton) {
       event.preventDefault();
@@ -734,6 +856,66 @@
     }
   }, true);
 
+  /* ---------- 我的举报 ----------
+   * 举报人能看到自己提交的举报被处理成什么结果，把管理员的动作闭环回买家。
+   */
+
+  const REPORT_LABELS = { pending: '待处理', approved: '已核实', rejected: '已驳回' };
+
+  function reportResultText(item) {
+    if (item.status === 'pending') {
+      return '管理员正在处理，处理完成后这里会显示结果。';
+    }
+    if (item.status === 'approved') {
+      const product = item.product_status === 'removed'
+        ? '商品已下架'
+        : '商品保留为「' + (item.product_status || '原状态') + '」';
+      return '举报属实：' + product + (item.reviewed_at ? ' · 处理时间 ' + item.reviewed_at : '');
+    }
+    return '管理员未认定违规，商品继续在售' + (item.reviewed_at ? ' · 处理时间 ' + item.reviewed_at : '');
+  }
+
+  function reportCardHtml(item) {
+    const status = String(item.status || 'pending');
+    return '<article class="panel report-card">'
+      + '<div class="report-head"><strong>' + escapeHTML(item.product_name || '商品') + '</strong>'
+      + '<span class="report-status is-' + escapeHTML(status) + '">' + escapeHTML(REPORT_LABELS[status] || status) + '</span></div>'
+      + '<p class="muted">' + escapeHTML(item.created_at || '') + ' · 理由：' + escapeHTML(item.reason || '') + '</p>'
+      + '<p class="report-result">' + escapeHTML(reportResultText(item)) + '</p>'
+      + '</article>';
+  }
+
+  async function renderReportsPage() {
+    if (location.hash !== '#reports') return;
+    document.body.dataset.page = 'reports';
+    document.querySelectorAll('nav a').forEach(link => link.classList.toggle('nav-active', link.hash === '#reports'));
+    const heading = '<h1>我的举报 <sup>MY REPORTS</sup></h1><p class="subtitle">你提交的举报与处理结果。</p>';
+    app.innerHTML = heading;
+    try {
+      const data = await purchaseApi('reports.php', { background: true });
+      if (location.hash !== '#reports') return;
+      if (data.ms) window.showQueryTiming(data.ms, '举报查询耗时');
+      const reports = data.reports || [];
+      const counts = data.counts || {};
+      app.innerHTML = heading
+        + '<div class="report-summary">'
+        + '<span>待处理 <strong>' + (counts.pending || 0) + '</strong></span>'
+        + '<span>已核实 <strong>' + (counts.approved || 0) + '</strong></span>'
+        + '<span>已驳回 <strong>' + (counts.rejected || 0) + '</strong></span>'
+        + '</div>';
+      if (!reports.length) {
+        app.insertAdjacentHTML('beforeend', '<div class="panel order-empty"><h2>还没有提交过举报</h2>'
+          + '<p>如果发现违规商品，可以在商品详情页提交举报。</p><a class="primary" href="#browse">去集市看看 →</a></div>');
+        return;
+      }
+      app.insertAdjacentHTML('beforeend', '<div class="report-list">' + reports.map(reportCardHtml).join('') + '</div>');
+    } catch (error) {
+      if (location.hash !== '#reports') return;
+      app.insertAdjacentHTML('beforeend', '<div class="panel order-empty"><h2>举报记录加载失败</h2>'
+        + '<p>' + escapeHTML(error.message) + '</p></div>');
+    }
+  }
+
   /* Route hooks: orders has its own page; cart/pay get a timing badge. */
   const baseRender = render;
   render = function () {
@@ -742,11 +924,16 @@
       renderOrdersPage();
       return;
     }
+    if (route === 'reports') {
+      renderReportsPage();
+      return;
+    }
     baseRender();
   };
 
   loadCart(false).then(() => {
-    if (['cart', 'checkout', 'pay', 'orders'].includes(location.hash.slice(1))) render();
+    if (['cart', 'checkout', 'pay', 'orders', 'reports'].includes(location.hash.slice(1))) render();
   });
 })();
+
 
