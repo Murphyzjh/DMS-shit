@@ -6,9 +6,10 @@
  * POST /api/orders.php { action: "cancel", order_id }
  * POST /api/orders.php { action: "delete", order_id }
  *
- * Cancel changes the status (and the existing trigger releases the reserved
- * product); delete is a soft delete of the order record, so payment history is
- * kept. Removing a paid order first cancels it in the same update.
+ * Cancel changes the status of an unpaid order (and the existing trigger
+ * releases the reserved product). A paid order cannot be cancelled because the
+ * schema has no refund flow. Delete is a soft delete that is allowed only for
+ * terminal orders, so the payment history is kept.
  */
 declare(strict_types=1);
 
@@ -42,9 +43,9 @@ function purchase_order_row(array $row): array
         'completed_at' => $row['completed_at'] ?? null,
         'cancelled_at' => $row['cancelled_at'] ?? null,
         'image' => purchase_cover_url($row['cover_id'] ?? 0),
-        'can_cancel' => in_array($status, ['pending_payment', 'paid'], true),
+        'can_cancel' => $status === 'pending_payment',
         'can_complete' => in_array($status, ['paid', 'awaiting_meetup'], true),
-        'can_delete' => in_array($status, ['paid', 'cancelled', 'completed'], true),
+        'can_delete' => in_array($status, ['cancelled', 'completed'], true),
     ];
 }
 
@@ -97,8 +98,10 @@ if (!$order) {
 try {
     $status = (string) $order['status'];
     if ($action === 'cancel') {
-        if (!in_array($status, ['pending_payment', 'paid'], true)) {
-            purchase_fail('只有待付款或已支付的订单可以取消。', 409);
+        // A successful payment cannot be reversed: there is no refund flow in
+        // the shared schema, and trg_order_guard_status rejects the update.
+        if ($status !== 'pending_payment') {
+            purchase_fail('只有待付款的订单可以取消，已付款订单不支持取消。', 409);
         }
         $change = $pdo->prepare(
             "UPDATE `order` SET status = 'cancelled', cancelled_at = NOW()
@@ -109,15 +112,12 @@ try {
             purchase_fail('订单状态已变化，请刷新后重试。', 409);
         }
     } elseif ($action === 'delete') {
-        if (!in_array($status, ['paid', 'cancelled', 'completed'], true)) {
-            purchase_fail('只有已支付、已取消或已完成的订单可以删除。', 409);
+        if (!in_array($status, ['cancelled', 'completed'], true)) {
+            purchase_fail('只有已取消或已完成的订单可以删除记录。', 409);
         }
         if ($order['deleted_at'] === null) {
-            $fields = $status === 'paid'
-                ? "status = 'cancelled', cancelled_at = NOW(), deleted_at = NOW()"
-                : 'deleted_at = NOW()';
             $change = $pdo->prepare(
-                "UPDATE `order` SET $fields
+                "UPDATE `order` SET deleted_at = NOW()
                   WHERE order_id = ? AND user_id = ? AND status = ? AND deleted_at IS NULL"
             );
             $change->execute([$orderId, $userId, $status]);

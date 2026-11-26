@@ -514,7 +514,7 @@ function seller_tab_url(string $tab, array $extra = []): string
     <?php else: ?>
       <div class="grid seller-grid">
         <?php foreach ($products as $product): ?>
-          <?php $active = (int) $product['active_orders'] > 0; $editable = $product['status'] === 'available' && !$active; $deletable = $product['status'] !== 'removed' && !$active; ?>
+          <?php $active = (int) $product['active_orders'] > 0; $editable = $product['status'] === 'available' && !$active; $deletable = $product['status'] === 'available' && !$active; ?>
           <?php $underReview = $product['status'] === 'available' && (bool) $product['pending_report']; ?>
           <article class="card seller-card">
             <img src="<?= escape(seller_product_image($product)) ?>" alt="<?= escape($product['title']) ?>" loading="lazy">

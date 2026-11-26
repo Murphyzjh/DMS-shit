@@ -27,9 +27,13 @@ PHP 服务的根路径（`/`）现在指向 `index.php`；离线演示文件是 
    if ($LASTEXITCODE) { throw '建库失败，请确认数据库名未被占用。' }
    cmd /c "`"$mysql`" -u root -p --default-character-set=utf8mb4 huishi_v4 < `"$dump`""
    if ($LASTEXITCODE) { throw '导入失败，请查看 MySQL 输出。' }
+   cmd /c "`"$mysql`" -u root -p --default-character-set=utf8mb4 huishi_v4 < migrations\005-fix-completed-order-trigger.sql"
+   if ($LASTEXITCODE) { throw '触发器补丁执行失败。' }
    ```
 
    从仓库根目录用 PowerShell 执行，`root` 密码使用本机的 MySQL 管理密码。数据库包不放进仓库，避免把 20 MB 数据提交到 Git。
+
+   > 数据包里的 `trg_order_guard_status` 有一个缺陷：订单进入 `completed` 之后，**任何 UPDATE 都会被拒绝**（包括写 `deleted_at` 软删除已完成订单）。[migrations/005-fix-completed-order-trigger.sql](migrations/005-fix-completed-order-trigger.sql) 把「只有 paid / awaiting_meetup 才能完成」这条判断限制为真正的状态流转，其余规则不变；导入后必须执行。重新导入数据包后也要再执行一次。
 
 2. 演示前建议补一批带真实照片的商品：生成数据里的商品封面都是 95 字节的占位图，运行下面的脚本会新增 24 件图片与标题匹配的商品，并创建 4 个演示账号。集市按封面图大小排序，这些商品会自动排在最前面。
 
