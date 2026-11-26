@@ -52,10 +52,3 @@
 .report-status.is-approved{background:#eef2e6;color:#5f7148}
 .report-status.is-rejected{background:#f4eeee;color:#8a5a5a}
 .report-result{font-size:12px;line-height:1.8;color:#5f5b54;margin:6px 0 0}
-
-/* 面交日历弹窗复用验货卡样式 */
-.calendar-card .field{margin:16px 0 0}
-.calendar-card .field input{width:100%;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13px;background:#fff}
-
-.order-reports-link{color:var(--accent);border-bottom:1px solid #f0b28c;padding-bottom:2px}
-

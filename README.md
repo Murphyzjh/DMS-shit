@@ -119,15 +119,14 @@ PHP 服务的根路径（`/`）现在指向 `index.php`；离线演示文件是 
 `我的订单` 每张订单新增「验货卡」按钮：按商品分类生成检查清单（书籍 / 数码 / 宿舍 / 运动 / 服饰 / 虚拟资料各一套，另有 3 条通用核对），支持「复制清单」和「打印 / 存 PDF」。勾选状态只存在本地，不写入数据库；分类名由 `api/orders.php` 一并返回。
 
 改动文件：`website/purchase-db.js`（弹窗、清单、复制与打印）、`website/inspect.css`、`website/api/orders.php`。
-## 面交码、面交日历与举报进度（2026-11-26）
+## 面交码与举报进度（2026-11-26）
 
 三个零字段的小功能，都围绕「面交」和「信任」：
 
 - **面交码**：买家付款后，面交订单的页面会显示一个 4 位码；卖家点「核对并确认交付」时必须输入这个码，输错不能推进订单。码由 `order_no` 推导（`website/handover.php`，`crc32` 取模），不占字段、不落库；买家在 `api/orders.php` 的 `meetup_code` 里拿到，卖家侧在 `seller.php` 的 ship 分支校验，连续输错 5 次会临时锁住。
-- **加入日历**：订单页可以把面交时间导出成 `.ics`（含商品、地点、订单号、金额），双击加入手机日历；文件只在浏览器里生成，不上传时间、不写数据库。
 - **我的举报**：`#reports` 列出自己提交过的举报与处理结果（待处理 / 已核实 / 已驳回），数据来自 `report` + `reviewed_by`，入口在「我的订单」标题旁。管理员核实后，买家能立刻看到「举报属实，商品已下架」。
 
-截图：[订单页的面交码](docs/screenshots/handover-code.png) · [加入手机日历](docs/screenshots/handover-calendar.png) · [面交验货卡](docs/screenshots/inspect-card.png) · [我的举报](docs/screenshots/my-reports.png) · [卖家核对面交码](docs/screenshots/seller-handover-form.png)
+截图：[订单页的面交码](docs/screenshots/handover-code.png) · [面交验货卡](docs/screenshots/inspect-card.png) · [我的举报](docs/screenshots/my-reports.png) · [卖家核对面交码](docs/screenshots/seller-handover-form.png)
 
 ## 买卖家切换与卖家中心（2026-11-21）
 
