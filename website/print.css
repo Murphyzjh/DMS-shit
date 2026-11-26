@@ -1,0 +1,194 @@
+/* 印刷物质感 + 滚动编排（A/B/D）
+ * 只做 CSS/SVG，不引依赖；所有动效遵守 prefers-reduced-motion。 */
+
+/* ---------- A1. 全站纸张颗粒 ---------- */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: .05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='.55'/></svg>");
+  background-size: 180px 180px;
+}
+
+/* ---------- A2. 跑马灯 ---------- */
+.marquee {
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin: 0 0 8px;
+  background: #fffdf8;
+}
+
+.marquee-track {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  width: max-content;
+  padding: 13px 0;
+  white-space: nowrap;
+  animation: huishi-marquee 32s linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+.marquee span {
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: #6f6a60;
+  text-transform: uppercase;
+}
+
+.marquee i {
+  font-style: normal;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+@keyframes huishi-marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* ---------- A3. 撕纸分隔 ---------- */
+.perforation {
+  height: 10px;
+  margin: 0 0 30px;
+  background-image: radial-gradient(circle at 6px 5px, #ddd6c8 2px, transparent 2.2px);
+  background-size: 13px 10px;
+  opacity: .85;
+}
+
+/* ---------- A4. 商品图半调网点 ---------- */
+.product .art {
+  position: relative;
+}
+
+.product .art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: multiply;
+  background-image: radial-gradient(circle, #1b1b1b 1px, transparent 1.2px);
+  background-size: 5px 5px;
+  transition: opacity .35s ease;
+}
+
+.product:hover .art::after,
+.product:focus-within .art::after {
+  opacity: .16;
+}
+
+/* ---------- A5. 超大章节编号 ---------- */
+.shop-heading {
+  position: relative;
+}
+
+@media (min-width: 701px) {
+  .shop-heading {
+    padding-top: 76px;
+  }
+}
+
+.shop-heading h1 {
+  position: relative;
+  z-index: 1;
+}
+
+.section-numeral {
+  position: absolute;
+  left: -4px;
+  top: 0;
+  z-index: 0;
+  font-size: 88px;
+  line-height: .8;
+  font-weight: 700;
+  letter-spacing: -6px;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(235, 94, 11, .2);
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (max-width: 700px) {
+  .section-numeral { display: none; }
+}
+
+/* ---------- B1. 筛选栏吸顶 ---------- */
+@media (min-width: 901px) {
+  .filters {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .filters::-webkit-scrollbar { display: none; }
+}
+
+/* ---------- B2. 卡片随滚动入场 ---------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .product {
+      animation: huishi-card-scroll linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 55%;
+      animation-delay: 0s !important;
+    }
+  }
+}
+
+@keyframes huishi-card-scroll {
+  from {
+    opacity: 0;
+    translate: 0 26px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ---------- B3. 首屏视差 ---------- */
+@media (min-width: 800px) and (prefers-reduced-motion: no-preference) {
+  .feature-visual .feature-photo,
+  .feature-visual .feature-photo img {
+    translate: 0 var(--hero-shift, 0px);
+  }
+
+  .feature-copy {
+    translate: 0 var(--hero-copy-shift, 0px);
+  }
+}
+
+/* ---------- D. 页面转场 ---------- */
+::view-transition-old(root) {
+  animation: huishi-vt-out .2s ease both;
+}
+
+::view-transition-new(root) {
+  animation: huishi-vt-in .32s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+@keyframes huishi-vt-out {
+  to { opacity: 0; transform: scale(.996); }
+}
+
+@keyframes huishi-vt-in {
+  from { opacity: 0; transform: scale(1.004); }
+}
+
+/* ---------- 降级 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+  .product { animation: none !important; }
+  .product:hover .art::after { opacity: 0; }
+}

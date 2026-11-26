@@ -165,6 +165,14 @@ PHP 服务的根路径（`/`）现在指向 `index.php`；离线演示文件是 
 - 详细接口与验收步骤见 [购买模块后端](docs/购买模块后端.md)。
 
 
+## 视觉层：印刷质感与滚动编排（2026-11-26）
+
+- `website/print.css`：全站纸张颗粒（SVG 噪点 + `multiply`）、会拾跑马灯、商品图半调网点、超大章节编号、撕纸分隔；桌面端筛选栏吸顶。
+- `website/scroll-effects.js`：只写 CSS 变量，首屏抠图与文案按不同速度视差；`prefers-reduced-motion` 下归零。
+- 商品卡用 CSS `animation-timeline: view()` 随滚动入场，Chrome/Edge 生效，其他浏览器自动回退到原有入场动画。
+- 路由切换统一走 View Transitions 淡入淡出；商品图仍保留共享元素过渡（订单/举报页是异步加载，跳过转场避免闪白）。
+- 降级：`prefers-reduced-motion: reduce` 时跑马灯、卡片入场、视差全部关闭。
+
 ## 文件结构
 
 | 目录 | 内容 |

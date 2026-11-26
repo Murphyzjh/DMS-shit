@@ -107,7 +107,9 @@ function showProduct(id,trigger){
 function handleRoute(){
   closeBag();if(zoom.open)zoom.close();
   const update=()=>{render();window.scrollTo({top:0,behavior:'instant'})};
-  if(transitionProduct&&document.startViewTransition&&!reduceMotion.matches){
+  const route=location.hash.slice(1)||'browse';
+  const asyncPage=route==='orders'||route==='reports';
+  if(document.startViewTransition&&!reduceMotion.matches&&!asyncPage){
     const transition=document.startViewTransition(update);
     transition.finished.finally(()=>{transitionProduct=null;document.querySelectorAll('[style*="view-transition-name"]').forEach(el=>el.style.viewTransitionName='none')});
   }else{update();transitionProduct=null;app.classList.remove('page-enter');void app.offsetWidth;app.classList.add('page-enter')}
