@@ -153,7 +153,56 @@ try {
         $created++;
     }
 
-    fwrite(STDOUT, "\ncreated: $created, skipped (already present): $skipped\n");
+    /* 给演示商品挂几辆"正在考虑"的购物车：对比摊的「正在抢手」一列需要真实数值。
+       只写 in_cart，不动商品和订单，可重复执行。 */
+    $cartAdded = 0;
+    if (!$dryRun) {
+        $sellerPlaceholders = implode(',', array_fill(0, count($sellerIds), '?'));
+        $demoProducts = $pdo->prepare(
+            "SELECT product_id, user_id FROM product
+              WHERE user_id IN ($sellerPlaceholders) AND status = 'available' AND deleted_at IS NULL"
+        );
+        $demoProducts->execute($sellerIds);
+
+        $existingCarts = $pdo->prepare('SELECT COUNT(*) FROM in_cart WHERE product_id = ?');
+        $cartOfUser = $pdo->prepare('SELECT cart_id FROM cart WHERE user_id = ?');
+        $hasRow = $pdo->prepare('SELECT 1 FROM in_cart WHERE cart_id = ? AND product_id = ?');
+        $insertCart = $pdo->prepare('INSERT INTO in_cart (cart_id, product_id) VALUES (?, ?)');
+        $pickUsers = $pdo->prepare(
+            "SELECT n.user_id FROM normal_user n
+              WHERE n.user_id <> ?
+                AND n.user_id NOT IN (SELECT u.user_id FROM `user` u WHERE u.email LIKE 's279%')
+              ORDER BY RAND() LIMIT ?"
+        );
+
+        foreach ($demoProducts->fetchAll() as $demo) {
+            $productId = (int) $demo['product_id'];
+            $target = 3 + ($productId % 6); // 3 到 8 人
+            $existingCarts->execute([$productId]);
+            $need = $target - (int) $existingCarts->fetchColumn();
+            if ($need <= 0) {
+                continue;
+            }
+            $pickUsers->bindValue(1, (int) $demo['user_id'], PDO::PARAM_INT);
+            $pickUsers->bindValue(2, $need, PDO::PARAM_INT);
+            $pickUsers->execute();
+            foreach ($pickUsers->fetchAll(PDO::FETCH_COLUMN) as $userId) {
+                $cartOfUser->execute([(int) $userId]);
+                $cartId = $cartOfUser->fetchColumn();
+                if ($cartId === false) {
+                    continue;
+                }
+                $hasRow->execute([(int) $cartId, $productId]);
+                if ($hasRow->fetchColumn() !== false) {
+                    continue;
+                }
+                $insertCart->execute([(int) $cartId, $productId]);
+                $cartAdded++;
+            }
+        }
+    }
+
+    fwrite(STDOUT, "\ncreated: $created, skipped (already present): $skipped, cart interest rows: $cartAdded\n");
     fwrite(STDOUT, "demo seller password: $password\n");
     fwrite(STDOUT, "demo buyer: {$buyer['email']} / $password\n");
 } catch (Throwable $error) {

@@ -31,6 +31,7 @@ function purchase_order_row(array $row): array
         'product_name' => (string) ($row['title'] ?? '商品'),
         'seller' => (string) ($row['seller'] ?? '卖家'),
         'condition' => (string) ($row['item_condition'] ?? ''),
+        'category_name' => (string) ($row['category_name'] ?? ''),
         'unit_price' => (float) $row['unit_price'],
         'status' => $status,
         'meetup_place' => (string) ($row['meetup_place'] ?? ''),
@@ -56,6 +57,7 @@ function purchase_orders(PDO $pdo, int $userId): array
                 o.completed_at, o.cancelled_at, o.meetup_place, o.contact_name,
                 o.contact_phone, o.product_id,
                 p.title, p.item_condition, p.requires_shipping,
+                c.name AS category_name,
                 u.nickname AS seller,
                 (SELECT pi.image_id FROM product_image pi
                   WHERE pi.product_id = p.product_id
@@ -63,6 +65,7 @@ function purchase_orders(PDO $pdo, int $userId): array
            FROM `order` o
            JOIN product p ON p.product_id = o.product_id
            JOIN `user` u ON u.user_id = p.user_id
+           LEFT JOIN category c ON c.category_id = p.category_id
           WHERE o.user_id = ? AND o.deleted_at IS NULL
           ORDER BY o.created_at DESC, o.order_id DESC"
     );

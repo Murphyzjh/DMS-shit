@@ -1,4 +1,4 @@
-/* Server-backed purchase layer.
+﻿/* Server-backed purchase layer.
  *
  * Only activates when index.php injects window.HUISHI_BOOT.api === true.
  * Without PHP (file:// or the static offline.html) the original demo flow keeps
@@ -384,6 +384,9 @@
   function orderCard(item) {
     const image = item.image || 'assets/demo-placeholder.svg';
     const actions = [];
+    if (item.status !== 'cancelled') {
+      actions.push('<button type="button" data-inspect="' + item.order_id + '">验货卡</button>');
+    }
     if (item.status === 'pending_payment') {
       actions.push('<button type="button" data-order-pay="' + item.order_id + '">去支付</button>');
     }
@@ -410,6 +413,199 @@
       + escapeHTML(STATUS_LABEL[item.status] || item.status) + '</span>'
       + (actions.length ? '<div class="order-actions">' + actions.join('') + '</div>' : '')
       + '</div></div></article>';
+  }
+
+  /* ---------- 面交验货卡 ----------
+   * 按商品分类生成检查清单，纯前端渲染；勾选状态只留在本地，不写库。
+   */
+
+  const INSPECT_UNIVERSAL = [
+    '商品与订单描述一致（名称、成色、配件）',
+    '当面确认没有未披露的瑕疵',
+    '确认金额与订单一致，不走私下转账'
+  ];
+
+  const INSPECT_LISTS = {
+    books: [
+      '封面、书名、版本与订单一致',
+      '内页无缺页、无水渍、无严重破损',
+      '划线、笔记与卖家描述一致（介意就先问清）',
+      '随书附件（光盘、卡片、答案册）齐全'
+    ],
+    digital: [
+      '开机、屏幕显示、触摸正常',
+      '电池健康与充电口正常',
+      '接口、按键、摄像头逐个试一遍',
+      '序列号 / 型号与描述一致',
+      '配件（充电器、数据线、包装）齐全'
+    ],
+    dorm: [
+      '尺寸与描述一致，放得下你的书桌',
+      '无破损、异味、明显污渍',
+      '可拆装件、螺丝、说明书齐全',
+      '通电或实际使用一次，确认功能正常'
+    ],
+    sports: [
+      '尺码 / 规格与描述一致',
+      '磨损程度在可接受范围内',
+      '已清洁、无异味',
+      '配件（鞋盒、背带、气嘴）齐全'
+    ],
+    clothing: [
+      '尺码标与实际尺码一致',
+      '污渍、破损、起球情况当面确认',
+      '拉链、纽扣、抽绳、内衬完好',
+      '是否已清洗、有无异味'
+    ],
+    virtual: [
+      '文件格式、数量与描述一致',
+      '当场打开，确认可下载 / 可访问',
+      '确认交付方式（网盘、邮箱或兑换码）',
+      '确认不会再次转卖同一份资料'
+    ]
+  };
+
+  const INSPECT_CATEGORY_LABEL = {
+    'Books & Textbooks': '书籍教材',
+    'Digital & Electronics': '数码电子',
+    'Dorm Supplies': '宿舍生活',
+    'Sports & Outing': '运动出行',
+    'Clothing & Accessories': '服饰配件',
+    'Digital Materials': '虚拟资料'
+  };
+
+  function inspectChecklist(categoryName) {
+    const name = String(categoryName || '').toLowerCase();
+    if (name.includes('materials') || name.includes('虚拟') || name.includes('资料')) return INSPECT_LISTS.virtual;
+    if (name.includes('cloth') || name.includes('服') || name.includes('饰')) return INSPECT_LISTS.clothing;
+    if (name.includes('sport') || name.includes('运动')) return INSPECT_LISTS.sports;
+    if (name.includes('dorm') || name.includes('生活') || name.includes('宿舍')) return INSPECT_LISTS.dorm;
+    if (name.includes('digital') || name.includes('electronic') || name.includes('数码') || name.includes('电子')) return INSPECT_LISTS.digital;
+    return INSPECT_LISTS.books;
+  }
+
+  function inspectMeta(item) {
+    return [
+      ['订单号', item.order_no],
+      ['商品', item.product_name],
+      ['金额', '¥' + Number(item.unit_price || 0).toFixed(2)],
+      ['卖家', item.seller],
+      ['面交地点', item.meetup_place || '下单时再约'],
+      ['联系人', [item.contact_name, item.contact_phone].filter(Boolean).join(' · ')]
+    ];
+  }
+
+  function ensureInspectDialog() {
+    let dialog = document.getElementById('inspect-dialog');
+    if (dialog) return dialog;
+    dialog = document.createElement('dialog');
+    dialog.id = 'inspect-dialog';
+    dialog.className = 'inspect-dialog';
+    document.body.appendChild(dialog);
+    return dialog;
+  }
+
+  function inspectionCardHtml(item) {
+    const checklist = inspectChecklist(item.category_name);
+    const meta = inspectMeta(item)
+      .map(([key, value]) => escapeHTML(key) + ' <strong>' + escapeHTML(String(value || '—')) + '</strong>')
+      .join('<br>');
+    const list = (entries, prefix) => entries.map((text, index) =>
+      '<li><input type="checkbox" id="' + prefix + index + '"><label for="' + prefix + index + '">'
+      + escapeHTML(text) + '</label></li>').join('');
+    return '<div class="inspect-card" data-inspect-card="' + item.order_id + '">'
+      + '<div class="inspect-head"><div><span class="inspect-kicker">HANDOVER CHECKLIST</span>'
+      + '<h2>面交验货卡</h2></div>'
+      + '<button type="button" class="inspect-close" data-inspect-close aria-label="关闭">×</button></div>'
+      + '<p class="inspect-meta">' + meta + '</p>'
+      + '<section class="inspect-section"><h3>通用核对</h3><ul class="inspect-list">'
+      + list(INSPECT_UNIVERSAL, 'iu') + '</ul></section>'
+      + '<section class="inspect-section"><h3>' + escapeHTML(INSPECT_CATEGORY_LABEL[item.category_name] || item.category_name || '商品') + ' · 重点检查</h3>'
+      + '<ul class="inspect-list">' + list(checklist, 'ic') + '</ul></section>'
+      + '<p class="compare-hint">勾选只存在本地，不会上传；当面确认无误再完成交易。</p>'
+      + '<div class="inspect-foot">'
+      + '<button type="button" class="secondary" data-inspect-copy="' + item.order_id + '">复制清单</button>'
+      + '<button type="button" class="primary" data-inspect-print="' + item.order_id + '">打印 / 存 PDF</button>'
+      + '</div></div>';
+  }
+
+  function openInspection(item) {
+    const dialog = ensureInspectDialog();
+    dialog.innerHTML = inspectionCardHtml(item);
+    if (typeof dialog.showModal === 'function') {
+      dialog.showModal();
+    } else {
+      dialog.setAttribute('open', '');
+    }
+    dialog.querySelector('[data-inspect-close]')?.focus({ preventScroll: true });
+  }
+
+  function closeInspection() {
+    const dialog = document.getElementById('inspect-dialog');
+    if (!dialog) return;
+    if (typeof dialog.close === 'function') dialog.close();
+    else dialog.removeAttribute('open');
+  }
+
+  function inspectionPlainText(item) {
+    const lines = ['会拾 · 面交验货卡', ''];
+    inspectMeta(item).forEach(([key, value]) => lines.push(key + '：' + (value || '—')));
+    lines.push('', '通用核对');
+    INSPECT_UNIVERSAL.forEach(text => lines.push('□ ' + text));
+    lines.push('', (INSPECT_CATEGORY_LABEL[item.category_name] || item.category_name || '商品') + ' · 重点检查');
+    inspectChecklist(item.category_name).forEach(text => lines.push('□ ' + text));
+    lines.push('', '确认无误后再完成交易。');
+    return lines.join('\n');
+  }
+
+  function copyInspection(item) {
+    const text = inspectionPlainText(item);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text)
+        .then(() => toast('清单已复制，可以直接粘贴给卖家'))
+        .catch(() => toast('复制失败，请手动选择文本'));
+      return;
+    }
+    const area = document.createElement('textarea');
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand('copy'); toast('清单已复制'); }
+    catch (error) { toast('复制失败，请手动选择文本'); }
+    area.remove();
+  }
+
+  function printInspection(item) {
+    const row = text => '<li>□ ' + escapeHTML(text) + '</li>';
+    const universalRows = INSPECT_UNIVERSAL.map(row).join('');
+    const categoryRows = inspectChecklist(item.category_name).map(row).join('');
+    const meta = inspectMeta(item)
+      .map(([key, value]) => '<p>' + escapeHTML(key) + '：' + escapeHTML(String(value || '—')) + '</p>')
+      .join('');
+    const win = window.open('', '_blank', 'width=720,height=900');
+    if (!win) {
+      toast('浏览器拦截了新窗口，允许弹窗后重试');
+      return;
+    }
+    win.document.write('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
+      + '<title>面交验货卡 · ' + escapeHTML(item.product_name) + '</title><style>'
+      + 'body{font-family:"Microsoft YaHei",Arial,sans-serif;color:#222;max-width:620px;margin:36px auto;padding:0 20px;line-height:1.8}'
+      + 'h1{font-size:22px;margin:0 0 6px}h2{font-size:13px;margin:22px 0 8px;letter-spacing:1px}'
+      + '.kicker{font-size:9px;letter-spacing:2px;color:#999}'
+      + 'p{font-size:12px;margin:4px 0}.brand{font-size:10px;color:#999;letter-spacing:1px}'
+      + 'ul{padding:0;margin:0;list-style:none}li{font-size:12px;padding:7px 0;border-bottom:1px dashed #ddd}'
+      + '.foot{margin-top:26px;font-size:10px;color:#999}'
+      + '</style></head><body>'
+      + '<div class="kicker">HUI SHI · CAMPUS MARKET</div><h1>面交验货卡</h1>'
+      + '<p class="brand">会拾 · 校园二手交易平台</p>'
+      + meta
+      + '<h2>通用核对</h2><ul>' + universalRows + '</ul>'
+      + '<h2>' + escapeHTML(INSPECT_CATEGORY_LABEL[item.category_name] || item.category_name || '商品') + ' · 重点检查</h2><ul>' + categoryRows + '</ul>'
+      + '<p class="foot">确认无误后再完成交易 · 会拾不收取任何费用</p>'
+      + '</body></html>');
+    win.document.close();
+    win.focus();
+    win.print();
   }
 
   let lastOrders = [];
@@ -468,6 +664,29 @@
   }
 
   document.addEventListener('click', event => {
+    const inspectButton = event.target.closest('[data-inspect]');
+    if (inspectButton) {
+      event.preventDefault();
+      const item = lastOrders.find(entry => Number(entry.order_id) === Number(inspectButton.dataset.inspect));
+      if (item) openInspection(item);
+      return;
+    }
+    if (event.target.id === 'inspect-dialog' || event.target.closest('[data-inspect-close]')) {
+      closeInspection();
+      return;
+    }
+    const printButton = event.target.closest('[data-inspect-print]');
+    if (printButton) {
+      const item = lastOrders.find(entry => Number(entry.order_id) === Number(printButton.dataset.inspectPrint));
+      if (item) printInspection(item);
+      return;
+    }
+    const copyButton = event.target.closest('[data-inspect-copy]');
+    if (copyButton) {
+      const item = lastOrders.find(entry => Number(entry.order_id) === Number(copyButton.dataset.inspectCopy));
+      if (item) copyInspection(item);
+      return;
+    }
     const payButton = event.target.closest('[data-order-pay]');
     if (payButton) {
       event.preventDefault();
@@ -530,3 +749,4 @@
     if (['cart', 'checkout', 'pay', 'orders'].includes(location.hash.slice(1))) render();
   });
 })();
+
