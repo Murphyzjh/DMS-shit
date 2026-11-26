@@ -21,12 +21,15 @@ const PRODUCT_UNDER_MODERATION_SQL = "EXISTS (
       AND moderation_report.status = 'pending'
 )";
 
+// A listing that still exists for its participants: not removed, not deleted.
+const LIVE_PRODUCT_SQL = "p.status <> 'removed' AND p.deleted_at IS NULL";
+
 // Buyers only ever see sellable listings.
 const BUYER_VISIBLE_PRODUCT_SQL = "p.status = 'available' AND p.deleted_at IS NULL";
 
 // Sellers keep their own history (sold / reserved) but a removed listing is
 // hidden from them as well, exactly like it is hidden from buyers.
-const SELLER_VISIBLE_PRODUCT_SQL = "p.status <> 'removed' AND p.deleted_at IS NULL";
+const SELLER_VISIBLE_PRODUCT_SQL = LIVE_PRODUCT_SQL;
 
 // Cart rows follow the listing: a deleted listing disappears from the cart.
-const CART_VISIBLE_PRODUCT_SQL = "p.status <> 'removed' AND p.deleted_at IS NULL";
+const CART_VISIBLE_PRODUCT_SQL = LIVE_PRODUCT_SQL;

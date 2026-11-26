@@ -15,7 +15,7 @@ if ($id === null || $id <= 0) {
 
 $stmt = db()->prepare(
     'SELECT pi.image_data, pi.mime_type, c.name AS category_name, p.user_id,
-            (p.status <> \'removed\' AND p.deleted_at IS NULL) AS public_image
+            (' . LIVE_PRODUCT_SQL . ') AS public_image
        FROM product_image pi
        JOIN product p ON p.product_id = pi.product_id
        LEFT JOIN category c ON c.category_id = p.category_id
