@@ -127,6 +127,8 @@ PHP 服务的根路径（`/`）现在指向 `index.php`；离线演示文件是 
 - **加入日历**：订单页可以把面交时间导出成 `.ics`（含商品、地点、订单号、金额），双击加入手机日历；文件只在浏览器里生成，不上传时间、不写数据库。
 - **我的举报**：`#reports` 列出自己提交过的举报与处理结果（待处理 / 已核实 / 已驳回），数据来自 `report` + `reviewed_by`，入口在「我的订单」标题旁。管理员核实后，买家能立刻看到「举报属实，商品已下架」。
 
+截图：[订单页的面交码](docs/screenshots/handover-code.png) · [加入手机日历](docs/screenshots/handover-calendar.png) · [面交验货卡](docs/screenshots/inspect-card.png) · [我的举报](docs/screenshots/my-reports.png) · [卖家核对面交码](docs/screenshots/seller-handover-form.png)
+
 ## 买卖家切换与卖家中心（2026-11-21）
 
 - 买家集市和卖家中心的右上角都有胶囊式“买家 / 卖家”切换控件：买家页显示买家选中，卖家页显示卖家选中；游客点卖家会先登录，登录后自动回到卖家中心。
