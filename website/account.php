@@ -41,7 +41,7 @@ try {
                 $error = '两次输入的密码不一致。';
             } else {
                 try {
-                    createAccount(null, $nickname, $email, $password, 'normal user');
+                    $_SESSION['registration_sql_ms'] = createAccount(null, $nickname, $email, $password, 'normal user');
                     $_SESSION['registered'] = true;
                     redirect('login.php');
                 } catch (PDOException $exception) {
@@ -88,8 +88,9 @@ try {
 }
 
 $success = !$register && !empty($_SESSION['registered']);
+$registrationSqlMs = $success ? ($_SESSION['registration_sql_ms'] ?? null) : null;
 if ($success) {
-    unset($_SESSION['registered']);
+    unset($_SESSION['registered'], $_SESSION['registration_sql_ms']);
 }
 $title = $register ? '注册' : '登录';
 ?>
@@ -127,6 +128,8 @@ $title = $register ? '注册' : '登录';
       <a href="index.php#browse" class="guest-entry">游客浏览</a>
     </div>
   </main>
-  <?php if ($loginQueryMs !== null): ?><div class="timing-corner" role="status"><?= timing_badge($loginQueryMs, 2000.0, '登录查询耗时') ?></div><?php endif; ?>
+  <?php if ($registrationSqlMs !== null): ?>
+    <div class="timing-corner" role="status"><?= timing_badge($registrationSqlMs, 1000.0, '注册 SQL 耗时') ?></div>
+  <?php elseif ($loginQueryMs !== null): ?><div class="timing-corner" role="status"><?= timing_badge($loginQueryMs, 2000.0, '登录查询耗时') ?></div><?php endif; ?>
 </body>
 </html>

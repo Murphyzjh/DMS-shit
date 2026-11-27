@@ -18,7 +18,7 @@ $imageColumn = column_exists(db(), 'product_image', 'image_data') ? 'image_data'
 
 $stmt = db()->prepare(
     "SELECT pi.`$imageColumn` AS image_value, pi.mime_type, c.name AS category_name, p.user_id,
-            (" . LIVE_PRODUCT_SQL . ") AS public_image
+            (" . LIVE_PRODUCT_SQL . " AND NOT " . PRODUCT_HAS_APPROVED_REPORT_SQL . ") AS public_image
        FROM product_image pi
        JOIN product p ON p.product_id = pi.product_id
        LEFT JOIN category c ON c.category_id = p.category_id

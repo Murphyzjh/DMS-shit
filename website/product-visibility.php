@@ -21,15 +21,23 @@ const PRODUCT_UNDER_MODERATION_SQL = "EXISTS (
       AND moderation_report.status = 'pending'
 )";
 
+// Approved reports keep a listing out of public views and purchase flows, even
+// when an older cancellation trigger released it back to available.
+const PRODUCT_HAS_APPROVED_REPORT_SQL = "EXISTS (
+    SELECT 1 FROM report approved_report
+    WHERE approved_report.product_id = p.product_id
+      AND approved_report.status = 'approved'
+)";
+
 // A listing that still exists for its participants: not removed, not deleted.
 const LIVE_PRODUCT_SQL = "p.status <> 'removed' AND p.deleted_at IS NULL";
 
 // Buyers only ever see sellable listings.
-const BUYER_VISIBLE_PRODUCT_SQL = "p.status = 'available' AND p.deleted_at IS NULL";
+const BUYER_VISIBLE_PRODUCT_SQL = "p.status = 'available' AND p.deleted_at IS NULL AND NOT " . PRODUCT_HAS_APPROVED_REPORT_SQL;
 
 // Sellers keep their own history (sold / reserved) but a removed listing is
 // hidden from them as well, exactly like it is hidden from buyers.
 const SELLER_VISIBLE_PRODUCT_SQL = LIVE_PRODUCT_SQL;
 
 // Cart rows follow the listing: a deleted listing disappears from the cart.
-const CART_VISIBLE_PRODUCT_SQL = LIVE_PRODUCT_SQL;
+const CART_VISIBLE_PRODUCT_SQL = LIVE_PRODUCT_SQL . " AND NOT " . PRODUCT_HAS_APPROVED_REPORT_SQL;

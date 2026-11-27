@@ -53,23 +53,6 @@ function image_value($path, string $mime = 'image/jpeg'): string
     return 'data:' . $mime . ';base64,' . base64_encode($path);
 }
 
-function column_exists(PDO $pdo, string $table, string $column): bool
-{
-    static $cache = [];
-    $key = $table . '.' . $column;
-    if (array_key_exists($key, $cache)) {
-        return $cache[$key];
-    }
-
-    // Table and column names are fixed internal strings, never user input.
-    $stmt = $pdo->prepare(
-        'SELECT COUNT(*) FROM information_schema.COLUMNS
-         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?'
-    );
-    $stmt->execute([$table, $column]);
-    return $cache[$key] = ((int) $stmt->fetchColumn()) > 0;
-}
-
 /** Catalogue classification for schemas that store virtual goods by category. */
 function catalogue_types(PDO $pdo): array
 {

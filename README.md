@@ -28,7 +28,11 @@ PHP 服务的根路径（`/`）现在指向 `index.php`；离线演示文件是 
    cmd /c "`"$mysql`" -u root -p --default-character-set=utf8mb4 huishi_v4 < `"$dump`""
    if ($LASTEXITCODE) { throw '导入失败，请查看 MySQL 输出。' }
    cmd /c "`"$mysql`" -u root -p --default-character-set=utf8mb4 huishi_v4 < migrations\005-fix-completed-order-trigger.sql"
-   if ($LASTEXITCODE) { throw '触发器补丁执行失败。' }
+   if ($LASTEXITCODE) { throw '订单触发器补丁执行失败。' }
+   & $mysql -u root -p --default-character-set=utf8mb4 huishi_v4 -e 'SOURCE scripts/fix-sold-product-report-trigger.sql'
+   if ($LASTEXITCODE) { throw '举报触发器补丁执行失败。' }
+   & $mysql -u root -p --default-character-set=utf8mb4 huishi_v4 -e 'SOURCE migrations/006-fix-approved-product-cancellation.sql'
+   if ($LASTEXITCODE) { throw '取消订单触发器补丁执行失败。' }
    ```
 
    从仓库根目录用 PowerShell 执行，`root` 密码使用本机的 MySQL 管理密码。数据库包不放进仓库，避免把 20 MB 数据提交到 Git。
@@ -78,7 +82,7 @@ PHP 服务的根路径（`/`）现在指向 `index.php`；离线演示文件是 
 
 ### 已有数据库如何更新举报审核触发器
 
-上述完整导入步骤已经运行 [举报审核触发器更新](scripts/fix-sold-product-report-trigger.sql)。若已有库只需补这一项，选中该库后导入更新脚本即可。使用自定义库名时替换下面的库名。脚本仅替换 `trg_report_approved`，保留现有数据和账号。
+上述完整导入步骤已经运行 [举报审核触发器更新](scripts/fix-sold-product-report-trigger.sql)。若已有库只需补这一项，选中该库后导入更新脚本即可。使用自定义库名时替换下面的库名。脚本仅替换 `trg_report_approved`，保留现有数据和账号。既有数据库同时执行 [取消订单触发器补丁](migrations/006-fix-approved-product-cancellation.sql)，使已核实违规的商品在最后一笔待付款订单取消时下架。
 
 ```powershell
 & $mysql -u root -p --default-character-set=utf8mb4 huishi_en_normalized -e 'SOURCE scripts/fix-sold-product-report-trigger.sql'

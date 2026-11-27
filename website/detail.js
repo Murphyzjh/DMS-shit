@@ -85,8 +85,7 @@ async function huishiSubmitReport(p, reason, detail, form) {
     toast("举报已提交，等待管理员审核");
     ShopData.remember(p);
     if (location.hash.slice(1) === "product-" + p.id) {
-      showUnavailable();
-      location.hash = "browse";
+      renderDetail(p);
     }
     window.showQueryTiming(data.ms, "提交举报 SQL 耗时", 1000);
   } catch (error) {

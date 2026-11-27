@@ -23,6 +23,23 @@ function db(): PDO
     return $connection;
 }
 
+function column_exists(PDO $pdo, string $table, string $column): bool
+{
+    static $cache = [];
+    $key = $table . '.' . $column;
+    if (array_key_exists($key, $cache)) {
+        return $cache[$key];
+    }
+
+    // Table and column names are fixed internal strings, never user input.
+    $stmt = $pdo->prepare(
+        'SELECT COUNT(*) FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?'
+    );
+    $stmt->execute([$table, $column]);
+    return $cache[$key] = ((int) $stmt->fetchColumn()) > 0;
+}
+
 function startAuth(): void
 {
     session_name('huishi_session');
@@ -90,9 +107,11 @@ function validNewPassword(string $password): bool
     return strlen($password) >= 8 && strlen($password) <= 72 && !str_contains($password, "\0");
 }
 
-function createAccount(?int $id, string $nickname, string $email, string $password, string $role): void
+function createAccount(?int $id, string $nickname, string $email, string $password, string $role): float
 {
+    $hash = password_hash($password, PASSWORD_DEFAULT);
     $connection = db();
+    $started = microtime(true);
     $connection->beginTransaction();
     try {
         if ($id === null) {
@@ -109,7 +128,7 @@ function createAccount(?int $id, string $nickname, string $email, string $passwo
         $insert->bindValue(1, $id, PDO::PARAM_INT);
         $insert->bindValue(2, $nickname);
         $insert->bindValue(3, $email);
-        $insert->bindValue(4, password_hash($password, PASSWORD_DEFAULT));
+        $insert->bindValue(4, $hash);
         $insert->bindValue(5, 'active');
         $insert->bindValue(6, $role);
         // profile_pic is NOT NULL in the shared schema; an empty blob means the
@@ -122,6 +141,7 @@ function createAccount(?int $id, string $nickname, string $email, string $passwo
             $connection->prepare('INSERT INTO normal_user (user_id, created_at) VALUES (?, NOW())')->execute([$id]);
         }
         $connection->commit();
+        return (microtime(true) - $started) * 1000;
     } catch (Throwable $error) {
         $connection->rollBack();
         throw $error;

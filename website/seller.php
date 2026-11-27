@@ -147,9 +147,10 @@ function seller_save_images(PDO $pdo, int $productId, array $images, int $startO
     $coverStmt = $pdo->prepare('SELECT COUNT(*) FROM product_image WHERE product_id = ? AND is_cover = 1');
     $coverStmt->execute([$productId]);
     $hasCover = (int) $coverStmt->fetchColumn() > 0;
+    $imageColumn = column_exists($pdo, 'product_image', 'image_data') ? 'image_data' : 'image_path';
     $insert = $pdo->prepare(
-        'INSERT INTO product_image (product_id, sort_order, is_cover, image_path, mime_type)
-         VALUES (?, ?, ?, ?, ?)'
+        "INSERT INTO product_image (product_id, sort_order, is_cover, `$imageColumn`, mime_type)
+         VALUES (?, ?, ?, ?, ?)"
     );
     foreach ($images as $index => $image) {
         $insert->bindValue(1, $productId, PDO::PARAM_INT);

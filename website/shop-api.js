@@ -100,7 +100,7 @@
 
   function visible(p) {
     if (!p) return false;
-    return p.status === 'available' && !['pending', 'approved', 'removed'].includes(p.reportStatus);
+    return p.status === 'available' && !['approved', 'removed'].includes(p.reportStatus);
   }
 
   function matches(p, f, ignore) {

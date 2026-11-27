@@ -25,7 +25,7 @@ $where = ['p.product_id = ?', BUYER_VISIBLE_PRODUCT_SQL];
 $params = [$id];
 
 $sql = "SELECT p.*, c.name AS category_name, u.nickname AS seller_name,
-        $typeSql AS catalogue_type, $fulfillmentSql AS catalogue_fulfillment"
+        $typeSql AS catalogue_type, $fulfillmentSql AS catalogue_fulfillment, " . PRODUCT_UNDER_MODERATION_SQL . " AS pending_report"
     . '
         FROM product p
         LEFT JOIN category c ON c.category_id = p.category_id
@@ -68,7 +68,7 @@ send_json([
         'condition' => $has['condition'] ? (string) ($row[$conditionColumn] ?? '') : '',
         'stock' => $has['stock'] ? max(0, (int) $row['stock']) : 1,
         'place' => $has['meetup_area'] ? (string) ($row['meetup_area'] ?? '') : '',
-        'reportStatus' => 'none',
+        'reportStatus' => !empty($row['pending_report']) ? 'pending' : 'none',
         'image' => $images[0]['path'] ?? '',
         'images' => $images,
     ],
