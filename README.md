@@ -35,7 +35,7 @@ PHP 服务的根路径（`/`）现在指向 `index.php`；离线演示文件是 
    if ($LASTEXITCODE) { throw '取消订单触发器补丁执行失败。' }
    ```
 
-   从仓库根目录用 PowerShell 执行，`root` 密码使用本机的 MySQL 管理密码。数据库包不放进仓库，避免把 20 MB 数据提交到 Git。
+   从仓库根目录用 PowerShell 执行，`root` 密码使用本机的 MySQL 管理密码。仓库中的 huishi_v4.sql 是已合入三个触发器补丁的完整验收数据包，可直接导入空库。下列补丁命令也可用于同步旧导出。
 
    > 数据包里的 `trg_order_guard_status` 有一个缺陷：订单进入 `completed` 之后，**任何 UPDATE 都会被拒绝**（包括写 `deleted_at` 软删除已完成订单）。[migrations/005-fix-completed-order-trigger.sql](migrations/005-fix-completed-order-trigger.sql) 把「只有 paid / awaiting_meetup 才能完成」这条判断限制为真正的状态流转，其余规则不变；导入后必须执行。重新导入数据包后也要再执行一次。
 
