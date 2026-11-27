@@ -14,7 +14,7 @@ if ($id === null || $id <= 0) {
 }
 
 $stmt = db()->prepare(
-    'SELECT pi.image_data, pi.mime_type, c.name AS category_name, p.user_id,
+    'SELECT pi.image_path, pi.mime_type, c.name AS category_name, p.user_id,
             (' . LIVE_PRODUCT_SQL . ') AS public_image
        FROM product_image pi
        JOIN product p ON p.product_id = pi.product_id
@@ -23,7 +23,7 @@ $stmt = db()->prepare(
 );
 $stmt->execute([$id]);
 $row = $stmt->fetch();
-if (!$row || $row['image_data'] === null || $row['image_data'] === '') {
+if (!$row || $row['image_path'] === null || $row['image_path'] === '') {
     http_response_code(404);
     exit;
 }
@@ -38,7 +38,7 @@ if (!$row['public_image']) {
 }
 header('Cache-Control: private, no-store');
 
-$data = (string) $row['image_data'];
+$data = (string) $row['image_path'];
 $mime = (string) ($row['mime_type'] ?? 'image/jpeg');
 if ($mime === '') {
     $mime = 'image/jpeg';

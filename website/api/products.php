@@ -83,7 +83,7 @@ $bindAll = static function (PDOStatement $stmt, array $params): void {
 
 [$whereSql, $whereParams] = $build();
 
-$coverBytesSql = "(SELECT LENGTH(pi.image_data)
+$coverBytesSql = "(SELECT LENGTH(pi.image_path)
     FROM product_image pi
     WHERE pi.product_id = p.product_id
     ORDER BY pi.is_cover DESC, pi.sort_order ASC, pi.image_id ASC LIMIT 1)";

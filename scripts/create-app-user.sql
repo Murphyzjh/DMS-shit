@@ -1,6 +1,6 @@
 -- Create the limited-privilege application account used by PHP.
 --
--- Run this once as a MySQL administrator, after importing Project_database.sql.
+-- Run this once as a MySQL administrator, after importing huishi_v4.sql.
 -- Replace CHANGE_ME with the same password placed in website/api/config.local.php.
 --
 -- The account intentionally has no CREATE, DROP, ALTER, INDEX, GRANT or
@@ -9,7 +9,7 @@
 CREATE USER IF NOT EXISTS 'huishi_app'@'localhost' IDENTIFIED BY 'CHANGE_ME';
 CREATE USER IF NOT EXISTS 'huishi_app'@'127.0.0.1' IDENTIFIED BY 'CHANGE_ME';
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON `huishi_en_integrated`.* TO 'huishi_app'@'localhost';
-GRANT SELECT, INSERT, UPDATE, DELETE ON `huishi_en_integrated`.* TO 'huishi_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON `huishi_v4`.* TO 'huishi_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON `huishi_v4`.* TO 'huishi_app'@'127.0.0.1';
 
 FLUSH PRIVILEGES;

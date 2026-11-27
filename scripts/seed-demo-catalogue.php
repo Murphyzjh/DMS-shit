@@ -118,7 +118,7 @@ try {
          VALUES (?, ?, ?, 'available', NULL, ?, ?, ?, ?)"
     );
     $insertImage = $pdo->prepare(
-        'INSERT INTO product_image (product_id, sort_order, is_cover, image_data, mime_type)
+        'INSERT INTO product_image (product_id, sort_order, is_cover, image_path, mime_type)
          VALUES (?, 0, 1, ?, ?)'
     );
 

@@ -164,9 +164,6 @@ renderBrowse = function () {
   const list = data ? data.items : [];
   const total = data ? Number(data.total) || 0 : 0;
   const heading = `<div class="shop-heading"><span class="section-numeral" aria-hidden="true">01</span><h1>好物集市<span class="small-caption">THE CAMPUS EDIT</span></h1><p class="muted">实物与虚拟闲置，支持面交、快递与线上交付。</p></div>`;
-  const marqueeWords = ['SECOND HAND', 'FIRST CHOICE', '会拾 · 校园闲置', 'CAMPUS EDIT', '让好物继续被使用'];
-  const marqueeGroup = marqueeWords.map(word => `<span>${word}</span><i>·</i>`).join('');
-  const marquee = `<div class="marquee" aria-hidden="true"><div class="marquee-track">${marqueeGroup}${marqueeGroup}</div></div><div class="perforation" aria-hidden="true"></div>`;
   const mobileSearch = `<form class="mobile-search" id="mobile-search" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" name="q" value="${escapeHTML(shopState.q)}" placeholder="搜索标题、描述或卖家" aria-label="搜索商品" autocomplete="off"><button type="submit">搜索</button></form>`;
 
   let result = '';
@@ -184,7 +181,7 @@ renderBrowse = function () {
   const sourceNote = data && data.source === 'demo' && location.protocol !== 'file:' && !/[?&]demo=1/.test(location.search)
     ? ' <span class="data-source-note">演示数据 · <button type="button" id="shop-retry-api">连接接口</button></span>'
     : '';
-  app.innerHTML = `${marquee}${heading}${mobileSearch}<div class="shop-layout">${filtersHtml(facets)}<section><div class="row catalog-toolbar"><span class="muted" aria-live="polite">${summary}${sourceNote}</span><label>排序 <select id="shop-sort"><option value="default" ${shopState.sort === 'default' ? 'selected' : ''}>默认排序</option><option value="newest" ${shopState.sort === 'newest' ? 'selected' : ''}>最新发布</option><option value="price_asc" ${shopState.sort === 'price_asc' ? 'selected' : ''}>价格从低到高</option><option value="price_desc" ${shopState.sort === 'price_desc' ? 'selected' : ''}>价格从高到低</option></select></label></div>${result}<p class="photo-note">照片仅作视觉示意，不代表实际在售商品。</p></section></div>`;
+  app.innerHTML = `${heading}${mobileSearch}<div class="shop-layout">${filtersHtml(facets)}<section><div class="row catalog-toolbar"><span class="muted" aria-live="polite">${summary}${sourceNote}</span><label>排序 <select id="shop-sort"><option value="default" ${shopState.sort === 'default' ? 'selected' : ''}>默认排序</option><option value="newest" ${shopState.sort === 'newest' ? 'selected' : ''}>最新发布</option><option value="price_asc" ${shopState.sort === 'price_asc' ? 'selected' : ''}>价格从低到高</option><option value="price_desc" ${shopState.sort === 'price_desc' ? 'selected' : ''}>价格从高到低</option></select></label></div>${result}<p class="photo-note">照片仅作视觉示意，不代表实际在售商品。</p></section></div>`;
   syncSearchInputs();
 };
 

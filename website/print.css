@@ -14,55 +14,6 @@ body::after {
   background-size: 180px 180px;
 }
 
-/* ---------- A2. 跑马灯 ---------- */
-.marquee {
-  overflow: hidden;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  margin: 0 0 8px;
-  background: #fffdf8;
-}
-
-.marquee-track {
-  display: flex;
-  align-items: center;
-  gap: 26px;
-  width: max-content;
-  padding: 13px 0;
-  white-space: nowrap;
-  animation: huishi-marquee 32s linear infinite;
-}
-
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
-}
-
-.marquee span {
-  font-size: 11px;
-  letter-spacing: 3px;
-  color: #6f6a60;
-  text-transform: uppercase;
-}
-
-.marquee i {
-  font-style: normal;
-  color: var(--accent);
-  font-size: 13px;
-}
-
-@keyframes huishi-marquee {
-  to { transform: translateX(-50%); }
-}
-
-/* ---------- A3. 撕纸分隔 ---------- */
-.perforation {
-  height: 10px;
-  margin: 0 0 30px;
-  background-image: radial-gradient(circle at 6px 5px, #ddd6c8 2px, transparent 2.2px);
-  background-size: 13px 10px;
-  opacity: .85;
-}
-
 /* ---------- A4. 商品图半调网点 ---------- */
 .product .art {
   position: relative;
@@ -188,7 +139,6 @@ body::after {
 
 /* ---------- 降级 ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track { animation: none; }
   .product { animation: none !important; }
   .product:hover .art::after { opacity: 0; }
 }
