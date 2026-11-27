@@ -13,17 +13,20 @@ if ($id === null || $id <= 0) {
     exit;
 }
 
+// 兼容两种图片存储：v4 是 MEDIUMBLOB(image_data)，另一版是路径(image_path)。
+$imageColumn = column_exists(db(), 'product_image', 'image_data') ? 'image_data' : 'image_path';
+
 $stmt = db()->prepare(
-    'SELECT pi.image_path, pi.mime_type, c.name AS category_name, p.user_id,
-            (' . LIVE_PRODUCT_SQL . ') AS public_image
+    "SELECT pi.`$imageColumn` AS image_value, pi.mime_type, c.name AS category_name, p.user_id,
+            (" . LIVE_PRODUCT_SQL . ") AS public_image
        FROM product_image pi
        JOIN product p ON p.product_id = pi.product_id
        LEFT JOIN category c ON c.category_id = p.category_id
-      WHERE pi.image_id = ?'
+      WHERE pi.image_id = ?"
 );
 $stmt->execute([$id]);
 $row = $stmt->fetch();
-if (!$row || $row['image_path'] === null || $row['image_path'] === '') {
+if (!$row || $row['image_value'] === null || $row['image_value'] === '') {
     http_response_code(404);
     exit;
 }
@@ -38,10 +41,16 @@ if (!$row['public_image']) {
 }
 header('Cache-Control: private, no-store');
 
-$data = (string) $row['image_path'];
+$data = (string) $row['image_value'];
 $mime = (string) ($row['mime_type'] ?? 'image/jpeg');
 if ($mime === '') {
     $mime = 'image/jpeg';
+}
+
+// 路径存储直接跳转到网站目录里的文件。
+if (preg_match('~^[A-Za-z0-9_./-]+$~', $data) === 1) {
+    header('Location: ' . (str_starts_with($data, 'assets/') ? '../' . $data : $data), true, 302);
+    exit;
 }
 
 /* Bulk demo data uses a tiny generic PNG as a placeholder. Serve a category

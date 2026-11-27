@@ -212,7 +212,8 @@ async function loadCatalogue(options = {}) {
     if (seq !== shopView.seq) return;
     shopView.loading = false;
     shopView.error = err && err.message ? err.message : '网络异常，请稍后再试。';
-    renderBrowse();
+    // 已经切到购物车/订单等其它路由时，不要把集市重新画回去。
+    if ((location.hash.slice(1) || 'browse') === 'browse') renderBrowse();
   }
 }
 

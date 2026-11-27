@@ -117,10 +117,14 @@ try {
         "INSERT INTO product (title, price, description, status, deleted_at, requires_shipping, category_id, user_id, item_condition)
          VALUES (?, ?, ?, 'available', NULL, ?, ?, ?, ?)"
     );
-    $insertImage = $pdo->prepare(
-        'INSERT INTO product_image (product_id, sort_order, is_cover, image_path, mime_type)
-         VALUES (?, 0, 1, ?, ?)'
-    );
+    // 两种图片存储：huishi_v4 用 BLOB(image_data)，另一版 14 表结构用 assets 路径。
+    $hasPathColumn = (bool) $pdo->query(
+        "SELECT COUNT(*) FROM information_schema.COLUMNS
+          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'product_image' AND COLUMN_NAME = 'image_path'"
+    )->fetchColumn();
+    $insertImage = $hasPathColumn
+        ? $pdo->prepare('INSERT INTO product_image (product_id, sort_order, is_cover, image_path, mime_type) VALUES (?, 0, 1, ?, ?)')
+        : $pdo->prepare('INSERT INTO product_image (product_id, sort_order, is_cover, image_data, mime_type) VALUES (?, 0, 1, ?, ?)');
 
     $created = 0;
     $skipped = 0;
@@ -147,7 +151,11 @@ try {
         $insertProduct->execute([$title, $price, $description, $requiresShipping, $categoryId, $sellerId, $condition]);
         $productId = (int) $pdo->lastInsertId();
         $insertImage->bindValue(1, $productId, PDO::PARAM_INT);
-        $insertImage->bindValue(2, $data, PDO::PARAM_LOB);
+        if ($hasPathColumn) {
+            $insertImage->bindValue(2, 'assets/' . $imageFile, PDO::PARAM_STR);
+        } else {
+            $insertImage->bindValue(2, $data, PDO::PARAM_LOB);
+        }
         $insertImage->bindValue(3, mime_for($imageFile));
         $insertImage->execute();
         $created++;

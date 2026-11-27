@@ -83,15 +83,22 @@ $bindAll = static function (PDOStatement $stmt, array $params): void {
 
 [$whereSql, $whereParams] = $build();
 
-$coverBytesSql = "(SELECT LENGTH(pi.image_path)
-    FROM product_image pi
-    WHERE pi.product_id = p.product_id
-    ORDER BY pi.is_cover DESC, pi.sort_order ASC, pi.image_id ASC LIMIT 1)";
+// 两种图片存储都要兼容：huishi_v4 用 MEDIUMBLOB(image_data)，另一版 14 表结构用 image_path。
+$imageColumn = column_exists($pdo, 'product_image', 'image_data') ? 'image_data' : 'image_path';
+if ($imageColumn === 'image_data') {
+    $coverMetricSql = "(SELECT LENGTH(pi.image_data)
+        FROM product_image pi
+        WHERE pi.product_id = p.product_id
+        ORDER BY pi.is_cover DESC, pi.sort_order ASC, pi.image_id ASC LIMIT 1)";
+} else {
+    $coverMetricSql = "(SELECT CASE WHEN pi.image_path LIKE 'assets/%' THEN 1 ELSE 0 END
+        FROM product_image pi
+        WHERE pi.product_id = p.product_id
+        ORDER BY pi.is_cover DESC, pi.sort_order ASC, pi.image_id ASC LIMIT 1)";
+}
 
-// Listings backed by a real photograph carry a much larger cover blob than the
-// tiny generated placeholder, so they rise to the front of the demo catalogue;
-// within them the six categories alternate so the first page shows variety.
-$realCoverSql = "CASE WHEN $coverBytesSql > 1024 THEN 1 ELSE 0 END";
+// 有真实照片的排在前面；同类里再按分类和编号排序，保证演示首屏有图。
+$realCoverSql = "COALESCE($coverMetricSql, 0)";
 $order = "$realCoverSql DESC, p.category_id ASC, p.product_id DESC";
 if ($sort === 'price_asc') {
     $order = 'p.price ASC, p.product_id DESC';
