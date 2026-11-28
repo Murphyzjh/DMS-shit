@@ -64,7 +64,7 @@ PHP 服务的根路径（`/`）现在指向 `index.php`；离线演示文件是 
    if (!(Test-Path -LiteralPath $php -PathType Leaf)) { throw "找不到 PHP：$php" }
    ```
 
-5. 如果数据库还没有可用的管理员账号，通过同一个 PowerShell 窗口运行下列命令。把 `30000` 换成未占用的用户 ID，邮箱和密码自行设置。导入文件中的原有账号密码已禁用，测试时请创建自己的账号。已有可登录的测试管理员时可跳过这一步。
+5. 如果数据库还没有可用的管理员账号，通过同一个 PowerShell 窗口运行下列命令。把 `30000` 换成未占用的用户 ID，邮箱和密码自行设置。当前本地导出中的批量账号各使用独立随机密码，登录所用 PHP 需支持 Argon2id。联调可使用本地发放的账号，或自行创建账号。已有可登录的测试管理员时可跳过这一步。
 
    ```powershell
    & $php scripts/create-admin.php 30000 admin@example.test 管理员
