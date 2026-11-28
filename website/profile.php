@@ -100,7 +100,7 @@ if (!$profile) {
     $page = min($pages, $requestedPage ?: 1);
     $list = $pdo->prepare(
         "SELECT p.product_id, p.title, p.price, p.status, c.name AS category_name,
-                pi.image_id
+                pi.image_id, " . PRODUCT_UNDER_MODERATION_SQL . " AS pending_report
            FROM product p JOIN category c ON c.category_id = p.category_id
            LEFT JOIN product_image pi ON pi.image_id = (
                SELECT cover.image_id FROM product_image cover WHERE cover.product_id = p.product_id
@@ -230,15 +230,21 @@ $listingParams = $profileParams + array_filter(
                 $image = !empty($item['image_id'])
                     ? 'api/image.php?id=' . (int) $item['image_id'] . '&v=3'
                     : 'assets/photo-placeholder.png';
-                $listingUrl = $item['status'] !== 'available'
-                    ? ($isOwner && $viewer['role'] !== 'administrator' ? 'seller.php?tab=products' : 'index.php#browse')
-                    : 'index.php#product-' . (int) $item['product_id'];
+                $pending = (bool) $item['pending_report'];
+                if ($pending) {
+                    $listingUrl = $viewer['role'] === 'administrator' ? 'admin.php#products' : 'seller.php?tab=products';
+                } else {
+                    $listingUrl = $item['status'] !== 'available'
+                        ? ($isOwner && $viewer['role'] !== 'administrator' ? 'seller.php?tab=products' : 'index.php#browse')
+                        : 'index.php#product-' . (int) $item['product_id'];
+                }
             ?>
               <a class="profile-product" href="<?= escape($listingUrl) ?>">
                 <div class="profile-product-image"><img src="<?= escape($image) ?>" alt="" loading="lazy" width="320" height="240"></div>
                 <div class="profile-product-info">
                   <div class="profile-product-meta">
                     <span><?= escape($item['category_name']) ?></span>
+                    <?php if ($pending): ?><span>被举报待审核</span><?php endif; ?>
                     <?php if ($item['status'] === 'reserved'): ?><span>已预订</span><?php endif; ?>
                   </div>
                   <h3><?= escape($item['title']) ?></h3>

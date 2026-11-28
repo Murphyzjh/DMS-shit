@@ -144,6 +144,13 @@ function seller_save_images(PDO $pdo, int $productId, array $images, int $startO
     if (!$images) {
         return;
     }
+    $packetLimit = (int) $pdo->query('SELECT @@SESSION.max_allowed_packet')->fetchColumn();
+    foreach ($images as $image) {
+        // Include space for the other bound values and the MySQL protocol header.
+        if (strlen($image['data']) + 1024 >= $packetLimit) {
+            throw new RuntimeException('当前数据库接收的单张图片大小有限，请压缩图片后重试。');
+        }
+    }
     $coverStmt = $pdo->prepare('SELECT COUNT(*) FROM product_image WHERE product_id = ? AND is_cover = 1');
     $coverStmt->execute([$productId]);
     $hasCover = (int) $coverStmt->fetchColumn() > 0;
@@ -291,17 +298,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'noop') {
             seller_flash('没有需要执行的操作。');
         }
-    } catch (PDOException $error) {
-        $seller_action_success = false;
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
-        $message = (string) ($error->errorInfo[2] ?? '');
-        seller_flash($message !== '' ? $message : '操作失败，请稍后重试。');
     } catch (RuntimeException $error) {
         $seller_action_success = false;
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
+        try {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+        } catch (PDOException $rollbackError) {
+            error_log('Seller transaction rollback failed: ' . $rollbackError->getMessage());
+        }
+        if ($error instanceof PDOException) {
+            error_log('Seller database action failed: ' . $error->getMessage());
+            $driverCode = (int) ($error->errorInfo[1] ?? 0);
+            $message = match ($driverCode) {
+                1153 => '当前数据库接收的单张图片大小有限，请压缩图片后重试。',
+                2006, 2013 => '数据库连接中断，刷新商品列表确认是否已保存，再重试。',
+                default => (string) ($error->errorInfo[2] ?? ''),
+            };
+            seller_flash($message !== '' ? $message : '操作失败，请稍后重试。');
         }
         seller_flash($error->getMessage());
     }
@@ -533,7 +547,7 @@ function seller_tab_url(string $tab, array $extra = []): string
       <div class="grid seller-grid">
         <?php foreach ($products as $product): ?>
           <?php $active = (int) $product['active_orders'] > 0; $editable = $product['status'] === 'available' && !$active; $deletable = $product['status'] === 'available' && !$active; ?>
-          <?php $underReview = $product['status'] === 'available' && (bool) $product['pending_report']; ?>
+          <?php $underReview = (bool) $product['pending_report']; ?>
           <article class="card seller-card">
             <img src="<?= escape(seller_product_image($product)) ?>" alt="<?= escape($product['title']) ?>" loading="lazy">
             <div class="body">

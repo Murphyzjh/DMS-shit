@@ -118,7 +118,7 @@ $countStmt->execute();
 $total = (int) $countStmt->fetchColumn();
 
 $sql = "SELECT p.*, c.name AS category_name, u.nickname AS seller_name,
-        $typeSql AS catalogue_type, $fulfillmentSql AS catalogue_fulfillment, " . PRODUCT_UNDER_MODERATION_SQL . " AS pending_report,"
+        $typeSql AS catalogue_type, $fulfillmentSql AS catalogue_fulfillment,"
     . '
         (SELECT pi.image_id FROM product_image pi
           WHERE pi.product_id = p.product_id
@@ -147,7 +147,7 @@ $items = array_map(static function (array $row) use ($has, $conditionColumn): ar
         'condition' => $has['condition'] ? (string) ($row[$conditionColumn] ?? '') : '',
         'stock' => $has['stock'] ? max(0, (int) $row['stock']) : 1,
         'place' => $has['meetup_area'] ? (string) ($row['meetup_area'] ?? '') : '',
-        'reportStatus' => !empty($row['pending_report']) ? 'pending' : 'none',
+        'reportStatus' => 'none',
         'image' => (int) ($row['cover_id'] ?? 0) > 0
             ? 'api/image.php?id=' . (int) $row['cover_id'] . '&v=3'
             : 'assets/photo-placeholder.png',

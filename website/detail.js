@@ -46,8 +46,14 @@ function huishiStatusBadges(p) {
 }
 
 function huishiReportButton(p) {
-  if (!window.HUISHI_BOOT?.api || !Number.isFinite(p.queryMs)) return "";
-  return `<button class="report-link" data-report="${p.id}">举报该商品</button>`;
+  if (!window.HUISHI_BOOT?.api) return "";
+  if (document.body.dataset.accountRole !== 'normal user') {
+    return '<span>请用普通用户账号举报商品。</span>';
+  }
+  if (p.sellerId === Number(document.body.dataset.account)) {
+    return '<span>不能举报自己发布的商品。</span>';
+  }
+  return `<button type="button" class="report-link" data-report="${p.id}">举报该商品</button>`;
 }
 
 function huishiReportForm(p) {
@@ -67,7 +73,7 @@ function huishiOpenReport(p) {
 
 async function huishiSubmitReport(p, reason, detail, form) {
   const boot = window.HUISHI_BOOT;
-  if (!boot?.api || !Number.isFinite(p.queryMs)) return;
+  if (!boot?.api) return;
   const submit = form.querySelector('[type="submit"]');
   if (submit.disabled) return;
   submit.disabled = true;
@@ -85,7 +91,7 @@ async function huishiSubmitReport(p, reason, detail, form) {
     toast("举报已提交，等待管理员审核");
     ShopData.remember(p);
     if (location.hash.slice(1) === "product-" + p.id) {
-      renderDetail(p);
+      showUnavailable(true);
     }
     window.showQueryTiming(data.ms, "提交举报 SQL 耗时", 1000);
   } catch (error) {
@@ -143,6 +149,7 @@ function renderDetail(p) {
   const actions = signedIn ? `<div class="detail-buy"><button class="primary" data-buy-to-cart="${p.id}" ${unavailable ? 'disabled' : ''}>${buyLabel} <span>↗</span></button><button class="secondary" data-add="${p.id}" ${unavailable ? 'disabled' : ''}>${cart.includes(p.id) ? '查看购物袋' : '加入购物车 +'}</button></div><p class="detail-hint">${hint}</p>${report ? `<div class="detail-support">${report}<span>举报信息仅用于平台审核。</span></div>` : ""}` : '<div class="detail-buy"><a class="secondary" href="login.php">登录后购买或举报</a></div>';
   document.body.dataset.page = 'product';
   app.innerHTML = `<div class="product-breadcrumb"><a href="#browse">好物集市</a><span>/</span><span>${escapeHTML(p.categoryName || '其他')}</span><span>/</span><span>${title}</span></div><div class="product-detail">${galleryMarkup(p)}<section class="detail-content"><div class="detail-kicker">${escapeHTML(p.categoryName || 'CAMPUS EDIT')}<span>${p.itemType === 'virtual' ? '无需面交' : '校园交易'}</span></div><h1>${title}</h1><div class="detail-price"><strong>¥${p.price}</strong><span>${escapeHTML(conditionLine)}</span></div><div class="detail-tags">${huishiStatusBadges(p)}</div><div class="detail-seller"><span class="seller-avatar">${escapeHTML((p.seller || '?')[0])}</span><div><strong>${seller}</strong><p>${p.fulfillment === 'meetup' && p.place ? escapeHTML(p.place) : '校园卖家'}</p></div><span>卖家</span></div><p class="detail-description">${escapeHTML(p.description || '')}</p><dl class="detail-facts">${detailFacts(p)}</dl>${actions}<div class="detail-section"><h2>交付与验货</h2><p>${escapeHTML(p.note || (p.itemType === 'virtual' ? '请与卖家确认交付方式后再下单。' : '检查商品状态后，再确认交付。'))}</p>${deliveryMarkup(p)}</div><details class="detail-disclosure"><summary>关于这个商品</summary><p>商品信息由卖家发布，图片仅作展示；交易前请与卖家核实具体状态。</p></details></section></div><div class="detail-end"><span>HUISHI / SECONDHAND CAMPUS</span><a href="#browse">继续浏览其他闲置 ↗</a></div>`;
+  app.querySelector('[data-report]')?.addEventListener('click', () => huishiOpenReport(p));
   updateGallery();
 }
 
@@ -159,8 +166,11 @@ function showDetailSkeleton() {
   app.innerHTML = `<div class="product-breadcrumb"><a href="#browse">好物集市</a><span>/</span><span>商品详情</span></div><div class="product-detail"><div class="detail-gallery"><div class="skeleton-art detail-skeleton"></div></div><section class="detail-content"><div class="skeleton-line short"></div><div class="skeleton-line title-skeleton"></div><div class="skeleton-line price-skeleton"></div><div class="skeleton-line"></div><div class="skeleton-line"></div></section></div>`;
 }
 
-function showUnavailable() {
-  app.innerHTML = '<div class="panel empty catalog-empty"><h1>商品不存在或已下架</h1><p>这件闲置可能已被卖家下架、售出或删除。</p><a class="primary" href="#browse">返回集市</a></div>';
+function showUnavailable(reported = false) {
+  const title = reported ? '举报已提交' : '商品不存在或已下架';
+  const message = reported ? '商品已暂时隐藏，审核进度可在「我的举报」查看。' : '该商品当前无法公开查看。';
+  const reports = reported ? '<a class="secondary" href="#reports">我的举报</a>' : '';
+  app.innerHTML = `<div class="panel empty catalog-empty"><h1>${title}</h1><p>${message}</p><div class="detail-result-actions">${reports}<a class="primary" href="#browse">返回集市</a></div></div>`;
 }
 
 renderProduct = function (id) {
@@ -219,12 +229,6 @@ document.addEventListener('click', e => {
     if (!existed) { cart.push(target.id); selected.add(target.id); save(); }
     location.hash = 'cart';
     toast(existed ? '该商品已在购物车中' : '已加入购物车，请在购物车中结算');
-    return;
-  }
-  const report = e.target.closest('[data-report]');
-  if (report && !report.disabled) {
-    const target = products.find(p => p.id === Number(report.dataset.report));
-    if (target) huishiOpenReport(target);
     return;
   }
   if (e.target.closest('[data-close-report]')) {

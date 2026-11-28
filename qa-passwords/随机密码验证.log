@@ -1,0 +1,7 @@
+12010 generated accounts, 12010 distinct Argon2id hashes
+Own credential accepted normal user user_id 1
+Own credential accepted normal user user_id 81
+Another account credential rejected normal user
+Own credential accepted administrator user_id 12001
+Own credential accepted administrator user_id 12002
+Another account credential rejected administrator

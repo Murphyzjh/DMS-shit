@@ -18,6 +18,13 @@ siteHeader.classList.add('site-header');
 const navShell=document.createElement('div');navShell.className='nav-shell';
 while(siteHeader.firstChild)navShell.append(siteHeader.firstChild);
 siteHeader.append(navShell);
+const headerSearch = navShell.querySelector('.nav-search');
+if (document.body.dataset.account && headerSearch) {
+  navShell.querySelector('.brand').after(headerSearch);
+  new ResizeObserver(() => {
+    document.body.style.setProperty('--site-header-height', siteHeader.offsetHeight + 'px');
+  }).observe(siteHeader);
+}
 siteHeader.querySelector('nav').setAttribute('aria-label','主导航');
 const cartLink=siteHeader.querySelector('a[href="#cart"]');
 cartLink.insertAdjacentHTML('afterbegin',uiIcon('bag'));

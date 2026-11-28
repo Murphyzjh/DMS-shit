@@ -55,8 +55,8 @@ try {
            JOIN `user` s ON s.user_id = p.user_id
           WHERE p.product_id = ? FOR UPDATE'
     );
-    $approvedReport = $pdo->prepare(
-        "SELECT report_id FROM report WHERE product_id = ? AND status = 'approved' LIMIT 1 FOR UPDATE"
+    $blockingReport = $pdo->prepare(
+        "SELECT report_id FROM report WHERE product_id = ? AND status IN ('pending', 'approved') LIMIT 1 FOR UPDATE"
     );
     $insert = $pdo->prepare(
         "INSERT INTO `order`
@@ -81,9 +81,9 @@ try {
         if ((int) $product['seller_id'] === $buyerId) {
             throw new RuntimeException('不能购买自己发布的商品。');
         }
-        $approvedReport->execute([$productId]);
-        if ($approvedReport->fetchColumn() !== false) {
-            throw new RuntimeException('商品举报已核实，无法下单。');
+        $blockingReport->execute([$productId]);
+        if ($blockingReport->fetchColumn() !== false) {
+            throw new RuntimeException('该商品暂不可购买。');
         }
         if ((string) ($product['seller_status'] ?? 'active') !== 'active') {
             throw new RuntimeException('卖家账号已被封禁，该商品无法下单。');

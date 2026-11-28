@@ -18,7 +18,7 @@ $imageColumn = column_exists(db(), 'product_image', 'image_data') ? 'image_data'
 
 $stmt = db()->prepare(
     "SELECT pi.`$imageColumn` AS image_value, pi.mime_type, c.name AS category_name, p.user_id,
-            (" . LIVE_PRODUCT_SQL . " AND NOT " . PRODUCT_HAS_APPROVED_REPORT_SQL . ") AS public_image
+            (" . LIVE_PRODUCT_SQL . " AND " . PRODUCT_VISIBLE_DURING_MODERATION_SQL . ") AS public_image
        FROM product_image pi
        JOIN product p ON p.product_id = pi.product_id
        LEFT JOIN category c ON c.category_id = p.category_id
@@ -26,6 +26,7 @@ $stmt = db()->prepare(
 );
 $stmt->execute([$id]);
 $row = $stmt->fetch();
+header('Cache-Control: private, no-store');
 if (!$row || $row['image_value'] === null || $row['image_value'] === '') {
     http_response_code(404);
     exit;
@@ -39,7 +40,6 @@ if (!$row['public_image']) {
         exit;
     }
 }
-header('Cache-Control: private, no-store');
 
 $data = (string) $row['image_value'];
 $mime = (string) ($row['mime_type'] ?? 'image/jpeg');

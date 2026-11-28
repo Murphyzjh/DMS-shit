@@ -1,0 +1,4 @@
+ok: 12010 generated accounts have unique disabled markers
+ok: seeded administrator login denied
+ok: four unique demo passwords work for their own account, fail across accounts, and remain unchanged on rerun
+ok: newly created administrator and registered user can log in; registration timing is visible

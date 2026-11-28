@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/auth.php';
 require __DIR__ . '/timing.php';
+require __DIR__ . '/product-visibility.php';
 startAuth();
 try {
     $user = currentUser();
@@ -41,7 +42,7 @@ if ($user) {
                    JOIN product_status ps ON ps.product_id = p.product_id
                    JOIN `user` u ON u.user_id = p.user_id
                    LEFT JOIN category c ON c.category_id = p.category_id
-                  WHERE ic.cart_id = ? AND p.status <> \'removed\' AND p.deleted_at IS NULL
+                  WHERE ic.cart_id = ? AND ' . CART_VISIBLE_PRODUCT_SQL . '
                   ORDER BY ic.product_id ASC'
             );
             $itemsStmt->execute([(int) $cartId]);
@@ -101,14 +102,22 @@ ob_start();
 </div>
 <?php
 $menu = ob_get_clean();
-echo str_replace(
+$page = str_replace(
     ['</head>', '<body>', '<span class="avatar" title="离线演示，无账号">演示</span>', '<script src="app.js"></script>', '<div class="timing-corner" role="status"></div>'],
     [
         '<link rel="stylesheet" href="role-switch.css"><link rel="stylesheet" href="auth.css"></head>',
-        '<body data-account="' . ($user ? (int) $user['user_id'] : 'guest') . '">',
+        '<body data-account="' . ($user ? (int) $user['user_id'] : 'guest') . '" data-account-role="' . escape($user['role'] ?? 'guest') . '">',
         $menu,
         '<script>window.HUISHI_BOOT=' . $bootJson . ';</script><script src="app.js"></script>',
         '<div class="timing-corner" role="status">' . login_query_notice() . '</div>',
     ],
     file_get_contents(__DIR__ . '/offline.html')
+);
+
+// Request a fresh URL whenever a storefront asset changes.
+echo preg_replace_callback(
+    '/\b(src|href)="([a-z][a-z0-9-]*\.(?:css|js))"/',
+    static fn (array $match): string => $match[1] . '="' . $match[2]
+        . '?v=' . filemtime(__DIR__ . '/' . $match[2]) . '"',
+    $page
 );
