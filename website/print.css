@@ -117,9 +117,7 @@
 .reveal.is-visible{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
 
-/* Reading progress + back-to-top control. */
-.scroll-progress{position:fixed;top:0;left:0;z-index:200;width:100%;height:2px;background:transparent;pointer-events:none}
-.scroll-progress span{display:block;width:var(--scroll-progress,0%);height:100%;background:var(--accent);transition:width .1s linear}
+/* Back-to-top control. */
 .back-to-top{position:fixed;right:24px;bottom:82px;z-index:90;display:grid;place-items:center;width:46px;height:46px;padding:0;border:3px solid transparent;border-radius:50%;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(var(--accent) var(--scroll-progress,0%),#eadfd3 0) border-box;color:#b84d1d;box-shadow:0 10px 26px rgba(47,36,25,.16);opacity:0;visibility:hidden;transform:translateY(8px);cursor:pointer;transition:opacity .2s ease,transform .2s ease,visibility .2s ease}
 .back-to-top svg{width:18px;height:18px}
 .back-to-top.is-visible{opacity:1;visibility:visible;transform:translateY(0)}

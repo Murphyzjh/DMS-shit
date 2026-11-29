@@ -57,7 +57,7 @@
   register(document);
 })();
 
-/* Reading progress, back-to-top, and keyboard search shortcut. */
+/* Back-to-top progress ring and keyboard search shortcut. */
 (function () {
   const root = document.documentElement;
   const top = document.querySelector('.back-to-top');
