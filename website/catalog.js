@@ -260,6 +260,13 @@ document.addEventListener('change', e => {
 document.addEventListener('click', e => {
   const category = e.target.closest('[data-shop-category]');
   if (category) { applyShopState({ category: category.dataset.shopCategory }); return; }
+  const hoverCategory = e.target.closest('[data-hover-category]');
+  if (hoverCategory) {
+    e.preventDefault();
+    applyShopState({ category: hoverCategory.dataset.hoverCategory });
+    hoverCategory.closest('.nav-hover')?.querySelector('.nav-hover-trigger')?.setAttribute('aria-expanded', 'false');
+    return;
+  }
   const page = e.target.closest('[data-shop-page]');
   if (page && !page.disabled) {
     const n = Number(page.dataset.shopPage);
@@ -279,6 +286,18 @@ document.addEventListener('click', e => {
     ShopData.retryApi();
     loadCatalogue();
   }
+});
+
+/* Keep the hover menu's accessible state in sync with hover/focus. */
+document.querySelectorAll('.nav-hover').forEach(group => {
+  const trigger = group.querySelector('.nav-hover-trigger');
+  if (!trigger) return;
+  group.addEventListener('mouseenter', () => trigger.setAttribute('aria-expanded', 'true'));
+  group.addEventListener('mouseleave', () => trigger.setAttribute('aria-expanded', 'false'));
+  group.addEventListener('focusin', () => trigger.setAttribute('aria-expanded', 'true'));
+  group.addEventListener('focusout', event => {
+    if (!group.contains(event.relatedTarget)) trigger.setAttribute('aria-expanded', 'false');
+  });
 });
 
 window.addEventListener('popstate', () => {

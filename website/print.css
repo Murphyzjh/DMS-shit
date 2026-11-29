@@ -111,3 +111,8 @@
 @media (prefers-reduced-motion: reduce) {
   .product { animation: none !important; }
 }
+
+/* Scroll reveal: content fades in as it enters the viewport. */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .65s cubic-bezier(.2,.8,.2,1) var(--reveal-delay,0ms),transform .65s cubic-bezier(.2,.8,.2,1) var(--reveal-delay,0ms);will-change:opacity,transform}
+.reveal.is-visible{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
