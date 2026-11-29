@@ -220440,3 +220440,11 @@ END$$
 DELIMITER ;
 
 
+
+-- Local demo account replacements for GitHub f45e8ccefd2eca11925425840f5bdbba38d50b01
+START TRANSACTION;
+UPDATE user SET email='admin@huishi.test',password='$argon2id$v=19$m=65536,t=4,p=1$WkgydGJoRTZFNWNEei9tMA$GE8eOYo3hBGNTQSIXsXkdmWkTFWAnRAAz1YPl4wg2qA' WHERE user_id=12010;
+UPDATE user SET email='v202699901@mail.bnbu.edu.cn',password='$argon2id$v=19$m=65536,t=4,p=1$czlMdXZ0M05GRVV2MGI4TQ$s5SUidyJXs3Cu99g/L/NeHVSAE/LklCr0HYv6ZVpOHg' WHERE user_id=11991;
+UPDATE user SET email='v202699902@mail.bnbu.edu.cn',password='$argon2id$v=19$m=65536,t=4,p=1$NS90Z1ZveTVWTHNSQ2pvNQ$pRssLzZADl/h1n4LJ3g3inZ9adn06ZTZmYlzfqicJQU' WHERE user_id=11836;
+UPDATE user SET email='v202699903@mail.bnbu.edu.cn',password='$argon2id$v=19$m=65536,t=4,p=1$U05zanJHcC9UdWZlQWFmRQ$Y3CicomDHaRxnGynORAPyDKELWIzPlPysq44iI3ToBQ' WHERE user_id=11712;
+COMMIT;
