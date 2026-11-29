@@ -22,23 +22,6 @@ function huishiVisible(p) {
   return window.ShopData ? ShopData.visible(p) : !!p;
 }
 
-const SAVED_KEY = 'huishi-saved-products';
-function getSaved() {
-  try {
-    const value = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
-    return new Set(Array.isArray(value) ? value.map(Number) : []);
-  } catch (error) {
-    return new Set();
-  }
-}
-function setSaved(ids) {
-  try {
-    localStorage.setItem(SAVED_KEY, JSON.stringify([...ids]));
-  } catch (error) {
-    /* Saving is optional; private browsing may reject storage. */
-  }
-}
-
 function huishiPad(n) { return String(n).padStart(2, '0'); }
 
 function huishiBadges(p) {
@@ -155,8 +138,7 @@ function cardHtml(p) {
   const seller = p.sellerId ? `<a class="seller-profile-link" href="profile.php?id=${p.sellerId}">${sellerName}</a>` : sellerName;
   const place = p.fulfillment === 'meetup' && p.place ? ' · ' + escapeHTML(p.place) : '';
   const actions = account === 'guest' ? '' : `<button class="primary wide ${cart.includes(p.id) ? 'added' : ''}" data-add="${p.id}" ${soldOut ? 'disabled' : ''}>${soldOut ? 'Unavailable' : cart.includes(p.id) ? 'Added to cart ✓' : 'Add to cart +'}</button><button class="text wide buy-now" data-buy="${p.id}" ${soldOut ? 'disabled' : ''}>Buy now ↗</button>`;
-  const saved = getSaved().has(Number(p.id));
-  return `<article class="product"><button class="product-image-button" data-detail="${p.id}" aria-label="View ${escapeHTML(p.name)}">${art(p)}${huishiBadges(p)}<span class="image-action">View product ↗</span></button><button class="save-product${saved ? ' is-saved' : ''}" type="button" data-save="${p.id}" aria-label="${saved ? 'Remove from saved' : 'Save product'}" aria-pressed="${saved}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg></button><div class="product-meta"><span>${escapeHTML(p.categoryName)}</span><span>${metaRight}</span></div><h3>${escapeHTML(p.name)}</h3><p class="product-seller">${seller}${place}</p><div class="row"><strong class="price">¥${p.price}</strong><span class="small-caption">${stockText}</span></div>${actions}</article>`;
+  return `<article class="product"><button class="product-image-button" data-detail="${p.id}" aria-label="View ${escapeHTML(p.name)}">${art(p)}${huishiBadges(p)}<span class="image-action">View product ↗</span></button><div class="product-meta"><span>${escapeHTML(p.categoryName)}</span><span>${metaRight}</span></div><h3>${escapeHTML(p.name)}</h3><p class="product-seller">${seller}${place}</p><div class="row"><strong class="price">¥${p.price}</strong><span class="small-caption">${stockText}</span></div>${actions}</article>`;
 }
 
 function paginationHtml(data) {
@@ -276,21 +258,6 @@ document.addEventListener('change', e => {
 });
 
 document.addEventListener('click', e => {
-  const saveButton = e.target.closest('[data-save]');
-  if (saveButton) {
-    e.preventDefault();
-    e.stopPropagation();
-    const id = Number(saveButton.dataset.save);
-    const saved = getSaved();
-    if (saved.has(id)) saved.delete(id); else saved.add(id);
-    setSaved(saved);
-    const active = saved.has(id);
-    saveButton.classList.toggle('is-saved', active);
-    saveButton.setAttribute('aria-pressed', active ? 'true' : 'false');
-    saveButton.setAttribute('aria-label', active ? 'Remove from saved' : 'Save product');
-    toast(active ? 'Saved to your list' : 'Removed from saved');
-    return;
-  }
   const category = e.target.closest('[data-shop-category]');
   if (category) { applyShopState({ category: category.dataset.shopCategory }); return; }
   const hoverCategory = e.target.closest('[data-hover-category]');
