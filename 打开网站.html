@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>打开会拾 · 校园二手平台</title>
+  <title>Open HUI SHI · Campus Marketplace</title>
   <style>
     :root {
       --bg: #f7f3ec;
@@ -177,23 +177,23 @@
 <body>
   <main class="panel">
     <div class="brand">
-      <span class="mark">会</span>
+      <span class="mark">H</span>
       <div>
-        <strong>会拾</strong><br>
+        <strong>HUI SHI</strong><br>
         <span>HUI SHI / CAMPUS MARKET</span>
       </div>
     </div>
 
-    <h1>打开会拾</h1>
-    <p class="lead">COMP3013 课程项目 · 校园二手交易平台。选择你要进入的页面。</p>
+    <h1>Open HUI SHI</h1>
+    <p class="lead">COMP3013 course project · Campus second-hand marketplace. Choose where to go.</p>
 
     <a class="entry is-primary" data-entry="buyer" href="website/index.php">
       <span class="icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.4 12H6.4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
       </span>
       <span class="body">
-        <strong>买家集市<span class="tag" data-tag="php" hidden>需要 PHP 服务</span></strong>
-        <small>浏览、搜索、购物车、下单与支付（数据来自 MySQL）</small>
+        <strong>Buyer Marketplace<span class="tag" data-tag="php" hidden>PHP service required</span></strong>
+        <small>Browse, search, cart, checkout and payment (data from MySQL)</small>
       </span>
       <span class="arrow" aria-hidden="true">→</span>
     </a>
@@ -203,8 +203,8 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 15v4h14v-4"/></svg>
       </span>
       <span class="body">
-        <strong>卖家中心<span class="tag" data-tag="php" hidden>需要 PHP 服务</span></strong>
-        <small>发布、编辑、下架商品，处理卖家订单</small>
+        <strong>Seller Center<span class="tag" data-tag="php" hidden>PHP service required</span></strong>
+        <small>Publish, edit and remove products; manage seller orders</small>
       </span>
       <span class="arrow" aria-hidden="true">→</span>
     </a>
@@ -214,21 +214,21 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/></svg>
       </span>
       <span class="body">
-        <strong>离线界面演示<span class="tag" data-tag="offline" hidden>无需服务</span></strong>
-        <small>不需要 PHP / MySQL，直接看页面与交互（演示数据）</small>
+        <strong>Offline UI Demo<span class="tag" data-tag="offline" hidden>No server required</span></strong>
+        <small>No PHP or MySQL needed; explore pages and interactions with demo data</small>
       </span>
       <span class="arrow" aria-hidden="true">→</span>
     </a>
 
     <div class="note" id="local-note" hidden>
-      当前是直接双击打开的本地文件，PHP 页面无法运行。想看真实集市，先启动服务再点上面的入口：
+      This page was opened as a local file, so PHP pages cannot run. To use the real marketplace, start the server and choose an entry above:
       <code>&amp; 'C:\xampp\php\php.exe' -S 127.0.0.1:8091 -t website</code>
-      <span class="note-tail">不想启动服务的话，直接点上面的「离线界面演示」即可。</span>
+      <span class="note-tail">If you do not want to start a server, choose "Offline UI Demo" above.</span>
     </div>
 
     <footer>
-      <span>© 2026 会拾 HUISHI</span>
-      <span>COMP3013 · 校园二手交易平台</span>
+      <span>© 2026 HUI SHI</span>
+      <span>COMP3013 · Campus Second-hand Marketplace</span>
     </footer>
   </main>
 
@@ -250,7 +250,7 @@
         document.querySelectorAll('[data-tag="php"]').forEach(tag => { tag.hidden = false; });
         document.querySelector('[data-tag="offline"]').hidden = false;
         document.getElementById('local-note').hidden = false;
-        // 双击打开时，离线演示是最稳的入口，放到第一位并高亮。
+        // When opened as a file, make the offline demo the primary entry.
         document.querySelector('.entry[data-entry="offline"]').classList.add('is-primary');
         document.querySelector('.entry[data-entry="buyer"]').classList.remove('is-primary');
         const main = document.querySelector('main');

@@ -18,7 +18,7 @@ function timing_ms(float $start): float
     return round((microtime(true) - $start) * 1000, 2);
 }
 
-function timing_badge(float $ms, float $limitMs = 2000.0, string $label = '查询耗时'): string
+function timing_badge(float $ms, float $limitMs = 2000.0, string $label = 'Query time'): string
 {
     $class = $ms <= $limitMs ? 'ok' : 'slow';
     return '<span class="query-time ' . $class . '">'
@@ -30,7 +30,7 @@ function login_query_notice(): string
 {
     $milliseconds = $_SESSION['login_query_ms'] ?? null;
     unset($_SESSION['login_query_ms']);
-    return $milliseconds === null ? '' : timing_badge($milliseconds, 2000.0, '登录查询耗时');
+    return $milliseconds === null ? '' : timing_badge($milliseconds, 2000.0, 'Login query time');
 }
 
 /**

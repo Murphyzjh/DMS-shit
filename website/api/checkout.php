@@ -27,19 +27,19 @@ $contactPhone = trim((string) ($input['contact_phone'] ?? ''));
 $meetupPlace = trim((string) ($input['meetup_place'] ?? ''));
 
 if (!$ids) {
-    purchase_fail('请先选择要结算的商品。', 422);
+    purchase_fail('Please select at least one product to check out.', 422);
 }
 if (count($ids) > 20) {
-    purchase_fail('一次最多结算 20 件商品。', 422);
+    purchase_fail('You can check out at most 20 products at a time.', 422);
 }
 if ($contactName === '' || $contactPhone === '') {
-    purchase_fail('请填写联系人和联系电话。', 422);
+    purchase_fail('Please provide a contact name and phone number.', 422);
 }
 if (!preg_match('/\A[0-9 +()\-]{6,20}\z/', $contactPhone)) {
-    purchase_fail('联系电话格式不正确。', 422);
+    purchase_fail('The phone number format is invalid.', 422);
 }
 if (mb_strlen($contactName) > 30 || mb_strlen($contactPhone) > 20 || mb_strlen($meetupPlace) > 100) {
-    purchase_fail('联系信息过长。', 422);
+    purchase_fail('The contact information is too long.', 422);
 }
 
 $buyerId = (int) $user['user_id'];
@@ -73,25 +73,25 @@ try {
         $select->execute([$productId]);
         $product = $select->fetch();
         if (!$product) {
-            throw new RuntimeException('商品不存在或已被删除。');
+            throw new RuntimeException('The product does not exist or has been deleted.');
         }
         if (!empty($product['deleted_at']) || (string) $product['status'] !== 'available') {
-            throw new RuntimeException('商品已下架、已售出或正在交易中，无法下单。');
+            throw new RuntimeException('The product has been removed, sold, or is already in a transaction and cannot be ordered.');
         }
         if ((int) $product['seller_id'] === $buyerId) {
-            throw new RuntimeException('不能购买自己发布的商品。');
+            throw new RuntimeException('You cannot buy your own product.');
         }
         $blockingReport->execute([$productId]);
         if ($blockingReport->fetchColumn() !== false) {
-            throw new RuntimeException('该商品暂不可购买。');
+            throw new RuntimeException('This product is not available for purchase right now.');
         }
         if ((string) ($product['seller_status'] ?? 'active') !== 'active') {
-            throw new RuntimeException('卖家账号已被封禁，该商品无法下单。');
+            throw new RuntimeException('The seller account is banned, so this product cannot be ordered.');
         }
 
         $requiresMeetup = (int) $product['requires_shipping'] === 1;
         if ($requiresMeetup && $meetupPlace === '') {
-            throw new RuntimeException('面交商品需要填写面交地点。');
+            throw new RuntimeException('A meetup location is required for meetup products.');
         }
 
         $insert->execute([
@@ -128,7 +128,7 @@ try {
         $pdo->rollBack();
     }
     $databaseMessage = (string) ($error->errorInfo[2] ?? '');
-    purchase_fail($databaseMessage !== '' ? $databaseMessage : '下单失败，请稍后重试。', 409);
+    purchase_fail($databaseMessage !== '' ? $databaseMessage : 'Failed to place the order. Please try again later.', 409);
 }
 
 purchase_out([

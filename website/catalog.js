@@ -16,7 +16,7 @@ const shopState = {
 const shopView = { loading: true, error: null, data: null, seq: 0 };
 let shopStarted = false;
 
-const FULFILL_LABELS = { all: '全部', meetup: '面交', shipping: '快递', digital: '线上交付' };
+const FULFILL_LABELS = { all: 'All', meetup: 'Meetup', shipping: 'Shipping', digital: 'Online delivery' };
 
 function huishiVisible(p) {
   return window.ShopData ? ShopData.visible(p) : !!p;
@@ -26,8 +26,8 @@ function huishiPad(n) { return String(n).padStart(2, '0'); }
 
 function huishiBadges(p) {
   const out = [];
-  if (p.reportStatus === 'pending') out.push('<span class="status-badge is-reported">被举报 · 待审核</span>');
-  if (p.status === 'reserved') out.push('<span class="status-badge is-reserved">已预订</span>');
+  if (p.reportStatus === 'pending') out.push('<span class="status-badge is-reported">Reported · Under review</span>');
+  if (p.status === 'reserved') out.push('<span class="status-badge is-reserved">Reserved</span>');
   return out.join('');
 }
 
@@ -110,35 +110,35 @@ function facetsOf(data) {
 
 function categoriesHtml(facets) {
   const cats = facets.categories || [];
-  return `<h2>商品分类</h2><button class="category ${shopState.category === 'all' ? 'chosen' : ''}" data-shop-category="all">全部商品</button>${cats.map(c => `<button class="category ${String(shopState.category) === String(c.id) ? 'chosen' : ''}" data-shop-category="${c.id}">${escapeHTML(c.name)}<span>${huishiPad(c.count)}</span></button>`).join('')}`;
+  return `<h2>Category</h2><button class="category ${shopState.category === 'all' ? 'chosen' : ''}" data-shop-category="all">All products</button>${cats.map(c => `<button class="category ${String(shopState.category) === String(c.id) ? 'chosen' : ''}" data-shop-category="${c.id}">${escapeHTML(c.name)}<span>${huishiPad(c.count)}</span></button>`).join('')}`;
 }
 
 function fulfillHtml(facets) {
   const allowed = shopState.type === 'virtual' ? ['all', 'digital'] : shopState.type === 'physical' ? ['all', 'meetup', 'shipping'] : ['all', 'meetup', 'shipping', 'digital'];
-  return `<div class="filter-group fulfill-group"><h2>交付方式</h2><select id="fulfill-filter" aria-label="按交付方式筛选">${allowed.map(value => `<option value="${value}" ${shopState.fulfill === value ? 'selected' : ''}>${value === 'all' ? '全部交付方式' : FULFILL_LABELS[value]}</option>`).join('')}</select></div>`;
+  return `<div class="filter-group fulfill-group"><h2>Delivery</h2><select id="fulfill-filter" aria-label="Filter by delivery">${allowed.map(value => `<option value="${value}" ${shopState.fulfill === value ? 'selected' : ''}>${value === 'all' ? 'All delivery methods' : FULFILL_LABELS[value]}</option>`).join('')}</select></div>`;
 }
 
 function conditionHtml(facets) {
   if (shopState.type === 'virtual') return '';
   const options = facets.conditions || [];
-  return `<div class="filter-group"><h2>成色</h2><select id="condition-filter" aria-label="按成色筛选"><option value="all">全部成色</option>${options.map(c => `<option value="${escapeHTML(c.value)}" ${shopState.condition === c.value ? 'selected' : ''}>${escapeHTML(c.value)}（${c.count}）</option>`).join('')}</select><p class="filter-inline-note">仅适用于实物商品</p></div>`;
+  return `<div class="filter-group"><h2>Condition</h2><select id="condition-filter" aria-label="Filter by condition"><option value="all">All conditions</option>${options.map(c => `<option value="${escapeHTML(c.value)}" ${shopState.condition === c.value ? 'selected' : ''}>${escapeHTML(c.value)} (${c.count})</option>`).join('')}</select><p class="filter-inline-note">Physical items only</p></div>`;
 }
 
 function filtersHtml(facets) {
-  return `<aside class="filters">${categoriesHtml(facets)}${fulfillHtml(facets)}<div class="filter-group"><h2>价格区间</h2><div class="price-range"><input id="price-min" type="number" min="0" step="1" inputmode="numeric" placeholder="最低" aria-label="最低价格" value="${shopState.min ?? ''}"><span>–</span><input id="price-max" type="number" min="0" step="1" inputmode="numeric" placeholder="最高" aria-label="最高价格" value="${shopState.max ?? ''}"></div></div>${conditionHtml(facets)}<button class="clear-filters" id="clear-shop-filters" type="button">清除筛选</button></aside>`;
+  return `<aside class="filters">${categoriesHtml(facets)}${fulfillHtml(facets)}<div class="filter-group"><h2>Price range</h2><div class="price-range"><input id="price-min" type="number" min="0" step="1" inputmode="numeric" placeholder="Min" aria-label="Minimum price" value="${shopState.min ?? ''}"><span>–</span><input id="price-max" type="number" min="0" step="1" inputmode="numeric" placeholder="Max" aria-label="Maximum price" value="${shopState.max ?? ''}"></div></div>${conditionHtml(facets)}<button class="clear-filters" id="clear-shop-filters" type="button">Clear filters</button></aside>`;
 }
 
 /* ---------- cards / pagination ---------- */
 
 function cardHtml(p) {
   const soldOut = p.status !== 'available' || p.stock <= 0;
-  const stockText = p.stock > 1 ? `剩余 ${p.stock} 件` : '仅 1 件';
-  const metaRight = p.itemType === 'virtual' ? '线上交付' : p.fulfillment === 'shipping' ? '可快递' : '面交';
+  const stockText = p.stock > 1 ? `${p.stock} left` : 'Only 1';
+  const metaRight = p.itemType === 'virtual' ? 'Online delivery' : p.fulfillment === 'shipping' ? 'Shipping available' : 'Meetup';
   const sellerName = escapeHTML(p.seller);
   const seller = p.sellerId ? `<a class="seller-profile-link" href="profile.php?id=${p.sellerId}">${sellerName}</a>` : sellerName;
   const place = p.fulfillment === 'meetup' && p.place ? ' · ' + escapeHTML(p.place) : '';
-  const actions = account === 'guest' ? '' : `<button class="primary wide ${cart.includes(p.id) ? 'added' : ''}" data-add="${p.id}" ${soldOut ? 'disabled' : ''}>${soldOut ? '暂不可购买' : cart.includes(p.id) ? '已加入购物车 ✓' : '加入购物车 +'}</button><button class="text wide buy-now" data-buy="${p.id}" ${soldOut ? 'disabled' : ''}>立即购买 ↗</button>`;
-  return `<article class="product"><button class="product-image-button" data-detail="${p.id}" aria-label="查看${escapeHTML(p.name)}">${art(p)}${huishiBadges(p)}<span class="image-action">查看商品 ↗</span></button><div class="product-meta"><span>${escapeHTML(p.categoryName)}</span><span>${metaRight}</span></div><h3>${escapeHTML(p.name)}</h3><p class="product-seller">${seller}${place}</p><div class="row"><strong class="price">¥${p.price}</strong><span class="small-caption">${stockText}</span></div>${actions}</article>`;
+  const actions = account === 'guest' ? '' : `<button class="primary wide ${cart.includes(p.id) ? 'added' : ''}" data-add="${p.id}" ${soldOut ? 'disabled' : ''}>${soldOut ? 'Unavailable' : cart.includes(p.id) ? 'Added to cart ✓' : 'Add to cart +'}</button><button class="text wide buy-now" data-buy="${p.id}" ${soldOut ? 'disabled' : ''}>Buy now ↗</button>`;
+  return `<article class="product"><button class="product-image-button" data-detail="${p.id}" aria-label="View ${escapeHTML(p.name)}">${art(p)}${huishiBadges(p)}<span class="image-action">View product ↗</span></button><div class="product-meta"><span>${escapeHTML(p.categoryName)}</span><span>${metaRight}</span></div><h3>${escapeHTML(p.name)}</h3><p class="product-seller">${seller}${place}</p><div class="row"><strong class="price">¥${p.price}</strong><span class="small-caption">${stockText}</span></div>${actions}</article>`;
 }
 
 function paginationHtml(data) {
@@ -149,7 +149,7 @@ function paginationHtml(data) {
   const end = Math.min(totalPages, start + 4);
   const nums = [];
   for (let i = start; i <= end; i++) nums.push(`<button type="button" class="page-num ${i === page ? 'chosen' : ''}" data-shop-page="${i}" ${i === page ? 'aria-current="page"' : ''}>${i}</button>`);
-  return `<nav class="catalog-pagination" aria-label="商品分页"><button type="button" class="page-arrow" data-shop-page="${page - 1}" ${page <= 1 ? 'disabled' : ''}>← 上一页</button>${nums.join('')}<button type="button" class="page-arrow" data-shop-page="${page + 1}" ${page >= totalPages ? 'disabled' : ''}>下一页 →</button><span class="page-total">共 ${data.total} 件 · 第 ${page} / ${totalPages} 页</span></nav>`;
+  return `<nav class="catalog-pagination" aria-label="Product pagination"><button type="button" class="page-arrow" data-shop-page="${page - 1}" ${page <= 1 ? 'disabled' : ''}>← Previous</button>${nums.join('')}<button type="button" class="page-arrow" data-shop-page="${page + 1}" ${page >= totalPages ? 'disabled' : ''}>Next →</button><span class="page-total">Products: ${data.total} · Page ${page} of ${totalPages}</span></nav>`;
 }
 
 function skeletonHtml() {
@@ -163,25 +163,25 @@ renderBrowse = function () {
   const facets = facetsOf(data);
   const list = data ? data.items : [];
   const total = data ? Number(data.total) || 0 : 0;
-  const heading = `<div class="shop-heading"><span class="section-numeral" aria-hidden="true">01</span><h1>好物集市<span class="small-caption">THE CAMPUS EDIT</span></h1><p class="muted">实物与虚拟闲置，支持面交、快递与线上交付。</p></div>`;
-  const mobileSearch = `<form class="mobile-search" id="mobile-search" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" name="q" value="${escapeHTML(shopState.q)}" placeholder="搜索标题、描述或卖家" aria-label="搜索商品" autocomplete="off"><button type="submit">搜索</button></form>`;
+  const heading = `<div class="shop-heading"><span class="section-numeral" aria-hidden="true">01</span><h1>Marketplace<span class="small-caption">THE CAMPUS EDIT</span></h1><p class="muted">Physical and virtual second-hand items, with meetup, shipping, or online delivery.</p></div>`;
+  const mobileSearch = `<form class="mobile-search" id="mobile-search" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" name="q" value="${escapeHTML(shopState.q)}" placeholder="Search title, description, or seller" aria-label="Search products" autocomplete="off"><button type="submit">Search</button></form>`;
 
   let result = '';
   if (shopView.loading) {
     result = skeletonHtml();
   } else if (shopView.error) {
-    result = `<div class="panel empty catalog-empty"><h2>商品加载失败</h2><p>${escapeHTML(shopView.error)}</p><button class="secondary" id="shop-retry">重新加载</button></div>`;
+    result = `<div class="panel empty catalog-empty"><h2>Couldn't load products</h2><p>${escapeHTML(shopView.error)}</p><button class="secondary" id="shop-retry">Reload</button></div>`;
   } else if (!list.length) {
-    result = `<div class="panel empty catalog-empty"><h2>没有找到相关商品</h2><p>换个关键词，或放宽类型、价格与成色筛选。</p><button class="secondary" id="reset-shop-filters">清除筛选</button></div>`;
+    result = `<div class="panel empty catalog-empty"><h2>No products found</h2><p>Try another keyword, or loosen the type, price, and condition filters.</p><button class="secondary" id="reset-shop-filters">Clear filters</button></div>`;
   } else {
     result = `<div class="grid">${list.map(cardHtml).join('')}</div>${paginationHtml(data)}`;
   }
 
-  const summary = shopView.loading ? '正在加载…' : shopView.error ? '加载失败' : `共 ${total} 件商品${shopState.q ? ` · 搜索“${escapeHTML(shopState.q)}”` : ''}`;
+  const summary = shopView.loading ? 'Loading…' : shopView.error ? 'Load failed' : `Products: ${total}${shopState.q ? ` · Search “${escapeHTML(shopState.q)}”` : ''}`;
   const sourceNote = data && data.source === 'demo' && location.protocol !== 'file:' && !/[?&]demo=1/.test(location.search)
-    ? ' <span class="data-source-note">演示数据 · <button type="button" id="shop-retry-api">连接接口</button></span>'
+    ? ' <span class="data-source-note">Demo data · <button type="button" id="shop-retry-api">Connect API</button></span>'
     : '';
-  app.innerHTML = `${heading}${mobileSearch}<div class="shop-layout">${filtersHtml(facets)}<section><div class="row catalog-toolbar"><span class="muted" aria-live="polite">${summary}${sourceNote}</span><label>排序 <select id="shop-sort"><option value="default" ${shopState.sort === 'default' ? 'selected' : ''}>默认排序</option><option value="newest" ${shopState.sort === 'newest' ? 'selected' : ''}>最新发布</option><option value="price_asc" ${shopState.sort === 'price_asc' ? 'selected' : ''}>价格从低到高</option><option value="price_desc" ${shopState.sort === 'price_desc' ? 'selected' : ''}>价格从高到低</option></select></label></div>${result}<p class="photo-note">照片仅作视觉示意，不代表实际在售商品。</p></section></div>`;
+  app.innerHTML = `${heading}${mobileSearch}<div class="shop-layout">${filtersHtml(facets)}<section><div class="row catalog-toolbar"><span class="muted" aria-live="polite">${summary}${sourceNote}</span><label>Sort <select id="shop-sort"><option value="default" ${shopState.sort === 'default' ? 'selected' : ''}>Default</option><option value="newest" ${shopState.sort === 'newest' ? 'selected' : ''}>Newest</option><option value="price_asc" ${shopState.sort === 'price_asc' ? 'selected' : ''}>Price: low to high</option><option value="price_desc" ${shopState.sort === 'price_desc' ? 'selected' : ''}>Price: high to low</option></select></label></div>${result}<p class="photo-note">Photos are for illustration only and may not show the actual item on sale.</p></section></div>`;
   syncSearchInputs();
 };
 
@@ -204,14 +204,14 @@ async function loadCatalogue(options = {}) {
     shopView.loading = false;
     if ((location.hash.slice(1) || 'browse') !== 'browse') return;
     renderBrowse();
-    window.showQueryTiming(data.ms, '商品搜索耗时');
+    window.showQueryTiming(data.ms, 'Product search time');
     if (options.scroll) {
       requestAnimationFrame(() => document.querySelector('.shop-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     }
   } catch (err) {
     if (seq !== shopView.seq) return;
     shopView.loading = false;
-    shopView.error = err && err.message ? err.message : '网络异常，请稍后再试。';
+    shopView.error = err && err.message ? err.message : 'Network error. Please try again later.';
     // 已经切到购物车/订单等其它路由时，不要把集市重新画回去。
     if ((location.hash.slice(1) || 'browse') === 'browse') renderBrowse();
   }

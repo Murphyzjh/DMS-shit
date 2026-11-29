@@ -28,17 +28,17 @@ try {
             $studentId = strtolower(trim(post('student_id')));
             $nickname = trim(post('nickname'));
             if (!preg_match('/\A[a-z][0-9]{1,63}\z/', $studentId)) {
-                $error = '学号须以一个英文字母开头，后面只填数字。';
+                $error = 'Student ID must start with a letter, followed by digits only.';
             } elseif ($nickname === '' || !mb_check_encoding($nickname, 'UTF-8') || mb_strlen($nickname) > 50) {
-                $error = '请输入 1 至 50 个字符的昵称。';
+                $error = 'Enter a nickname of 1 to 50 characters.';
             } elseif (!$validEmail || !str_ends_with($email, '@mail.bnbu.edu.cn')) {
-                $error = '请输入 @mail.bnbu.edu.cn 学生邮箱。';
+                $error = 'Enter your @mail.bnbu.edu.cn student email.';
             } elseif ($email !== $studentId . '@mail.bnbu.edu.cn') {
-                $error = '学校邮箱的 @ 前部分须与学号一致。';
+                $error = 'The part before @ in your school email must match your student ID.';
             } elseif (!validNewPassword($password)) {
-                $error = '密码须为 8 至 72 字节，请使用会拾专用密码。';
+                $error = 'Password must be 8 to 72 bytes; use a password unique to HUI SHI.';
             } elseif ($password !== post('confirmation')) {
-                $error = '两次输入的密码不一致。';
+                $error = 'The two passwords do not match.';
             } else {
                 try {
                     $_SESSION['registration_sql_ms'] = createAccount(null, $nickname, $email, $password, 'normal user');
@@ -48,11 +48,11 @@ try {
                     if ((int) ($exception->errorInfo[1] ?? 0) !== 1062) {
                         throw $exception;
                     }
-                    $error = '该学号或邮箱已注册。';
+                    $error = 'That student ID or email is already registered.';
                 }
             }
         } elseif (($_SESSION['retry_after'] ?? 0) > time()) {
-            $error = '登录尝试过多，请稍后再试。';
+            $error = 'Too many login attempts. Please try again later.';
         } else {
             $account = false;
             if ($validEmail && $password !== '' && strlen($password) <= 72 && !str_contains($password, "\0")) {
@@ -78,13 +78,13 @@ try {
                 $_SESSION['retry_after'] = time() + 60;
                 $_SESSION['login_failures'] = 0;
             }
-            $error = '邮箱或密码有误，或账号当前不可用。';
+            $error = 'Email or password is incorrect, or the account is unavailable.';
         }
     }
 } catch (PDOException $exception) {
     error_log($exception->getMessage());
     http_response_code(503);
-    $error = '账号服务暂时不可用，请稍后再试。';
+    $error = 'Account service is temporarily unavailable. Please try again later.';
 }
 
 $success = !$register && !empty($_SESSION['registered']);
@@ -92,44 +92,44 @@ $registrationSqlMs = $success ? ($_SESSION['registration_sql_ms'] ?? null) : nul
 if ($success) {
     unset($_SESSION['registered'], $_SESSION['registration_sql_ms']);
 }
-$title = $register ? '注册' : '登录';
+$title = $register ? 'Register' : 'Log in';
 ?>
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><?= $title ?> · 会拾</title>
+  <title><?= $title ?> · HUI SHI</title>
   <link rel="icon" href="assets/huishi-logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="auth.css">
   <link rel="stylesheet" href="timing.css">
 </head>
 <body class="account-page<?= $register ? ' register-page' : '' ?>">
   <main class="account-card">
-    <a class="account-brand" href="index.php"><img src="assets/huishi-logo.svg" width="40" height="40" alt="">会拾</a>
+    <a class="account-brand" href="index.php"><img src="assets/huishi-logo.svg" width="40" height="40" alt="">HUI SHI</a>
     <h1><?= $title ?></h1>
     <?php if ($error !== ''): ?><p class="account-error" role="alert"><?= escape($error) ?></p><?php endif; ?>
-    <?php if ($success): ?><p role="status">注册成功，请登录。</p><?php endif; ?>
+    <?php if ($success): ?><p role="status">Registration successful. Please log in.</p><?php endif; ?>
     <form method="post" action="<?= $register ? 'register.php' : 'login.php' ?>">
       <input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>">
       <?php if ($register): ?>
-        <label>学号<input name="student_id" autocapitalize="none" spellcheck="false" pattern="[A-Za-z][0-9]{1,63}" maxlength="64" placeholder="例如 v123456789" aria-describedby="student-id-hint" required value="<?= escape($studentId) ?>"><small id="student-id-hint">一个英文字母加数字，学校邮箱使用相同前缀。</small></label>
-        <label>昵称<input name="nickname" autocomplete="nickname" maxlength="50" required value="<?= escape($nickname) ?>"></label>
+        <label>Student ID<input name="student_id" autocapitalize="none" spellcheck="false" pattern="[A-Za-z][0-9]{1,63}" maxlength="64" placeholder="e.g. v123456789" aria-describedby="student-id-hint" required value="<?= escape($studentId) ?>"><small id="student-id-hint">One letter followed by digits; your school email uses the same prefix.</small></label>
+        <label>Nickname<input name="nickname" autocomplete="nickname" maxlength="50" required value="<?= escape($nickname) ?>"></label>
       <?php endif; ?>
-      <label><?= $register ? '学校邮箱' : '邮箱' ?><input type="email" name="email" autocomplete="username" maxlength="100" required value="<?= escape($email) ?>" <?= $register ? 'placeholder="你的账号@mail.bnbu.edu.cn"' : '' ?>></label>
-      <label>密码<input type="password" name="password" autocomplete="<?= $register ? 'new-password' : 'current-password' ?>" maxlength="72" <?= $register ? 'minlength="8"' : '' ?> required></label>
+      <label><?= $register ? 'School email' : 'Email' ?><input type="email" name="email" autocomplete="username" maxlength="100" required value="<?= escape($email) ?>" <?= $register ? 'placeholder="your-id@mail.bnbu.edu.cn"' : '' ?>></label>
+      <label>Password<input type="password" name="password" autocomplete="<?= $register ? 'new-password' : 'current-password' ?>" maxlength="72" <?= $register ? 'minlength="8"' : '' ?> required></label>
       <?php if ($register): ?>
-        <label>确认密码<input type="password" name="confirmation" autocomplete="new-password" maxlength="72" required></label>
+        <label>Confirm password<input type="password" name="confirmation" autocomplete="new-password" maxlength="72" required></label>
       <?php endif; ?>
       <button type="submit"><?= $title ?></button>
     </form>
     <div class="account-links">
-      <a href="<?= $register ? 'login.php' : 'register.php' ?>"><?= $register ? '已有账号，去登录' : '还没有账号，去注册' ?></a>
-      <a href="index.php#browse" class="guest-entry">游客浏览</a>
+      <a href="<?= $register ? 'login.php' : 'register.php' ?>"><?= $register ? 'Already have an account? Log in' : 'No account yet? Register' ?></a>
+      <a href="index.php#browse" class="guest-entry">Browse as guest</a>
     </div>
   </main>
   <?php if ($registrationSqlMs !== null): ?>
-    <div class="timing-corner" role="status"><?= timing_badge($registrationSqlMs, 1000.0, '注册 SQL 耗时') ?></div>
-  <?php elseif ($loginQueryMs !== null): ?><div class="timing-corner" role="status"><?= timing_badge($loginQueryMs, 2000.0, '登录查询耗时') ?></div><?php endif; ?>
+    <div class="timing-corner" role="status"><?= timing_badge($registrationSqlMs, 1000.0, 'Registration SQL time') ?></div>
+  <?php elseif ($loginQueryMs !== null): ?><div class="timing-corner" role="status"><?= timing_badge($loginQueryMs, 2000.0, 'Login query time') ?></div><?php endif; ?>
 </body>
 </html>

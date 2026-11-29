@@ -39,7 +39,7 @@ $productId = (int) ($input['product_id'] ?? 0);
 
 if ($action === 'add') {
     if ($productId <= 0) {
-        purchase_fail('商品编号不正确。', 422);
+        purchase_fail('Invalid product ID.', 422);
     }
     $cartId = purchase_ensure_cart($pdo, $userId);
     try {
@@ -50,22 +50,22 @@ if ($action === 'add') {
         );
         $add->execute([$cartId, $productId]);
         if ($add->rowCount() === 0) {
-            purchase_fail('商品目前无法加入购物车。', 409);
+            purchase_fail('This product cannot be added to the cart right now.', 409);
         }
         purchase_touch_cart($pdo, $cartId);
     } catch (PDOException $error) {
         $message = (string) ($error->errorInfo[2] ?? $error->getMessage());
-        purchase_fail($message !== '' ? $message : '无法加入购物车。', 409);
+        purchase_fail($message !== '' ? $message : 'Could not add the product to the cart.', 409);
     }
 } elseif ($action === 'remove') {
     if ($cartId <= 0) {
-        purchase_fail('购物车不存在。', 404);
+        purchase_fail('Cart not found.', 404);
     }
     $pdo->prepare('DELETE FROM in_cart WHERE cart_id = ? AND product_id = ?')->execute([$cartId, $productId]);
     purchase_touch_cart($pdo, $cartId);
 } elseif ($action === 'clear_invalid') {
     if ($cartId <= 0) {
-        purchase_fail('购物车不存在。', 404);
+        purchase_fail('Cart not found.', 404);
     }
     $pdo->prepare(
         "DELETE ic FROM in_cart ic
@@ -75,7 +75,7 @@ if ($action === 'add') {
     )->execute([$cartId]);
     purchase_touch_cart($pdo, $cartId);
 } else {
-    purchase_fail('未知操作。', 422);
+    purchase_fail('Unknown action.', 422);
 }
 
 purchase_out([

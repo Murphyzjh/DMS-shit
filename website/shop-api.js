@@ -41,14 +41,14 @@
         }))
       : [];
     const id = Number(raw.id ?? raw.product_id);
-    const categoryName = raw.categoryName ?? raw.category_name ?? '其他';
+    const categoryName = raw.categoryName ?? raw.category_name ?? 'Other';
     const itemType = raw.itemType ?? raw.item_type ?? 'physical';
     return {
       id,
-      name: raw.name ?? raw.title ?? '未命名商品',
+      name: raw.name ?? raw.title ?? 'Untitled product',
       price: Number(raw.price) || 0,
       description: raw.description || '',
-      seller: raw.seller ?? raw.seller_name ?? raw.nickname ?? '卖家',
+      seller: raw.seller ?? raw.seller_name ?? raw.nickname ?? 'Seller',
       sellerId: Number(raw.sellerId) || null,
       place: raw.place ?? raw.meetup_area ?? '',
       condition: raw.condition ?? '',
@@ -69,28 +69,28 @@
 
   /* Demo rows are the three storefront items plus two virtual examples. */
   const demoMeta = {
-    1: { categoryId: 1, categoryName: '数码设备', itemType: 'physical', fulfillment: 'meetup', stock: 1, image: 'assets/headphones-cutout.png', note: '检查耳罩、按键与连接功能后，再确认交付。' },
-    2: { categoryId: 2, categoryName: '书籍教材', itemType: 'physical', fulfillment: 'shipping', stock: 1, image: 'assets/books-cutout.png', note: '支持快递；运费与包装方式请在交易前与卖家确认。' },
-    3: { categoryId: 3, categoryName: '生活用品', itemType: 'physical', fulfillment: 'meetup', stock: 1, image: 'assets/lamp-cutout.png', note: '面交时建议接通电源，确认灯具正常工作。' }
+    1: { categoryId: 1, categoryName: 'Digital', itemType: 'physical', fulfillment: 'meetup', stock: 1, image: 'assets/headphones-cutout.png', note: 'Check the ear pads, buttons, and connection before confirming the handover.' },
+    2: { categoryId: 2, categoryName: 'Books', itemType: 'physical', fulfillment: 'shipping', stock: 1, image: 'assets/books-cutout.png', note: 'Shipping supported; confirm the cost and packaging with the seller before trading.' },
+    3: { categoryId: 3, categoryName: 'Lifestyle', itemType: 'physical', fulfillment: 'meetup', stock: 1, image: 'assets/lamp-cutout.png', note: 'Plug it in at meetup to confirm the lamp works.' }
   };
   products.forEach(p => Object.assign(p, normalizeProduct(Object.assign({}, p, demoMeta[p.id] || {}))));
 
   const demoVirtual = [
     {
-      id: 4, name: '雅思口语题库 PDF', seller: '阿澄同学', place: '', price: 15,
-      condition: '', type: 'digital', categoryId: 4, categoryName: '虚拟物品',
+      id: 4, name: 'IELTS speaking question bank PDF', seller: 'A Cheng', place: '', price: 15,
+      condition: '', type: 'digital', categoryId: 4, categoryName: 'Virtual items',
       itemType: 'virtual', fulfillment: 'digital', stock: 12, status: 'available',
       reportStatus: 'none', image: 'assets/demo-digital-notes.svg',
-      description: '2026 秋季口语题库整理版，含 Part 1–3 高频题与参考答案。付款后发送下载链接，可重复下载。',
-      note: '付款后由卖家通过站内消息发送下载链接，无需面交。'
+      description: 'A compiled 2026 autumn speaking question bank with high-frequency Part 1–3 questions and sample answers. A download link is sent after payment; downloads can be repeated.',
+      note: 'After payment, the seller sends the download link via site messages; no meetup needed.'
     },
     {
-      id: 5, name: '视频会员月卡', seller: '小林的书架', place: '', price: 25,
-      condition: '', type: 'digital', categoryId: 4, categoryName: '虚拟物品',
+      id: 5, name: 'Video membership monthly card', seller: 'Xiao Lin Bookshelf', place: '', price: 25,
+      condition: '', type: 'digital', categoryId: 4, categoryName: 'Virtual items',
       itemType: 'virtual', fulfillment: 'digital', stock: 1, status: 'available',
       reportStatus: 'none', image: 'assets/demo-digital-card.svg',
-      description: '30 天会员兑换码，仅限新用户或未开通过会员的账号使用。下单后发送兑换方式。',
-      note: '兑换码为一次性虚拟商品，发出后不支持退换，请确认账号状态后购买。'
+      description: 'A 30-day membership redemption code, valid only for new users or accounts that have never subscribed. The redemption method is sent after ordering.',
+      note: 'The code is a one-time virtual item and cannot be returned once sent. Check your account status before buying.'
     }
   ];
   demoVirtual.forEach(row => {

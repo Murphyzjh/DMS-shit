@@ -25,7 +25,7 @@ if (document.body.dataset.account && headerSearch) {
     document.body.style.setProperty('--site-header-height', siteHeader.offsetHeight + 'px');
   }).observe(siteHeader);
 }
-siteHeader.querySelector('nav').setAttribute('aria-label','主导航');
+siteHeader.querySelector('nav').setAttribute('aria-label','Main navigation');
 const cartLink=siteHeader.querySelector('a[href="#cart"]');
 cartLink.insertAdjacentHTML('afterbegin',uiIcon('bag'));
 let navFloating=false,navRaf=0;

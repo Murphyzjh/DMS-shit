@@ -8,7 +8,7 @@ $started = timing_start();
 [$typeSql, $fulfillmentSql] = catalogue_types($pdo);
 $id = int_param('id');
 if ($id === null || $id <= 0) {
-    fail('缺少商品编号。', 400);
+    fail('Missing product ID.', 400);
 }
 
 $conditionColumn = column_exists($pdo, 'product', 'condition')
@@ -36,7 +36,7 @@ $stmt->execute($params);
 $row = $stmt->fetch();
 
 if (!$row) {
-    fail('商品不存在或已下架。', 404);
+    fail('The product does not exist or has been removed.', 404);
 }
 
 $imgStmt = $pdo->prepare('SELECT image_id, mime_type, is_cover, sort_order FROM product_image WHERE product_id = ? ORDER BY is_cover DESC, sort_order ASC, image_id ASC');
@@ -60,8 +60,8 @@ send_json([
         'description' => (string) ($row['description'] ?? ''),
         'status' => (string) $row['status'],
         'categoryId' => (int) $row['category_id'],
-        'categoryName' => (string) ($row['category_name'] ?? '其他'),
-        'seller' => (string) ($row['seller_name'] ?? '卖家'),
+        'categoryName' => (string) ($row['category_name'] ?? 'Other'),
+        'seller' => (string) ($row['seller_name'] ?? 'Seller'),
         'sellerId' => (int) $row['user_id'],
         'itemType' => $row['catalogue_type'],
         'fulfillment' => $row['catalogue_fulfillment'],

@@ -10,7 +10,7 @@ try {
 } catch (PDOException $exception) {
     error_log($exception->getMessage());
     http_response_code(503);
-    exit('账号服务暂时不可用，请稍后再试。');
+    exit('Account service is temporarily unavailable. Please try again later.');
 }
 
 /**
@@ -56,7 +56,7 @@ if ($user) {
                     'place' => '',
                     'condition' => (string) ($row['item_condition'] ?? ''),
                     'description' => (string) ($row['description'] ?? ''),
-                    'categoryName' => (string) ($row['category_name'] ?? '其他'),
+                    'categoryName' => (string) ($row['category_name'] ?? 'Other'),
                     'type' => 'books',
                     // The catalogue API supplies real images; the cart can fall
                     // back to the neutral placeholder while loading.
@@ -82,28 +82,28 @@ if ($bootJson === false) {
 ob_start();
 ?>
 <div class="account-menu">
-  <div class="mode-switch" role="group" aria-label="切换买家或卖家身份">
-    <a class="mode-link is-active" href="index.php" aria-current="page" title="买家集市">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.4 12H6.4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>买家
+  <div class="mode-switch" role="group" aria-label="Switch between Buyer and Seller">
+    <a class="mode-link is-active" href="index.php" aria-current="page" title="Buyer market">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.4 12H6.4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>Buyer
     </a>
-    <a class="mode-link" href="seller.php" title="卖家中心">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 15v4h14v-4"/></svg>卖家
+    <a class="mode-link" href="seller.php" title="Seller Center">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 15v4h14v-4"/></svg>Seller
     </a>
   </div>
 <?php if ($user): ?>
   <span class="account-name"><?= escape($user['nickname']) ?></span>
-  <a href="profile.php">我的主页</a>
-  <?php if ($user['role'] === 'administrator'): ?><a href="admin.php">管理后台</a><?php endif; ?>
-  <form method="post" action="logout.php"><input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>"><button type="submit">退出</button></form>
+  <a href="profile.php">My profile</a>
+  <?php if ($user['role'] === 'administrator'): ?><a href="admin.php">Admin</a><?php endif; ?>
+  <form method="post" action="logout.php"><input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>"><button type="submit">Log out</button></form>
 <?php else: ?>
-  <span class="account-name">游客模式</span>
-  <a href="login.php">登录</a><a href="register.php">注册</a>
+  <span class="account-name">Guest</span>
+  <a href="login.php">Log in</a><a href="register.php">Register</a>
 <?php endif; ?>
 </div>
 <?php
 $menu = ob_get_clean();
 $page = str_replace(
-    ['</head>', '<body>', '<span class="avatar" title="离线演示，无账号">演示</span>', '<script src="app.js"></script>', '<div class="timing-corner" role="status"></div>'],
+    ['</head>', '<body>', '<span class="avatar" title="Offline demo, no account">Demo</span>', '<script src="app.js"></script>', '<div class="timing-corner" role="status"></div>'],
     [
         '<link rel="stylesheet" href="role-switch.css"><link rel="stylesheet" href="auth.css"></head>',
         '<body data-account="' . ($user ? (int) $user['user_id'] : 'guest') . '" data-account-role="' . escape($user['role'] ?? 'guest') . '">',

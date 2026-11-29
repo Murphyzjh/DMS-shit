@@ -83,7 +83,7 @@ function requireCsrf(): void
 {
     if (!isset($_SESSION['csrf']) || !hash_equals($_SESSION['csrf'], post('csrf'))) {
         http_response_code(403);
-        exit('表单已失效，请返回页面刷新后重试。');
+        exit('This form has expired. Please go back, refresh the page, and try again.');
     }
 }
 

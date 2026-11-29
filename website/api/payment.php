@@ -26,13 +26,13 @@ $method = (string) ($input['method'] ?? 'wallet');
 $outcome = (string) ($input['outcome'] ?? 'success');
 
 if ($orderId <= 0) {
-    purchase_fail('订单编号不正确。', 422);
+    purchase_fail('Invalid order ID.', 422);
 }
 if (!in_array($method, ['wallet', 'qr'], true)) {
-    purchase_fail('不支持的支付方式。', 422);
+    purchase_fail('Unsupported payment method.', 422);
 }
 if (!in_array($outcome, ['success', 'failed'], true)) {
-    purchase_fail('不支持的支付结果。', 422);
+    purchase_fail('Unsupported payment outcome.', 422);
 }
 
 $buyerId = (int) $user['user_id'];
@@ -54,7 +54,7 @@ try {
     $orderStmt->execute([$orderId, $buyerId]);
     $order = $orderStmt->fetch();
     if (!$order) {
-        throw new RuntimeException('订单不存在。');
+        throw new RuntimeException('Order not found.');
     }
     if ($outcome === 'success' && in_array($order['status'], ['paid', 'awaiting_meetup', 'completed'], true)) {
         $previous = $pdo->prepare("SELECT payment_id, method FROM payment WHERE order_id = ? AND status = 'success'");
@@ -76,10 +76,10 @@ try {
         }
     }
     if ((string) $order['status'] !== 'pending_payment') {
-        throw new RuntimeException('只有待支付的订单可以继续支付。');
+        throw new RuntimeException('Only orders pending payment can be paid.');
     }
     if ((string) ($order['seller_status'] ?? 'active') !== 'active') {
-        throw new RuntimeException('卖家账号已被封禁，无法继续支付。');
+        throw new RuntimeException('The seller account is banned, so payment cannot continue.');
     }
 
     $idempotency = bin2hex(random_bytes(16));
@@ -118,7 +118,7 @@ try {
         $pdo->rollBack();
     }
     $databaseMessage = (string) ($error->errorInfo[2] ?? '');
-    purchase_fail($databaseMessage !== '' ? $databaseMessage : '支付失败，请稍后重试。', 409);
+    purchase_fail($databaseMessage !== '' ? $databaseMessage : 'Payment failed. Please try again later.', 409);
 }
 
 purchase_out([

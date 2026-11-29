@@ -29,8 +29,8 @@ function purchase_order_row(array $row): array
         'order_id' => (int) $row['order_id'],
         'order_no' => (string) $row['order_no'],
         'product_id' => (int) $row['product_id'],
-        'product_name' => (string) ($row['title'] ?? '商品'),
-        'seller' => (string) ($row['seller'] ?? '卖家'),
+        'product_name' => (string) ($row['title'] ?? 'Product'),
+        'seller' => (string) ($row['seller'] ?? 'Seller'),
         'condition' => (string) ($row['item_condition'] ?? ''),
         'category_name' => (string) ($row['category_name'] ?? ''),
         'unit_price' => (float) $row['unit_price'],
@@ -92,14 +92,14 @@ $action = (string) ($input['action'] ?? '');
 $orderId = (int) ($input['order_id'] ?? 0);
 
 if ($orderId <= 0) {
-    purchase_fail('订单编号不正确。', 422);
+    purchase_fail('Invalid order ID.', 422);
 }
 
 $stmt = $pdo->prepare('SELECT order_id, status, deleted_at FROM `order` WHERE order_id = ? AND user_id = ?');
 $stmt->execute([$orderId, $userId]);
 $order = $stmt->fetch();
 if (!$order) {
-    purchase_fail('订单不存在。', 404);
+    purchase_fail('Order not found.', 404);
 }
 
 try {
@@ -108,7 +108,7 @@ try {
         // A successful payment cannot be reversed: there is no refund flow in
         // the shared schema, and trg_order_guard_status rejects the update.
         if ($status !== 'pending_payment') {
-            purchase_fail('只有待付款的订单可以取消，已付款订单不支持取消。', 409);
+            purchase_fail('Only orders pending payment can be cancelled. Paid orders cannot be cancelled.', 409);
         }
         $change = $pdo->prepare(
             "UPDATE `order` SET status = 'cancelled', cancelled_at = NOW()
@@ -116,11 +116,11 @@ try {
         );
         $change->execute([$orderId, $userId, $status]);
         if ($change->rowCount() === 0) {
-            purchase_fail('订单状态已变化，请刷新后重试。', 409);
+            purchase_fail('The order status has changed. Please refresh and try again.', 409);
         }
     } elseif ($action === 'delete') {
         if (!in_array($status, ['cancelled', 'completed'], true)) {
-            purchase_fail('只有已取消或已完成的订单可以删除记录。', 409);
+            purchase_fail('Only cancelled or completed orders can be deleted.', 409);
         }
         if ($order['deleted_at'] === null) {
             $change = $pdo->prepare(
@@ -129,12 +129,12 @@ try {
             );
             $change->execute([$orderId, $userId, $status]);
             if ($change->rowCount() === 0) {
-                purchase_fail('订单状态已变化，请刷新后重试。', 409);
+                purchase_fail('The order status has changed. Please refresh and try again.', 409);
             }
         }
     } elseif ($action === 'complete') {
         if (!in_array((string) $order['status'], ['paid', 'awaiting_meetup'], true)) {
-            purchase_fail('只有已支付的订单可以确认收货。', 409);
+            purchase_fail('Only paid orders can be confirmed as received.', 409);
         }
         $change = $pdo->prepare(
             "UPDATE `order` SET status = 'completed', completed_at = NOW()
@@ -142,14 +142,14 @@ try {
         );
         $change->execute([$orderId, $userId, $status]);
         if ($change->rowCount() === 0) {
-            purchase_fail('订单状态已变化，请刷新后重试。', 409);
+            purchase_fail('The order status has changed. Please refresh and try again.', 409);
         }
     } else {
-        purchase_fail('未知操作。', 422);
+        purchase_fail('Unknown action.', 422);
     }
 } catch (PDOException $error) {
     $databaseMessage = (string) ($error->errorInfo[2] ?? '');
-    purchase_fail($databaseMessage !== '' ? $databaseMessage : '操作失败，请稍后重试。', 409);
+    purchase_fail($databaseMessage !== '' ? $databaseMessage : 'The operation failed. Please try again later.', 409);
 }
 
 purchase_out([

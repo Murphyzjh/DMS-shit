@@ -68,5 +68,5 @@ function catalogue_types(PDO $pdo): array
 
 set_exception_handler(static function (Throwable $e): void {
     error_log($e->getMessage());
-    fail('服务器处理请求时出错。', 500);
+    fail('The server encountered an error while processing the request.', 500);
 });

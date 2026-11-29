@@ -3,7 +3,7 @@ const intro=document.createElement('dialog');
 intro.className='brand-intro';
 intro.setAttribute('aria-labelledby','intro-title');
 intro.setAttribute('aria-describedby','intro-story');
-intro.innerHTML=`<div class="intro-center"><div class="intro-logo"><img src="assets/huishi-logo.svg" alt="" width="115" height="115"></div><div class="intro-name"><h1 id="intro-title">会拾</h1><span>HUI SHI</span></div><div id="intro-story" class="intro-story"><div><span class="story-character">会</span><p>取自学校名字中的「浸会」<br><strong>也代表同学之间的相遇</strong></p></div><span class="story-divider" aria-hidden="true"></span><div><span class="story-character">拾</span><p>拾起闲置，重新发现价值<br><strong>让好物继续被使用</strong></p></div></div><p class="intro-signature">HUI SHI / CAMPUS MARKET</p></div>`;
+intro.innerHTML=`<div class="intro-center"><div class="intro-logo"><img src="assets/huishi-logo.svg" alt="" width="115" height="115"></div><div class="intro-name"><h1 id="intro-title">HUI SHI</h1><span>CAMPUS MARKET</span></div><div id="intro-story" class="intro-story"><div><span class="story-character">HUI</span><p>From the “Hui” in the university’s name<br><strong>And the meetings between classmates</strong></p></div><span class="story-divider" aria-hidden="true"></span><div><span class="story-character">SHI</span><p>Pick up second-hand items and rediscover their value<br><strong>Keeping good things in use</strong></p></div></div><p class="intro-signature">HUI SHI / CAMPUS MARKET</p></div>`;
 document.body.append(intro);
 intro.tabIndex=-1;
 let introTimer=null,introOpener=null,introClosing=false;

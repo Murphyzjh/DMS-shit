@@ -20,7 +20,7 @@ set_exception_handler(static function (Throwable $error): void {
     http_response_code(500);
     echo json_encode([
         'ok' => false,
-        'error' => '服务器处理请求时出错。',
+        'error' => 'The server encountered an error while processing the request.',
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 });
@@ -51,7 +51,7 @@ function purchase_user(): array
 {
     $user = currentUser();
     if (!$user) {
-        purchase_fail('请先登录后继续。', 401);
+        purchase_fail('Please sign in to continue.', 401);
     }
     return $user;
 }
@@ -59,7 +59,7 @@ function purchase_user(): array
 function purchase_require_post(): void
 {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-        purchase_fail('请求方法不支持。', 405);
+        purchase_fail('Request method not allowed.', 405);
     }
 }
 
@@ -67,7 +67,7 @@ function purchase_require_csrf(): void
 {
     $token = (string) ($_SERVER['HTTP_X_CSRF'] ?? '');
     if (!isset($_SESSION['csrf']) || !hash_equals((string) $_SESSION['csrf'], $token)) {
-        purchase_fail('页面已失效，请刷新后重试。', 403);
+        purchase_fail('This page has expired. Please refresh and try again.', 403);
     }
 }
 
@@ -120,13 +120,13 @@ function purchase_cart_row(array $row): array
     return [
         'id' => (int) $row['product_id'],
         'productId' => (int) $row['product_id'],
-        'name' => (string) ($row['title'] ?? '商品'),
+        'name' => (string) ($row['title'] ?? 'Product'),
         'price' => (float) ($row['price'] ?? 0),
-        'seller' => (string) ($row['seller'] ?? '卖家'),
+        'seller' => (string) ($row['seller'] ?? 'Seller'),
         'place' => (string) ($row['place'] ?? ''),
         'condition' => (string) ($row['item_condition'] ?? ''),
         'description' => (string) ($row['description'] ?? ''),
-        'categoryName' => (string) ($row['category_name'] ?? '其他'),
+        'categoryName' => (string) ($row['category_name'] ?? 'Other'),
         'status' => $productStatus,
         'productStatus' => $productStatus,
         'cartStatus' => in_array($productStatus, ['removed', 'sold'], true) ? 'removed' : 'available',

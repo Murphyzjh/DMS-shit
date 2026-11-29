@@ -11,49 +11,49 @@ const icons = {
 
 const sections = {
   reports: {
-    label: "举报处理",
-    name: "举报",
-    copy: "查看举报原因和商品信息，核实后记录处理结果。",
-    search: "搜索商品、举报编号或举报人",
+    label: "Report handling",
+    name: "reports",
+    copy: "Review report reasons and product details, then record the outcome.",
+    search: "Search product, report ID, or reporter",
     filters: ["pending", "approved", "rejected", "all"],
   },
   users: {
-    label: "用户管理",
-    name: "用户",
-    copy: "查看用户有多少件不同商品被确认违规，并管理账号状态。",
-    search: "搜索昵称、用户编号或邮箱",
+    label: "User management",
+    name: "users",
+    copy: "See how many distinct products each user has confirmed violations on, and manage account status.",
+    search: "Search nickname, user ID, or email",
     filters: ["all", "active", "banned"],
-    columns: ["用户", "已确认违规商品", "账号状态", "操作"],
+    columns: ["User", "Confirmed violations", "Account status", "Actions"],
   },
   products: {
-    label: "商品管理",
-    name: "商品",
-    copy: "查看商品和发布者，下架违规或不宜继续展示的商品。",
-    search: "搜索商品、编号或发布者",
+    label: "Product management",
+    name: "products",
+    copy: "Review products and sellers, and delist items that break the rules or should no longer be shown.",
+    search: "Search product, ID, or seller",
     filters: ["all", "available", "reserved", "sold", "removed"],
-    columns: ["商品", "卖家", "价格", "商品状态", "操作"],
+    columns: ["Product", "Seller", "Price", "Product status", "Actions"],
   },
   orders: {
-    label: "订单信息",
-    name: "订单",
-    copy: "按状态查看订单，打开详情可查询买家、商品和交接信息。",
-    search: "搜索订单号、商品或买家",
+    label: "Order information",
+    name: "orders",
+    copy: "Browse orders by status; open details to see the buyer, product, and handover information.",
+    search: "Search order no., product, or buyer",
     filters: ["all", "completed", "unfinished", "cancelled"],
-    columns: ["订单", "买家", "金额", "订单状态", "操作"],
+    columns: ["Order", "Buyer", "Amount", "Order status", "Actions"],
   },
 };
 
 const statuses = {
-  all: "全部", pending: "待处理", approved: "已核实", rejected: "已驳回",
-  active: "正常", banned: "已封禁", available: "在售", reserved: "已预订", sold: "已售出",
-  removed: "已下架", completed: "已完成", unfinished: "未完成", cancelled: "已取消",
+  all: "All", pending: "Pending", approved: "Verified", rejected: "Rejected",
+  active: "Active", banned: "Banned", available: "For sale", reserved: "Reserved", sold: "Sold",
+  removed: "Delisted", completed: "Completed", unfinished: "Unfinished", cancelled: "Cancelled",
 };
 const actions = {
-  approve: { title: "核实举报", confirm: "确认核实", summary: "核实后按不同商品累计违规次数。符合下架条件的商品会下架，交易中和已售商品保留当前状态。" },
-  reject: { title: "驳回举报", confirm: "确认驳回", summary: "举报将标记为已驳回，此次举报不计入违规次数。" },
-  suspend: { title: "封禁账号", confirm: "封禁账号", summary: "封禁后该账号无法登录，历史记录继续保留。" },
-  reinstate: { title: "解封账号", confirm: "解封账号", summary: "解封后该账号可以重新登录，历史举报和违规计数继续保留。" },
-  remove: { title: "下架商品", confirm: "确认下架", summary: "下架后商品将退出公开集市，现有订单和举报记录继续保留。" },
+  approve: { title: "Verify report", confirm: "Confirm verification", summary: "Verification counts violations by distinct product. Products eligible for delisting are delisted; items in progress and sold items keep their current status." },
+  reject: { title: "Reject report", confirm: "Confirm rejection", summary: "The report will be marked rejected and will not count toward the violation total." },
+  suspend: { title: "Ban account", confirm: "Ban account", summary: "Once banned, the account cannot log in; records are kept." },
+  reinstate: { title: "Unban account", confirm: "Unban account", summary: "After unbanning, the account can log in again; past reports and violation counts are kept." },
+  remove: { title: "Delist product", confirm: "Confirm delisting", summary: "Delisted products leave the public marketplace; existing orders and reports are kept." },
 };
 const money = new Intl.NumberFormat("zh-CN", { style: "currency", currency: "CNY" });
 const csrf = document.querySelector('meta[name="csrf-token"]').content;
@@ -94,7 +94,7 @@ async function adminApi(params, options = {}) {
   const response = await fetch(url, request);
   const data = await response.json().catch(() => null);
   if (!response.ok || !data?.ok) {
-    const error = new Error(data?.error || "后台请求失败，请稍后重试。");
+    const error = new Error(data?.error || "Admin request failed. Please try again later.");
     error.timing = data;
     throw error;
   }
@@ -103,7 +103,7 @@ async function adminApi(params, options = {}) {
 
 function measure(data, label, scope, container) {
   const queries = data?.queries ?? [];
-  window.showQueryTiming(queries.length ? data.ms : null, label + " SQL 耗时", 2000, container);
+  window.showQueryTiming(queries.length ? data.ms : null, label + " SQL time", 2000, container);
   if (queries.length) recentTimings.set(scope, queries);
   else recentTimings.delete(scope);
   renderTimingDetails();
@@ -174,31 +174,31 @@ function renderFilters(counts = {}) {
 function reportBoard(rows, total) {
   const list = rows.map(row =>
     `<button type="button" class="queue-item" data-report="${row.id}" aria-pressed="${String(row.id) === selectedReport}">
-      ${record(thumb(row), row.title, "举报 " + row.id + " · " + row.date)}${badge(row.status)}
+      ${record(thumb(row), row.title, "Report " + row.id + " · " + row.date)}${badge(row.status)}
     </button>`
   ).join("");
   return `<div class="review-board">
     <div class="review-queue">
-      <div class="queue-caption"><strong>举报列表</strong><span>${total} 条</span></div>
+      <div class="queue-caption"><strong>Report list</strong><span>${total} total</span></div>
       <div class="queue-list">${list}</div>
     </div>
-    <article class="review-detail" id="report-detail" aria-label="举报详情"></article>
+    <article class="review-detail" id="report-detail" aria-label="Report details"></article>
   </div>`;
 }
 
 function reportDetail(row) {
   const reportActions = row.status === "pending"
-    ? `<div class="review-actions">${button("reject", row.id, "驳回举报")}${button("approve", row.id, "核实举报", "strong")}</div>`
+    ? `<div class="review-actions">${button("reject", row.id, "Reject report")}${button("approve", row.id, "Verify report", "strong")}</div>`
     : "";
-  return `<div class="detail-top"><span class="reference">举报 ${row.id}</span>${badge(row.status)}</div>
+  return `<div class="detail-top"><span class="reference">Report ${row.id}</span>${badge(row.status)}</div>
     <div class="subject">${thumb(row)}<div>
       <h3>${escapeHtml(row.title)}</h3><p>${row.productId} · ${statuses[row.productStatus]}</p>
     </div></div>
-    <div class="review-reason"><strong>举报原因</strong><p>${escapeHtml(row.reason)}</p></div>
+    <div class="review-reason"><strong>Report reason</strong><p>${escapeHtml(row.reason)}</p></div>
     ${facts([
-      ["举报人", row.reporter], ["卖家", row.seller],
-      ["提交时间", row.date], ["卖家已确认违规商品", row.confirmedCount + " 件"],
-      ...(row.reviewedAt ? [["审核时间", row.reviewedAt], ["审核人", row.reviewer]] : []),
+      ["Reporter", row.reporter], ["Seller", row.seller],
+      ["Submitted", row.date], ["Confirmed violations", row.confirmedCount],
+      ...(row.reviewedAt ? [["Reviewed", row.reviewedAt], ["Reviewer", row.reviewer]] : []),
     ])}
     <div class="timing-corner admin-inline-timing" role="status"></div>
     ${reportActions}`;
@@ -208,20 +208,20 @@ function tableRow(row) {
   if (section === "users") {
     const avatar = '<span class="person-mark" aria-hidden="true">' + escapeHtml(row.name[0] || "?") + "</span>";
     const action = row.status === "banned"
-      ? button("reinstate", row.id, "解封")
-      : button("suspend", row.id, "封禁", "danger");
+      ? button("reinstate", row.id, "Unban")
+      : button("suspend", row.id, "Ban", "danger");
     const countClass = Number(row.confirmedCount) >= 3 ? "numeric warning-number" : "numeric";
     return [
       record(avatar, row.name, row.id + " · " + row.email),
-      `<span class="${countClass}">${row.confirmedCount} 件</span>`, badge(row.status), action,
+      `<span class="${countClass}">${row.confirmedCount}</span>`, badge(row.status), action,
     ];
   }
   if (section === "products") {
-    const action = row.status === "available" ? button("remove", row.id, "下架", "danger") : "—";
+    const action = row.status === "available" ? button("remove", row.id, "Delist", "danger") : "—";
     return [record(thumb(row), row.title, row.id), escapeHtml(row.seller), money.format(row.price), badge(row.status), action];
   }
   return [record(thumb(row), row.orderNo, row.title), escapeHtml(row.buyer), money.format(row.amount),
-    badge(row.status), button("order", row.id, "查看详情")];
+    badge(row.status), button("order", row.id, "View details")];
 }
 
 function table(rows) {
@@ -239,11 +239,11 @@ function table(rows) {
 }
 
 function pagination(data) {
-  return `<div class="admin-pagination"><span>共 ${data.total} 条记录</span>
+  return `<div class="admin-pagination"><span>Records: ${data.total}</span>
     ${data.pages > 1 ? `<div>
-      <button class="admin-button" type="button" data-page="${page - 1}" ${page <= 1 ? "disabled" : ""}>上一页</button>
+      <button class="admin-button" type="button" data-page="${page - 1}" ${page <= 1 ? "disabled" : ""}>Previous</button>
       <span>${page} / ${data.pages}</span>
-      <button class="admin-button" type="button" data-page="${page + 1}" ${page >= data.pages ? "disabled" : ""}>下一页</button>
+      <button class="admin-button" type="button" data-page="${page + 1}" ${page >= data.pages ? "disabled" : ""}>Next</button>
     </div>` : ""}
   </div>`;
 }
@@ -254,19 +254,19 @@ async function loadList() {
   const controller = new AbortController();
   listController = controller;
   const config = sections[section];
-  results.innerHTML = note("正在查询" + config.name + "…");
-  recentTimings.delete("详情");
+  results.innerHTML = note("Loading " + config.name + "…");
+  recentTimings.delete("details");
   try {
     const data = await adminApi({ section, status: filter, q: search.value.trim(), page }, { signal: controller.signal });
     if (controller.signal.aborted) return;
-    measure(data, config.name + "列表", "列表", listTiming);
+    measure(data, config.name + " list", "list", listTiming);
     nav.querySelector(".nav-count").textContent = data.pending;
     const focusedFilter = filters.contains(document.activeElement) ? document.activeElement.dataset.filter : "";
     renderFilters(data.counts);
     if (focusedFilter) filters.querySelector(`[data-filter="${focusedFilter}"]`)?.focus({ preventScroll: true });
     page = data.page;
     if (!data.rows.length) {
-      results.innerHTML = note("没有符合条件的记录", "可以更换关键词或切换状态筛选。", button("clear", 0, "清除筛选"));
+      results.innerHTML = note("No matching records", "Try a different keyword or another status filter.", button("clear", 0, "Clear filters"));
       return;
     }
     if (section === "reports") {
@@ -278,8 +278,8 @@ async function loadList() {
     }
   } catch (error) {
     if (controller.signal.aborted) return;
-    measure(error.timing, config.name + "列表", "列表", listTiming);
-    results.innerHTML = note("查询失败", error.message, button("retry", 0, "重新查询"));
+    measure(error.timing, config.name + " list", "list", listTiming);
+    results.innerHTML = note("Load failed", error.message, button("retry", 0, "Retry"));
   }
 }
 
@@ -294,17 +294,17 @@ async function loadReport(id, keepFocus = true) {
     entry.setAttribute("aria-pressed", String(entry.dataset.report === id));
   }
   if (keepFocus) results.querySelector('[data-report][aria-pressed="true"]')?.focus({ preventScroll: true });
-  panel.innerHTML = note("正在查询举报详情…");
+  panel.innerHTML = note("Loading report details…");
   try {
     const data = await adminApi({ section: "reports", id }, { signal: controller.signal });
     if (controller.signal.aborted) return;
     panel.innerHTML = reportDetail(data.row);
-    measure(data, "举报详情", "详情", panel.querySelector(".timing-corner"));
+    measure(data, "Report details", "details", panel.querySelector(".timing-corner"));
   } catch (error) {
     if (controller.signal.aborted) return;
-    panel.innerHTML = note("举报详情查询失败", error.message, button("retry-report", id, "重试")) +
+    panel.innerHTML = note("Failed to load report details", error.message, button("retry-report", id, "Retry")) +
       '<div class="timing-corner admin-inline-timing" role="status"></div>';
-    measure(error.timing, "举报详情", "详情", panel.querySelector(".timing-corner"));
+    measure(error.timing, "Report details", "details", panel.querySelector(".timing-corner"));
   }
 }
 
@@ -339,30 +339,30 @@ function openDialog(title, content, source) {
   returnFocus = source;
   dialogContent.innerHTML = `<div class="dialog-heading">
     <h2 id="dialog-title">${title}</h2>
-    <button type="button" class="admin-button close-dialog" data-close aria-label="关闭">${icon("close")}</button>
+    <button type="button" class="admin-button close-dialog" data-close aria-label="Close">${icon("close")}</button>
   </div>${content}`;
   dialog.showModal();
 }
 
 async function inspectOrder(id, source) {
-  openDialog("订单详情", note("正在查询订单详情…"), source);
+  openDialog("Order details", note("Loading order details…"), source);
   const displayed = dialog.querySelector(".admin-empty");
   try {
     const data = await adminApi({ section: "orders", id });
     if (!displayed.isConnected || !dialog.open) return;
     const row = data.row;
-    displayed.outerHTML = `<div class="order-product">${record(thumb(row), row.title, "商品 " + row.productId)}</div>
+    displayed.outerHTML = `<div class="order-product">${record(thumb(row), row.title, "Product " + row.productId)}</div>
       ${facts([
-        ["订单编号", row.orderNo], ["订单状态", statuses[row.status]], ["买家", row.buyer], ["卖家", row.seller],
-        ["订单金额", money.format(row.amount)], ["下单时间", row.date],
-        ["交接地点", row.delivery || "—"], ["完成时间", row.completedAt],
+        ["Order no.", row.orderNo], ["Order status", statuses[row.status]], ["Buyer", row.buyer], ["Seller", row.seller],
+        ["Order amount", money.format(row.amount)], ["Placed", row.date],
+        ["Handover place", row.delivery || "—"], ["Completed", row.completedAt],
       ])}<div class="timing-corner admin-inline-timing" role="status"></div>`;
-    measure(data, "订单详情", "详情", dialog.querySelector(".timing-corner"));
+    measure(data, "Order details", "details", dialog.querySelector(".timing-corner"));
   } catch (error) {
     if (!displayed.isConnected || !dialog.open) return;
-    displayed.outerHTML = note("订单详情查询失败", error.message) +
+    displayed.outerHTML = note("Failed to load order details", error.message) +
       '<div class="timing-corner admin-inline-timing" role="status"></div>';
-    measure(error.timing, "订单详情", "详情", dialog.querySelector(".timing-corner"));
+    measure(error.timing, "Order details", "details", dialog.querySelector(".timing-corner"));
   }
 }
 
@@ -380,13 +380,13 @@ async function writeAction(target) {
   const config = actions[action];
   try {
     const data = await adminApi({}, { body: { action, id: Number(id) } });
-    measure(data, config.title, "操作", actionTiming);
+    measure(data, config.title, "action", actionTiming);
     if (dialog.open) dialog.close();
     showToast(data.message);
     await loadList();
   } catch (error) {
     const container = dialog.open ? dialog.querySelector(".timing-corner") : actionTiming;
-    measure(error.timing, config.title, "操作", container);
+    measure(error.timing, config.title, "action", container);
     if (dialog.open) dialog.querySelector(".dialog-error").textContent = error.message;
     else showToast(error.message);
   } finally {
@@ -444,7 +444,7 @@ results.addEventListener("click", event => {
     const config = actions[action];
     openDialog(config.title, `<p>${config.summary}</p><p class="dialog-error" role="alert"></p>
       <div class="timing-corner admin-inline-timing" role="status"></div><div class="review-actions">
-      <button type="button" class="admin-button" data-close autofocus>取消</button>
+      <button type="button" class="admin-button" data-close autofocus>Cancel</button>
       <button type="button" class="admin-button strong" data-confirm="${action}" data-id="${id}">${config.confirm}</button>
     </div>`, target);
   }

@@ -2,34 +2,34 @@
 
 const seed = {
   users: [
-    { id: "U-240127", name: "林知远", email: "u240127@example.test", status: "active" },
-    { id: "U-240206", name: "许清禾", email: "u240206@example.test", status: "active" },
-    { id: "U-240331", name: "周以宁", email: "u240331@example.test", status: "active" },
-    { id: "U-240408", name: "陈景行", email: "u240408@example.test", status: "banned" },
-    { id: "U-240523", name: "宋苒", email: "u240523@example.test", status: "active" },
+    { id: "U-240127", name: "Lin Zhiyuan", email: "u240127@example.test", status: "active" },
+    { id: "U-240206", name: "Xu Qinghe", email: "u240206@example.test", status: "active" },
+    { id: "U-240331", name: "Zhou Yining", email: "u240331@example.test", status: "active" },
+    { id: "U-240408", name: "Chen Jingxing", email: "u240408@example.test", status: "banned" },
+    { id: "U-240523", name: "Song Ran", email: "u240523@example.test", status: "active" },
   ],
   products: [
-    { id: "P-021", title: "索尼无线降噪耳机", sellerId: "U-240127", image: "headphones.jpg", price: 480, status: "available" },
-    { id: "P-018", title: "奶油白护眼台灯", sellerId: "U-240206", image: "lamp.jpg", price: 68, status: "reserved" },
-    { id: "P-016", title: "经济学原理 · 上下册", sellerId: "U-240331", image: "books.jpg", price: 42, status: "available" },
-    { id: "P-011", title: "索尼便携耳机", sellerId: "U-240127", image: "headphones.jpg", price: 120, status: "removed" },
-    { id: "P-009", title: "基础经济学教材", sellerId: "U-240127", image: "books.jpg", price: 25, status: "removed" },
-    { id: "P-008", title: "桌面阅读台灯", sellerId: "U-240523", image: "lamp.jpg", price: 54, status: "sold" },
+    { id: "P-021", title: "Sony wireless noise-cancelling headphones", sellerId: "U-240127", image: "headphones.jpg", price: 480, status: "available" },
+    { id: "P-018", title: "Cream-white eye-care desk lamp", sellerId: "U-240206", image: "lamp.jpg", price: 68, status: "reserved" },
+    { id: "P-016", title: "Principles of Economics · Vol. 1 & 2", sellerId: "U-240331", image: "books.jpg", price: 42, status: "available" },
+    { id: "P-011", title: "Sony portable headphones", sellerId: "U-240127", image: "headphones.jpg", price: 120, status: "removed" },
+    { id: "P-009", title: "Introductory economics textbook", sellerId: "U-240127", image: "books.jpg", price: 25, status: "removed" },
+    { id: "P-008", title: "Desktop reading lamp", sellerId: "U-240523", image: "lamp.jpg", price: 54, status: "sold" },
   ],
   reports: [
-    { id: "R-0028", productId: "P-021", reporterId: "U-240331", status: "pending", date: "2026-11-17 16:20", reason: "商品描述注明功能正常，但卖家在私聊中提到右耳有断连问题，页面上没有说明。请核实商品描述。" },
-    { id: "R-0027", productId: "P-018", reporterId: "U-240523", status: "pending", date: "2026-11-17 14:08", reason: "商品照片与标注的款式不一致，想确认照片是否为卖家自己的实拍。" },
-    { id: "R-0026", productId: "P-016", reporterId: "U-240206", status: "pending", date: "2026-11-17 11:40", reason: "商品介绍写的是上下两册，卖家回复说目前只有上册。" },
-    { id: "R-0025", productId: "P-021", reporterId: "U-240523", status: "pending", date: "2026-11-16 18:22", reason: "卖家说耳机右侧偶尔断开连接，商品发布时没有标注这个问题。" },
-    { id: "R-0024", productId: "P-008", reporterId: "U-240408", status: "rejected", date: "2026-11-15 15:12", reviewedAt: "2026-11-16 10:30", reason: "怀疑台灯缺少电源线。交接前已由卖家补充照片，确认配件齐全。" },
-    { id: "R-0022", productId: "P-011", reporterId: "U-240206", status: "approved", date: "2026-11-14 12:20", reviewedAt: "2026-11-15 09:05", reason: "商品图片和描述的型号不一致，卖家确认标错型号。" },
-    { id: "R-0020", productId: "P-009", reporterId: "U-240331", status: "approved", date: "2026-11-12 14:30", reviewedAt: "2026-11-13 12:40", reason: "商品描述未注明缺页，已核实教材存在缺页。" },
+    { id: "R-0028", productId: "P-021", reporterId: "U-240331", status: "pending", date: "2026-11-17 16:20", reason: "The listing says the headphones work, but the seller mentioned in chat that the right ear cuts out. This is not disclosed on the page. Please verify the description." },
+    { id: "R-0027", productId: "P-018", reporterId: "U-240523", status: "pending", date: "2026-11-17 14:08", reason: "The photo does not match the stated model; I want to confirm whether it is the seller's own photo." },
+    { id: "R-0026", productId: "P-016", reporterId: "U-240206", status: "pending", date: "2026-11-17 11:40", reason: "The listing says it includes both volumes, but the seller replied that only Volume 1 is available." },
+    { id: "R-0025", productId: "P-021", reporterId: "U-240523", status: "pending", date: "2026-11-16 18:22", reason: "The seller said the right side of the headphones occasionally disconnects, but this was not noted when the listing was posted." },
+    { id: "R-0024", productId: "P-008", reporterId: "U-240408", status: "rejected", date: "2026-11-15 15:12", reviewedAt: "2026-11-16 10:30", reason: "I suspected the lamp was missing its power cable. The seller added photos before handover and confirmed all accessories are included." },
+    { id: "R-0022", productId: "P-011", reporterId: "U-240206", status: "approved", date: "2026-11-14 12:20", reviewedAt: "2026-11-15 09:05", reason: "The product photo and the described model do not match; the seller confirmed the wrong model was listed." },
+    { id: "R-0020", productId: "P-009", reporterId: "U-240331", status: "approved", date: "2026-11-12 14:30", reviewedAt: "2026-11-13 12:40", reason: "The description did not mention missing pages; I verified that the textbook does have missing pages." },
   ],
   orders: [
-    { id: "HS-1117-024", productId: "P-018", buyerId: "U-240523", amount: 68, status: "pending_payment", date: "2026-11-17 15:26", delivery: "图书馆一楼" },
-    { id: "HS-1117-021", productId: "P-016", buyerId: "U-240206", amount: 42, status: "cancelled", date: "2026-11-17 12:05", delivery: "教学楼大厅" },
-    { id: "HS-1116-016", productId: "P-008", buyerId: "U-240331", amount: 54, status: "completed", date: "2026-11-16 09:14", completedAt: "2026-11-17 10:45", delivery: "学生中心" },
-    { id: "HS-1115-011", productId: "P-011", buyerId: "U-240206", amount: 120, status: "cancelled", date: "2026-11-15 08:40", delivery: "图书馆一楼" },
+    { id: "HS-1117-024", productId: "P-018", buyerId: "U-240523", amount: 68, status: "pending_payment", date: "2026-11-17 15:26", delivery: "Library, 1F" },
+    { id: "HS-1117-021", productId: "P-016", buyerId: "U-240206", amount: 42, status: "cancelled", date: "2026-11-17 12:05", delivery: "Teaching Building lobby" },
+    { id: "HS-1116-016", productId: "P-008", buyerId: "U-240331", amount: 54, status: "completed", date: "2026-11-16 09:14", completedAt: "2026-11-17 10:45", delivery: "Student Center" },
+    { id: "HS-1115-011", productId: "P-011", buyerId: "U-240206", amount: 120, status: "cancelled", date: "2026-11-15 08:40", delivery: "Library, 1F" },
   ],
 };
 
@@ -44,46 +44,46 @@ const icons = {
 
 const sections = {
   reports: {
-    label: "举报处理",
-    copy: "查看举报原因和商品信息，核实后记录处理结果。",
-    search: "搜索商品、举报编号或举报人",
+    label: "Report handling",
+    copy: "Review report reasons and product details, then record the outcome.",
+    search: "Search product, report ID, or reporter",
     defaultFilter: "pending",
     filters: ["pending", "approved", "rejected", "all"],
   },
   users: {
-    label: "用户管理",
-    copy: "查看用户有多少件不同商品被确认违规，并管理账号状态。",
-    search: "搜索昵称、用户编号或邮箱",
+    label: "User management",
+    copy: "See how many distinct products each user has confirmed violations on, and manage account status.",
+    search: "Search nickname, user ID, or email",
     filters: ["all", "active", "banned"],
   },
   products: {
-    label: "商品管理",
-    copy: "查看商品和发布者，下架违规或不宜继续展示的商品。",
-    search: "搜索商品、编号或发布者",
+    label: "Product management",
+    copy: "Review products and sellers, and delist items that break the rules or should no longer be shown.",
+    search: "Search product, ID, or seller",
     filters: ["all", "available", "reserved", "sold", "removed"],
   },
   orders: {
-    label: "订单信息",
-    copy: "按状态查看订单，打开详情可查询买家、商品和交接信息。",
-    search: "搜索订单号、商品或买家",
+    label: "Order information",
+    copy: "Browse orders by status; open details to see the buyer, product, and handover information.",
+    search: "Search order no., product, or buyer",
     filters: ["all", "completed", "unfinished", "cancelled"],
   },
 };
 
 const statuses = {
-  all: "全部",
-  pending: "待处理",
-  approved: "已核实",
-  rejected: "已驳回",
-  active: "正常",
-  banned: "已封禁",
-  available: "在售",
-  reserved: "已预订",
-  sold: "已售出",
-  removed: "已下架",
-  completed: "已完成",
-  unfinished: "未完成",
-  cancelled: "已取消",
+  all: "All",
+  pending: "Pending",
+  approved: "Verified",
+  rejected: "Rejected",
+  active: "Active",
+  banned: "Banned",
+  available: "For sale",
+  reserved: "Reserved",
+  sold: "Sold",
+  removed: "Delisted",
+  completed: "Completed",
+  unfinished: "Unfinished",
+  cancelled: "Cancelled",
 };
 
 const storageKey = "huishi-admin-static-preview-v1";
@@ -137,7 +137,7 @@ function commit(message) {
   try {
     localStorage.setItem(storageKey, JSON.stringify(state));
   } catch {
-    message += "（仅保留在当前页面）";
+    message += " (kept on this page only)";
   }
   render();
   toast.textContent = message;
@@ -193,7 +193,7 @@ function renderNavigation() {
     if (key === "reports") {
       const count = link.querySelector(".nav-count");
       count.textContent = pending;
-      count.setAttribute("aria-label", pending + " 条待处理");
+      count.setAttribute("aria-label", pending + " pending");
     }
   }
 }
@@ -232,23 +232,23 @@ function reportDetail(report) {
   const product = find("products", report.productId);
   const seller = find("users", product.sellerId);
   const reporter = find("users", report.reporterId);
-  const reviewed = report.reviewedAt ? [["审核时间", report.reviewedAt]] : [];
+  const reviewed = report.reviewedAt ? [["Reviewed", report.reviewedAt]] : [];
   const actions = report.status === "pending"
     ? `<div class="review-actions">
-        ${button("reject", report.id, "驳回举报")}
-        ${button("approve", report.id, product.status === "removed" ? "核实属实" : "核实并下架", "strong")}
+        ${button("reject", report.id, "Reject report")}
+        ${button("approve", report.id, product.status === "removed" ? "Confirm violation" : "Confirm and delist", "strong")}
       </div>` : "";
 
-  return `<article class="review-detail" aria-label="举报详情">
-    <div class="detail-top"><span class="reference">举报 ${report.id}</span>${badge(report.status)}</div>
+  return `<article class="review-detail" aria-label="Report details">
+    <div class="detail-top"><span class="reference">Report ${report.id}</span>${badge(report.status)}</div>
     <div class="subject">${thumb(product)}<div>
       <h3>${escapeHtml(product.title)}</h3>
       <p>${product.id} · ${statuses[product.status]}</p>
     </div></div>
-    <div class="review-reason"><strong>举报原因</strong><p>${escapeHtml(report.reason)}</p></div>
+    <div class="review-reason"><strong>Report reason</strong><p>${escapeHtml(report.reason)}</p></div>
     ${facts([
-      ["举报人", reporter.name], ["卖家", seller.name],
-      ["提交时间", report.date], ["卖家已确认违规商品", countConfirmedProducts(seller.id) + " 件"],
+      ["Reporter", reporter.name], ["Seller", seller.name],
+      ["Submitted", report.date], ["Confirmed violations", countConfirmedProducts(seller.id)],
       ...reviewed,
     ])}
     ${actions}
@@ -268,7 +268,7 @@ function reportBoard(entries) {
 
   return `<div class="review-board">
     <div class="review-queue">
-      <div class="queue-caption"><strong>举报列表</strong><span>${entries.length} 条</span></div>
+      <div class="queue-caption"><strong>Report list</strong><span>${entries.length} total</span></div>
       <div class="queue-list">${list}</div>
     </div>
     ${reportDetail(active)}
@@ -280,30 +280,30 @@ function tableRow(entry) {
     const count = countConfirmedProducts(entry.id);
     const person = '<span class="person-mark" aria-hidden="true">' + escapeHtml(entry.name[0]) + "</span>";
     const action = entry.status === "banned"
-      ? button("reinstate", entry.id, "解封")
-      : button("suspend", entry.id, "封禁", "danger");
+      ? button("reinstate", entry.id, "Unban")
+      : button("suspend", entry.id, "Ban", "danger");
     return [
       record(person, entry.name, entry.id + " · " + entry.email),
-      '<span class="numeric ' + (count >= suspensionThreshold ? "warning-number" : "") + '">' + count + " 件</span>",
+      '<span class="numeric ' + (count >= suspensionThreshold ? "warning-number" : "") + '">' + count + "</span>",
       badge(entry.status), action,
     ];
   }
   if (section === "products") {
     const seller = find("users", entry.sellerId);
-    const action = entry.status === "removed" ? "—" : button("remove", entry.id, "下架", "danger");
+    const action = entry.status === "removed" ? "—" : button("remove", entry.id, "Delist", "danger");
     return [record(thumb(entry), entry.title, entry.id), escapeHtml(seller.name), money.format(entry.price), badge(entry.status), action];
   }
   const product = find("products", entry.productId);
   const buyer = find("users", entry.buyerId);
   return [record(thumb(product), entry.id, product.title), escapeHtml(buyer.name), money.format(entry.amount),
-    badge(displayStatus(entry)), button("order", entry.id, "查看详情")];
+    badge(displayStatus(entry)), button("order", entry.id, "View details")];
 }
 
 function table(entries) {
   const columns = {
-    users: ["用户", "已确认违规商品", "账号状态", "操作"],
-    products: ["商品", "卖家", "价格", "商品状态", "操作"],
-    orders: ["订单", "买家", "金额", "订单状态", "操作"],
+    users: ["User", "Confirmed violations", "Account status", "Actions"],
+    products: ["Product", "Seller", "Price", "Product status", "Actions"],
+    orders: ["Order", "Buyer", "Amount", "Order status", "Actions"],
   }[section];
 
   const head = columns.map(label => `<th scope="col">${label}</th>`).join("");
@@ -316,7 +316,7 @@ function table(entries) {
 
   return `<div class="table-wrap"><table class="admin-table">
     <thead><tr>${head}</tr></thead><tbody>${rows}</tbody>
-  </table></div><p class="results-caption">共 ${entries.length} 条记录</p>`;
+  </table></div><p class="results-caption">Records: ${entries.length}</p>`;
 }
 
 function renderResults() {
@@ -327,8 +327,8 @@ function renderResults() {
   );
 
   if (!entries.length) {
-    results.innerHTML = `<div class="table-wrap admin-empty">${icon("search")}<strong>没有符合条件的记录</strong>
-      <p>可以更换关键词或切换状态筛选。</p>${button("clear", "", "清除筛选")}</div>`;
+    results.innerHTML = `<div class="table-wrap admin-empty">${icon("search")}<strong>No matching records</strong>
+      <p>Try a different keyword or another status filter.</p>${button("clear", "", "Clear filters")}</div>`;
   } else {
     results.innerHTML = section === "reports" ? reportBoard(entries) : table(entries);
   }
@@ -360,7 +360,7 @@ function openDialog(title, body, source) {
   returnFocus = source;
   dialogContent.innerHTML = `<div class="dialog-heading">
     <h2 id="dialog-title">${title}</h2>
-    <button type="button" class="admin-button close-dialog" data-close aria-label="关闭">${icon("close")}</button>
+    <button type="button" class="admin-button close-dialog" data-close aria-label="Close">${icon("close")}</button>
   </div>${body}`;
   dialog.showModal();
 }
@@ -368,7 +368,7 @@ function openDialog(title, body, source) {
 function ask(title, summary, actionLabel, source, action) {
   confirmAction = action;
   openDialog(title, `<p>${summary}</p><div class="review-actions">
-    <button type="button" class="admin-button" data-close autofocus>取消</button>
+    <button type="button" class="admin-button" data-close autofocus>Cancel</button>
     <button type="button" class="admin-button strong" data-confirm>${actionLabel}</button>
   </div>`, source);
   dialog.querySelector("[autofocus]").focus();
@@ -378,13 +378,13 @@ function inspectOrder(order, source) {
   const product = find("products", order.productId);
   const buyer = find("users", order.buyerId);
   const seller = find("users", product.sellerId);
-  openDialog("订单详情", `
-    <div class="order-product">${record(thumb(product), product.title, "商品 " + product.id)}</div>
+  openDialog("Order details", `
+    <div class="order-product">${record(thumb(product), product.title, "Product " + product.id)}</div>
     ${facts([
-      ["订单编号", order.id], ["订单状态", statuses[displayStatus(order)]],
-      ["买家", buyer.name], ["卖家", seller.name],
-      ["订单金额", money.format(order.amount)], ["下单时间", order.date],
-      ["交接地点", order.delivery], ["完成时间", order.completedAt ?? "—"],
+      ["Order no.", order.id], ["Order status", statuses[displayStatus(order)]],
+      ["Buyer", buyer.name], ["Seller", seller.name],
+      ["Order amount", money.format(order.amount)], ["Placed", order.date],
+      ["Handover place", order.delivery], ["Completed", order.completedAt ?? "—"],
     ])}
   `, source);
 }
@@ -399,31 +399,31 @@ function confirmReport(report, action, source) {
   const willSuspend = approve && !alreadyCounted && before === suspensionThreshold - 1 && seller.status === "active";
 
   const summary = approve
-    ? "举报将标记为已核实，商品将设为已下架。" + (willSuspend ? "这是该卖家第 3 件被确认违规的商品，账号会同时封禁。" : "")
-    : "举报将标记为已驳回，卖家的违规商品数保持不变。";
-  ask(approve ? "核实举报" : "驳回举报", summary, approve ? "确认核实" : "确认驳回", source, () => {
+    ? "The report will be marked verified and the product will be delisted." + (willSuspend ? "This is the seller's third confirmed violation, so the account will also be banned." : "")
+    : "The report will be marked rejected; the seller's violation count stays the same.";
+  ask(approve ? "Verify report" : "Reject report", summary, approve ? "Confirm verification" : "Confirm rejection", source, () => {
     report.status = approve ? "approved" : "rejected";
     report.reviewedAt = clock.format(new Date());
     if (approve) product.status = "removed";
     if (willSuspend) seller.status = "banned";
-    commit(willSuspend ? "举报已核实，商品已下架，卖家账号已封禁。" : approve ? "举报已核实，商品已下架。" : "举报已驳回。");
+    commit(willSuspend ? "Report verified, product delisted, and seller account banned." : approve ? "Report verified and product delisted." : "Report rejected.");
   });
 }
 
 function changeUser(user, action, source) {
   const suspend = action === "suspend";
-  const title = suspend ? "封禁账号" : "解封账号";
-  const consequence = suspend ? "封禁后该账号无法发布新商品或结算。" : "解封后该账号可以恢复发布和结算。历史违规记录继续保留。";
-  ask(title, `确认${suspend ? "封禁" : "解封"} ${escapeHtml(user.name)}？${consequence}`, title, source, () => {
+  const title = suspend ? "Ban account" : "Unban account";
+  const consequence = suspend ? "Once banned, the account cannot list new products or check out." : "After unbanning, the account can list products and check out again. Past violation records are kept.";
+  ask(title, `Confirm ${suspend ? "ban" : "unban"} of ${escapeHtml(user.name)}? ${consequence}`, title, source, () => {
     user.status = suspend ? "banned" : "active";
-    commit(suspend ? "账号已封禁。" : "账号已解封。");
+    commit(suspend ? "Account banned." : "Account unbanned.");
   });
 }
 
 function removeProduct(product, source) {
-  ask("下架商品", `确认下架「${escapeHtml(product.title)}」？现有订单和举报记录继续保留。`, "确认下架", source, () => {
+  ask("Delist product", `Delist “${escapeHtml(product.title)}”? Existing orders and reports are kept.`, "Confirm delisting", source, () => {
     product.status = "removed";
-    commit("商品已下架。");
+    commit("Product delisted.");
   });
 }
 
