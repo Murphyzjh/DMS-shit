@@ -116,3 +116,14 @@
 .reveal{opacity:0;transform:translateY(20px);transition:opacity .65s cubic-bezier(.2,.8,.2,1) var(--reveal-delay,0ms),transform .65s cubic-bezier(.2,.8,.2,1) var(--reveal-delay,0ms);will-change:opacity,transform}
 .reveal.is-visible{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+/* Reading progress + back-to-top control. */
+.scroll-progress{position:fixed;top:0;left:0;z-index:200;width:100%;height:2px;background:transparent;pointer-events:none}
+.scroll-progress span{display:block;width:var(--scroll-progress,0%);height:100%;background:var(--accent);transition:width .1s linear}
+.back-to-top{position:fixed;right:24px;bottom:82px;z-index:90;display:grid;place-items:center;width:46px;height:46px;padding:0;border:3px solid transparent;border-radius:50%;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(var(--accent) var(--scroll-progress,0%),#eadfd3 0) border-box;color:#b84d1d;box-shadow:0 10px 26px rgba(47,36,25,.16);opacity:0;visibility:hidden;transform:translateY(8px);cursor:pointer;transition:opacity .2s ease,transform .2s ease,visibility .2s ease}
+.back-to-top svg{width:18px;height:18px}
+.back-to-top.is-visible{opacity:1;visibility:visible;transform:translateY(0)}
+.back-to-top:hover{color:#8f3614;box-shadow:0 14px 32px rgba(47,36,25,.22)}
+.back-to-top:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:600px){.back-to-top{right:14px;bottom:76px;width:42px;height:42px}}
+@media(prefers-reduced-motion:reduce){.back-to-top{transition:none}}

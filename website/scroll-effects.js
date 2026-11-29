@@ -56,3 +56,44 @@
   new MutationObserver(() => register(document)).observe(document.body, { childList: true, subtree: true });
   register(document);
 })();
+
+/* Reading progress, back-to-top, and keyboard search shortcut. */
+(function () {
+  const root = document.documentElement;
+  const top = document.querySelector('.back-to-top');
+  const search = document.querySelector('#nav-search-input');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let ticking = false;
+  function update() {
+    ticking = false;
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const progress = Math.min(100, Math.max(0, (window.scrollY / max) * 100));
+    root.style.setProperty('--scroll-progress', progress.toFixed(2) + '%');
+    if (top) top.classList.toggle('is-visible', window.scrollY > 520);
+  }
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(update);
+  }, { passive: true });
+  window.addEventListener('resize', update, { passive: true });
+  if (top) {
+    top.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: reduce.matches ? 'auto' : 'smooth' });
+    });
+  }
+  window.addEventListener('keydown', event => {
+    const target = event.target;
+    const typing = target instanceof HTMLElement && (target.matches('input, textarea, select') || target.isContentEditable);
+    if (!typing && (event.key === '/' || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k'))) {
+      if (search) {
+        event.preventDefault();
+        search.focus();
+        search.select();
+      }
+    } else if (event.key === 'Escape' && document.activeElement === search) {
+      search.blur();
+    }
+  });
+  update();
+})();
