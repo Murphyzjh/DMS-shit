@@ -12,8 +12,8 @@ UPDATE product SET title = 'Logitech MX Master 3 Mouse', description = 'Office m
 UPDATE product SET title = 'JBL GO 3 Bluetooth Speaker', description = 'Small but loud, stable Bluetooth, one small dent on the corner.' WHERE product_id = 12008;
 UPDATE product SET title = 'Desktop Organiser (3 tiers)', description = 'Spare organiser from moving out; drawers slide smoothly, fits a standard desk.' WHERE product_id = 12009;
 UPDATE product SET title = 'Folding Storage Box 60L', description = 'Folds flat, holds a full season of clothes, no cracks.' WHERE product_id = 12010;
-UPDATE product SET title = 'USB Desk Fan (quiet)', description = 'Three speeds, USB powered, works from a power bank when the dorm power is off.' WHERE product_id = 12011;
-UPDATE product SET title = 'LED Makeup Mirror with Light', description = 'Three light colours, adjustable brightness, desk stand, almost new.' WHERE product_id = 12012;
+UPDATE product SET title = 'Grey Reading Lamp', description = 'Adjustable reading lamp with a warm bulb; everything works, light wear on the base.' WHERE product_id = 12011;
+UPDATE product SET title = 'LED Vanity Mirror', description = 'Three light colours, adjustable brightness, desk stand, almost new.' WHERE product_id = 12012;
 UPDATE product SET title = 'Yoga Mat 183x61cm', description = 'Used a few times, no damage, carry strap included.' WHERE product_id = 12013;
 UPDATE product SET title = 'Sports Water Bottle 750ml', description = 'Seals well, no leaks, light wear, cleaned and sanitised.' WHERE product_id = 12014;
 UPDATE product SET title = 'Sports Backpack 20L', description = 'Separate shoe compartment and laptop sleeve, smooth zips.' WHERE product_id = 12015;

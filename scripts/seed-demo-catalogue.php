@@ -53,8 +53,8 @@ $listings = [
     // Dorm Supplies
     ['Desktop Organiser (3 tiers)', 28.00, 'Like new', 1, 3, 'demo-web-organizer.jpg', 'Spare organiser from moving out; drawers slide smoothly, fits a standard desk.'],
     ['Folding Storage Box 60L', 35.00, 'Good', 1, 3, 'demo-web-storage.jpg', 'Folds flat, holds a full season of clothes, no cracks.'],
-    ['USB Desk Fan (quiet)', 18.00, 'Good', 1, 3, 'demo-web-fan.jpg', 'Three speeds, USB powered, works from a power bank when the dorm power is off.'],
-    ['LED Makeup Mirror with Light', 55.00, 'Like new', 1, 3, 'demo-web-mirror.jpg', 'Three light colours, adjustable brightness, desk stand, almost new.'],
+    ['Grey Reading Lamp', 45.00, 'Like new', 1, 3, 'lamp-cutout.png', 'Adjustable reading lamp with a warm bulb; everything works, light wear on the base.'],
+    ['LED Vanity Mirror', 55.00, 'Like new', 1, 3, 'demo-web-mirror.jpg', 'Three light colours, adjustable brightness, desk stand, almost new.'],
     // Sports & Outing
     ['Yoga Mat 183x61cm', 40.00, 'Like new', 1, 4, 'demo-web-yoga.jpg', 'Used a few times, no damage, carry strap included.'],
     ['Sports Water Bottle 750ml', 15.00, 'Good', 1, 4, 'demo-web-bottle.jpg', 'Seals well, no leaks, light wear, cleaned and sanitised.'],

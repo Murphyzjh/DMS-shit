@@ -97,8 +97,12 @@ if ($imageColumn === 'image_data') {
         ORDER BY pi.is_cover DESC, pi.sort_order ASC, pi.image_id ASC LIMIT 1)";
 }
 
-// Listings with real photos come first; within them, order by category then id so the demo page always has images.
-$realCoverSql = "COALESCE($coverMetricSql, 0)";
+// Listings with real photos come first; within them, order by category then id
+// so the first page always shows a mix of categories (and the hero can find its
+// book / headphone / lamp picks).
+$realCoverSql = $imageColumn === 'image_data'
+    ? "CASE WHEN $coverMetricSql > 1024 THEN 1 ELSE 0 END"
+    : "COALESCE($coverMetricSql, 0)";
 $order = "$realCoverSql DESC, p.category_id ASC, p.product_id DESC";
 if ($sort === 'price_asc') {
     $order = 'p.price ASC, p.product_id DESC';

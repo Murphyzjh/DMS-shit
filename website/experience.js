@@ -35,7 +35,7 @@ document.addEventListener('huishi:intro-done',tryFeatureReveal);
 document.addEventListener('huishi:catalogue-live',()=>{featureSnapshot=null;renderFeature();});
 function featureKind(p){
   const text=(p.name||'')+' '+(p.categoryName||'');
-  if(/lamp|light|desk light/i.test(text))return 'lamp';
+  if(/lamp|desk light|reading light/i.test(text))return 'lamp';
   if(/headphone|headset|earbud/i.test(text))return 'headphones';
   if(/book|textbook|novel|poetry|reading/i.test(text))return 'books';
   return '';
