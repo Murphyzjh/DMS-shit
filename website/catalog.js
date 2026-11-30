@@ -264,7 +264,9 @@ document.addEventListener('click', e => {
   if (hoverCategory) {
     e.preventDefault();
     applyShopState({ category: hoverCategory.dataset.hoverCategory });
-    hoverCategory.closest('.nav-hover')?.querySelector('.nav-hover-trigger')?.setAttribute('aria-expanded', 'false');
+    const group = hoverCategory.closest('.nav-hover');
+    group?.classList.remove('is-open');
+    group?.querySelector('.nav-hover-trigger')?.setAttribute('aria-expanded', 'false');
     return;
   }
   const page = e.target.closest('[data-shop-page]');
@@ -288,15 +290,27 @@ document.addEventListener('click', e => {
   }
 });
 
-/* Keep the hover menu's accessible state in sync with hover/focus. */
+/* Discover menu: click to open, click outside / Esc / choosing a category to close.
+   (The old version opened on hover, which closed again when the pointer crossed the gap.) */
 document.querySelectorAll('.nav-hover').forEach(group => {
   const trigger = group.querySelector('.nav-hover-trigger');
   if (!trigger) return;
-  group.addEventListener('mouseenter', () => trigger.setAttribute('aria-expanded', 'true'));
-  group.addEventListener('mouseleave', () => trigger.setAttribute('aria-expanded', 'false'));
-  group.addEventListener('focusin', () => trigger.setAttribute('aria-expanded', 'true'));
-  group.addEventListener('focusout', event => {
-    if (!group.contains(event.relatedTarget)) trigger.setAttribute('aria-expanded', 'false');
+  const setOpen = open => {
+    group.classList.toggle('is-open', open);
+    trigger.setAttribute('aria-expanded', String(open));
+  };
+  trigger.addEventListener('click', event => {
+    event.preventDefault();
+    setOpen(!group.classList.contains('is-open'));
+  });
+  group.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      setOpen(false);
+      trigger.focus();
+    }
+  });
+  document.addEventListener('click', event => {
+    if (!group.contains(event.target)) setOpen(false);
   });
 });
 

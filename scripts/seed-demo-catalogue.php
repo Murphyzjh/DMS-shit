@@ -41,35 +41,35 @@ $buyer = ['email' => 's279100@mail.bnbu.edu.cn', 'nickname' => '演示买家'];
  */
 $listings = [
     // Books & Textbooks
-    ['《数据库系统概念》第 7 版', 45.00, 'Good', 1, 1, 'demo-web-book-1.jpg', '数据库课程教材，重点章节有少量铅笔标注，其余干净，图书馆门口面交。'],
-    ['《经济学原理》微观分册', 38.00, 'Like new', 1, 1, 'demo-web-book-2.jpg', '大一通识课用书，只翻过前两章，无笔记，可当面检查。'],
-    ['雅思写作真题与范文', 25.00, 'Good', 1, 1, 'demo-web-book-3.jpg', '备考雅思时买的真题集，写作部分写过几页，其余完好。'],
-    ['英文原版小说 The Kite Runner', 30.00, 'Like new', 1, 1, 'demo-web-book-4.jpg', '原版小说，读完一遍，无划线，适合练阅读。'],
+    ['Database System Concepts (7th Edition)', 45.00, 'Good', 1, 1, 'demo-web-book-1.jpg', 'Course textbook, a few pencil notes in the key chapters; meet at the library entrance.'],
+    ['Principles of Economics (Micro)', 38.00, 'Like new', 1, 1, 'demo-web-book-2.jpg', 'Used for one intro course, only the first two chapters opened, no notes.'],
+    ['IELTS Writing Practice Tests', 25.00, 'Good', 1, 1, 'demo-web-book-3.jpg', 'Bought while preparing for IELTS; a few pages written in, the rest clean.'],
+    ['The Kite Runner (English original)', 30.00, 'Like new', 1, 1, 'demo-web-book-4.jpg', 'Read once, no markings, good for reading practice.'],
     // Digital & Electronics
-    ['Sony WH-1000XM4 头戴降噪耳机', 480.00, 'Good', 1, 2, 'demo-web-headphones-2.jpg', '降噪和续航都正常，耳罩有轻微使用痕迹，附原装收纳盒。'],
-    ['Keychron K2 机械键盘 茶轴', 260.00, 'Like new', 1, 2, 'demo-web-keyboard.jpg', '茶轴，宿舍自用半年，键帽无油光，送一套备用键帽。'],
-    ['罗技 MX Master 3 无线鼠标', 230.00, 'Good', 1, 2, 'demo-web-mouse.jpg', '办公用鼠标，滚轮和侧键正常，电池健康，带接收器。'],
-    ['JBL GO 3 便携蓝牙音箱', 120.00, 'Good', 1, 2, 'demo-web-speaker.jpg', '小体积大音量，蓝牙连接稳定，边角有一点磕碰不影响使用。'],
+    ['Sony WH-1000XM4 Headphones', 480.00, 'Good', 1, 2, 'demo-web-headphones-2.jpg', 'Noise cancelling and battery both fine; light wear on the earpads, case included.'],
+    ['Keychron K2 Mechanical Keyboard (Brown)', 260.00, 'Like new', 1, 2, 'demo-web-keyboard.jpg', 'Brown switches, used for one semester in the dorm, keycaps clean, spare set included.'],
+    ['Logitech MX Master 3 Mouse', 230.00, 'Good', 1, 2, 'demo-web-mouse.jpg', 'Office mouse, wheel and side buttons work, good battery, receiver included.'],
+    ['JBL GO 3 Bluetooth Speaker', 120.00, 'Good', 1, 2, 'demo-web-speaker.jpg', 'Small but loud, stable Bluetooth, one small dent on the corner.'],
     // Dorm Supplies
-    ['桌面收纳盒（三层）', 28.00, 'Like new', 1, 3, 'demo-web-organizer.jpg', '搬宿舍多出来的收纳盒，抽屉顺滑，尺寸适合标准书桌。'],
-    ['折叠收纳箱 60L', 35.00, 'Good', 1, 3, 'demo-web-storage.jpg', '可折叠，装换季衣物很能装，箱体无破损。'],
-    ['USB 桌面小风扇 静音款', 18.00, 'Good', 1, 3, 'demo-web-fan.jpg', '三档风速，USB 供电，宿舍断电时接充电宝也能用。'],
-    ['LED 化妆镜 带补光', 55.00, 'Like new', 1, 3, 'demo-web-mirror.jpg', '三色补光，亮度可调，桌面立式，几乎全新。'],
+    ['Desktop Organiser (3 tiers)', 28.00, 'Like new', 1, 3, 'demo-web-organizer.jpg', 'Spare organiser from moving out; drawers slide smoothly, fits a standard desk.'],
+    ['Folding Storage Box 60L', 35.00, 'Good', 1, 3, 'demo-web-storage.jpg', 'Folds flat, holds a full season of clothes, no cracks.'],
+    ['USB Desk Fan (quiet)', 18.00, 'Good', 1, 3, 'demo-web-fan.jpg', 'Three speeds, USB powered, works from a power bank when the dorm power is off.'],
+    ['LED Makeup Mirror with Light', 55.00, 'Like new', 1, 3, 'demo-web-mirror.jpg', 'Three light colours, adjustable brightness, desk stand, almost new.'],
     // Sports & Outing
-    ['瑜伽垫 加厚防滑 183×61cm', 40.00, 'Like new', 1, 4, 'demo-web-yoga.jpg', '买来只练过几次，无破损，附收纳背带。'],
-    ['运动水壶 750ml', 15.00, 'Good', 1, 4, 'demo-web-bottle.jpg', '密封良好不漏水，杯身有轻微使用痕迹，已清洗消毒。'],
-    ['运动双肩包 20L', 60.00, 'Good', 1, 4, 'demo-web-backpack.jpg', '有独立鞋仓和电脑隔层，拉链顺滑，适合健身或短途出行。'],
-    ['白色休闲运动鞋 42 码', 90.00, 'Good', 1, 4, 'demo-web-shoe-2.jpg', '穿过几次，鞋底磨损很轻，已清洗，鞋盒可一起给。'],
+    ['Yoga Mat 183x61cm', 40.00, 'Like new', 1, 4, 'demo-web-yoga.jpg', 'Used a few times, no damage, carry strap included.'],
+    ['Sports Water Bottle 750ml', 15.00, 'Good', 1, 4, 'demo-web-bottle.jpg', 'Seals well, no leaks, light wear, cleaned and sanitised.'],
+    ['Sports Backpack 20L', 60.00, 'Good', 1, 4, 'demo-web-backpack.jpg', 'Separate shoe compartment and laptop sleeve, smooth zips.'],
+    ['White Sneakers (EU 42)', 90.00, 'Good', 1, 4, 'demo-web-shoe-2.jpg', 'Worn a few times, soles barely worn, cleaned, box included.'],
     // Clothing & Accessories
-    ['蓝色针织开衫 M 码', 45.00, 'Like new', 1, 5, 'demo-web-clothing-1.jpg', '只穿过两次，无起球，尺码偏大，适合 165cm 左右。'],
-    ['牛仔外套 L 码', 60.00, 'Good', 1, 5, 'demo-web-clothing-3.jpg', '经典水洗蓝，版型宽松，袖口有正常穿着痕迹。'],
-    ['格纹羊毛围巾', 30.00, 'Like new', 1, 5, 'demo-web-clothing-4.jpg', '冬天买的，戴过一季，无勾丝，已干洗。'],
-    ['直筒牛仔裤 30 码', 35.00, 'Good', 1, 5, 'demo-web-jeans.jpg', '腰围 30，裤长合适 175cm 左右，无破洞。'],
-    // Digital Materials (no hand-over)
-    ['雅思口语题库 PDF（2026 版）', 9.90, 'Not applicable', 0, 6, 'demo-digital-1.svg', '按话题整理的口语题库，含参考答案，付款后发送网盘链接。'],
-    ['英文简历模板 + 求职指南', 5.00, 'Not applicable', 0, 6, 'demo-digital-2.svg', 'Word / Pages 双版本模板，附投递时间线，付款后邮件发送。'],
-    ['高数期末复习资料包', 12.00, 'Not applicable', 0, 6, 'demo-digital-3.svg', '历年题分类整理 + 公式速查表，PDF 格式，付款后发送。'],
-    ['在线课程会员卡（30 天）', 20.00, 'Not applicable', 0, 6, 'demo-digital-4.svg', '闲置的月度会员兑换码，未激活，付款后发送兑换方式。'],
+    ['Blue Knit Cardigan (M)', 45.00, 'Like new', 1, 5, 'demo-web-clothing-1.jpg', 'Worn twice, no pilling, runs slightly large, fits around 165cm.'],
+    ['Denim Jacket (L)', 60.00, 'Good', 1, 5, 'demo-web-clothing-3.jpg', 'Classic washed blue, relaxed fit, normal wear on the cuffs.'],
+    ['Plaid Wool Scarf', 30.00, 'Like new', 1, 5, 'demo-web-clothing-4.jpg', 'Bought last winter, worn one season, no snags, dry cleaned.'],
+    ['Straight-leg Jeans (W30)', 35.00, 'Good', 1, 5, 'demo-web-jeans.jpg', 'Waist 30, length suits around 175cm, no rips.'],
+    // Digital Materials
+    ['IELTS Speaking Question Bank (PDF, 2026)', 9.90, 'Not applicable', 0, 6, 'demo-digital-1.svg', 'Topic-based speaking questions with sample answers; cloud link sent after payment.'],
+    ['English CV Template + Job Guide', 5.00, 'Not applicable', 0, 6, 'demo-digital-2.svg', 'Word / Pages templates plus an application timeline; sent by email after payment.'],
+    ['Calculus Final Revision Pack', 12.00, 'Not applicable', 0, 6, 'demo-digital-3.svg', 'Past papers sorted by topic plus a formula sheet, PDF, sent after payment.'],
+    ['Online Course Membership (30 days)', 20.00, 'Not applicable', 0, 6, 'demo-digital-4.svg', 'Unused monthly membership code; activation details sent after payment.'],
 ];
 
 function mime_for(string $file): string
