@@ -2,8 +2,8 @@
 /**
  * GET /api/reports.php
  *
- * 当前用户提交过的举报，以及管理员处理后的结果。
- * 只读，不写库；数据来自 report 与 reviewed_by。
+ * Reports filed by the current user, with the outcome after admin review.
+ * Read-only; the data comes from report and reviewed_by.
  */
 declare(strict_types=1);
 

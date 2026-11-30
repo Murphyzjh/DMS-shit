@@ -24,11 +24,11 @@
     if (raw.type) return raw.type;
     if (itemType === 'virtual' || itemType === 'digital') return 'digital';
     const name = String(categoryName || '').toLowerCase();
-    if (/book|书籍|教材/.test(name)) return 'books';
-    if (/dorm|home|living|生活|家居/.test(name)) return 'lamp';
-    if (/digital|electronic|audio|数码|电子/.test(name)) return 'headphones';
-    if (/cloth|apparel|fashion|服饰|服装|衣|鞋/.test(name)) return 'fashion';
-    if (/sport|outdoor|运动|户外/.test(name)) return 'sports';
+    if (/book|textbook/i.test(name)) return 'books';
+    if (/dorm|home|living/i.test(name)) return 'lamp';
+    if (/digital|electronic|audio/i.test(name)) return 'headphones';
+    if (/cloth|apparel|fashion|wear|shoe/i.test(name)) return 'fashion';
+    if (/sport|outdoor|fitness|yoga/i.test(name)) return 'sports';
     return 'books';
   }
 

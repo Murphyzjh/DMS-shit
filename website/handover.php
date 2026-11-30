@@ -2,13 +2,14 @@
 declare(strict_types=1);
 
 /**
- * 面交码（Handover code）
+ * Handover code
  *
- * 4 位数字，直接由 order_no 推导，不占用任何字段。买家在「我的订单」看到它，
- * 卖家在确认交付时必须输入；输错就无法把订单推进到 awaiting_meetup。
+ * A four-digit code derived from order_no, so it needs no extra column. The
+ * buyer sees it on the order page; the seller has to type it before an in-person
+ * order can move to awaiting_meetup.
  *
- * 这不是密码学的安全凭据（双方都能算出来），而是一个当面交接的仪式：
- * 卖家必须真的见到买家、真的拿到码，才能点下「确认交付」。
+ * This is not a cryptographic secret (both sides can derive it); it is a ritual
+ * for the handover: the seller must have actually met the buyer to know the code.
  */
 function handover_code(string $orderNo): string
 {

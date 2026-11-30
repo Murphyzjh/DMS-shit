@@ -212,7 +212,7 @@ async function loadCatalogue(options = {}) {
     if (seq !== shopView.seq) return;
     shopView.loading = false;
     shopView.error = err && err.message ? err.message : 'Network error. Please try again later.';
-    // 已经切到购物车/订单等其它路由时，不要把集市重新画回去。
+    // If the user already moved to cart/orders, do not paint the catalogue back.
     if ((location.hash.slice(1) || 'browse') === 'browse') renderBrowse();
   }
 }

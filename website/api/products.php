@@ -83,7 +83,7 @@ $bindAll = static function (PDOStatement $stmt, array $params): void {
 
 [$whereSql, $whereParams] = $build();
 
-// 两种图片存储都要兼容：huishi_v4 用 MEDIUMBLOB(image_data)，另一版 14 表结构用 image_path。
+// Support both image storages: huishi_v4 uses MEDIUMBLOB(image_data), the other 14-table schema uses image_path.
 $imageColumn = column_exists($pdo, 'product_image', 'image_data') ? 'image_data' : 'image_path';
 if ($imageColumn === 'image_data') {
     $coverMetricSql = "(SELECT LENGTH(pi.image_data)
@@ -97,7 +97,7 @@ if ($imageColumn === 'image_data') {
         ORDER BY pi.is_cover DESC, pi.sort_order ASC, pi.image_id ASC LIMIT 1)";
 }
 
-// 有真实照片的排在前面；同类里再按分类和编号排序，保证演示首屏有图。
+// Listings with real photos come first; within them, order by category then id so the demo page always has images.
 $realCoverSql = "COALESCE($coverMetricSql, 0)";
 $order = "$realCoverSql DESC, p.category_id ASC, p.product_id DESC";
 if ($sort === 'price_asc') {

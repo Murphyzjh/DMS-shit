@@ -1,6 +1,6 @@
-/* 面交验货卡：按分类生成的验货清单。 */
+/* Handover checklist: a category-specific inspection list. */
 
-/* ---------- 面交验货卡 ---------- */
+/* ---------- Handover checklist ---------- */
 
 .inspect-dialog {
   border: 0;

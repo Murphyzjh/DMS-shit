@@ -1,5 +1,5 @@
-/* 首屏视差：滚动时让抠图商品与文案以不同速度移动。
- * 只写 CSS 变量，不做布局读写；一趟 rAF 内完成。 */
+/* Hero parallax: the cut-out product and the copy move at different speeds.
+ * Writes CSS variables only, no layout reads, all inside one rAF. */
 (function () {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const wide = window.matchMedia('(min-width: 800px)');

@@ -2,10 +2,10 @@
 -- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
--- 主机： 127.0.0.1
--- 生成日期： 2026-11-25 15:57:30
--- 服务器版本： 10.11.16-MariaDB
--- PHP 版本： 8.5.12
+-- Host: 127.0.0.1
+-- Generation date: 2026-11-25 15:57:30
+-- Server version: 10.11.16-MariaDB
+-- PHP version: 8.5.12
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -18,13 +18,13 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- 数据库： `huishi_v4`
+-- Database: `huishi_v4`
 --
 
 -- --------------------------------------------------------
 
 --
--- 表的结构 `administrator`
+-- Table structure for `administrator`
 --
 
 CREATE TABLE `administrator` (
@@ -32,7 +32,7 @@ CREATE TABLE `administrator` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- 转存表中的数据 `administrator`
+-- Data for table `administrator`
 --
 
 INSERT INTO `administrator` (`user_id`) VALUES
@@ -48,7 +48,7 @@ INSERT INTO `administrator` (`user_id`) VALUES
 (12010);
 
 --
--- 触发器 `administrator`
+-- Triggers for `administrator`
 --
 DELIMITER $$
 CREATE TRIGGER `trg_admin_user_role_check_ins` BEFORE INSERT ON `administrator` FOR EACH ROW BEGIN
@@ -70,7 +70,7 @@ DELIMITER ;
 -- --------------------------------------------------------
 
 --
--- 表的结构 `cart`
+-- Table structure for `cart`
 --
 
 CREATE TABLE `cart` (
@@ -80,7 +80,7 @@ CREATE TABLE `cart` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- 转存表中的数据 `cart`
+-- Data for table `cart`
 --
 
 INSERT INTO `cart` (`cart_id`, `user_id`, `last_update`) VALUES
@@ -12106,7 +12106,7 @@ INSERT INTO `cart` (`cart_id`, `user_id`, `last_update`) VALUES
 -- --------------------------------------------------------
 
 --
--- 表的结构 `category`
+-- Table structure for `category`
 --
 
 CREATE TABLE `category` (
@@ -12115,7 +12115,7 @@ CREATE TABLE `category` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- 转存表中的数据 `category`
+-- Data for table `category`
 --
 
 INSERT INTO `category` (`category_id`, `name`) VALUES
@@ -12129,7 +12129,7 @@ INSERT INTO `category` (`category_id`, `name`) VALUES
 -- --------------------------------------------------------
 
 --
--- 表的结构 `in_cart`
+-- Table structure for `in_cart`
 --
 
 CREATE TABLE `in_cart` (
@@ -12138,7 +12138,7 @@ CREATE TABLE `in_cart` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- 转存表中的数据 `in_cart`
+-- Data for table `in_cart`
 --
 
 INSERT INTO `in_cart` (`cart_id`, `product_id`) VALUES
@@ -64156,7 +64156,7 @@ INSERT INTO `in_cart` (`cart_id`, `product_id`) VALUES
 (11000, 10100);
 
 --
--- 触发器 `in_cart`
+-- Triggers for `in_cart`
 --
 DELIMITER $$
 CREATE TRIGGER `trg_cart_validate` BEFORE INSERT ON `in_cart` FOR EACH ROW BEGIN
@@ -64185,7 +64185,7 @@ DELIMITER ;
 -- --------------------------------------------------------
 
 --
--- 表的结构 `normal_user`
+-- Table structure for `normal_user`
 --
 
 CREATE TABLE `normal_user` (
@@ -64194,7 +64194,7 @@ CREATE TABLE `normal_user` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- 转存表中的数据 `normal_user`
+-- Data for table `normal_user`
 --
 
 INSERT INTO `normal_user` (`user_id`, `created_at`) VALUES
@@ -76206,7 +76206,7 @@ INSERT INTO `normal_user` (`user_id`, `created_at`) VALUES
 (12000, '2026-09-08 15:44:58');
 
 --
--- 触发器 `normal_user`
+-- Triggers for `normal_user`
 --
 DELIMITER $$
 CREATE TRIGGER `trg_normal_user_role_check_ins` BEFORE INSERT ON `normal_user` FOR EACH ROW BEGIN
@@ -76228,7 +76228,7 @@ DELIMITER ;
 -- --------------------------------------------------------
 
 --
--- 表的结构 `order`
+-- Table structure for `order`
 --
 
 CREATE TABLE `order` (
@@ -76249,7 +76249,7 @@ CREATE TABLE `order` (
 ) ;
 
 --
--- 转存表中的数据 `order`
+-- Data for table `order`
 --
 
 INSERT INTO `order` (`order_id`, `order_no`, `contact_name`, `contact_phone`, `unit_price`, `meetup_place`, `status`, `created_at`, `completed_at`, `paid_at`, `user_id`, `cancelled_at`, `product_id`, `deleted_at`) VALUES
@@ -87294,7 +87294,7 @@ INSERT INTO `order` (`order_id`, `order_no`, `contact_name`, `contact_phone`, `u
 (11000, 'ORD2026F011000', 'Lucas Ho', '1745801430', 77.93, 'Dorm lobby, Cultural Village', 'pending_payment', '2026-11-04 13:31:20', NULL, NULL, 3484, NULL, 10600, NULL);
 
 --
--- 触发器 `order`
+-- Triggers for `order`
 --
 DELIMITER $$
 CREATE TRIGGER `trg_order_after_cancel_release` AFTER UPDATE ON `order` FOR EACH ROW BEGIN
@@ -87478,7 +87478,7 @@ DELIMITER ;
 -- --------------------------------------------------------
 
 --
--- 表的结构 `order_amount`
+-- Table structure for `order_amount`
 --
 
 CREATE TABLE `order_amount` (
@@ -87487,7 +87487,7 @@ CREATE TABLE `order_amount` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- 转存表中的数据 `order_amount`
+-- Data for table `order_amount`
 --
 
 INSERT INTO `order_amount` (`order_id`, `amount`) VALUES
@@ -98497,7 +98497,7 @@ INSERT INTO `order_amount` (`order_id`, `amount`) VALUES
 -- --------------------------------------------------------
 
 --
--- 表的结构 `payment`
+-- Table structure for `payment`
 --
 
 CREATE TABLE `payment` (
@@ -98509,7 +98509,7 @@ CREATE TABLE `payment` (
 ) ;
 
 --
--- 转存表中的数据 `payment`
+-- Data for table `payment`
 --
 
 INSERT INTO `payment` (`payment_id`, `order_id`, `method`, `status`, `idempotency_key`) VALUES
@@ -109074,7 +109074,7 @@ INSERT INTO `payment` (`payment_id`, `order_id`, `method`, `status`, `idempotenc
 (10550, 10999, 'wallet', 'created', 'IK26F010550');
 
 --
--- 触发器 `payment`
+-- Triggers for `payment`
 --
 DELIMITER $$
 CREATE TRIGGER `trg_payment_before_insert` BEFORE INSERT ON `payment` FOR EACH ROW BEGIN
@@ -109125,7 +109125,7 @@ DELIMITER ;
 -- --------------------------------------------------------
 
 --
--- 表的结构 `product`
+-- Table structure for `product`
 --
 
 CREATE TABLE `product` (
@@ -109142,7 +109142,7 @@ CREATE TABLE `product` (
 ) ;
 
 --
--- 转存表中的数据 `product`
+-- Data for table `product`
 --
 
 INSERT INTO `product` (`product_id`, `title`, `price`, `description`, `status`, `deleted_at`, `requires_shipping`, `category_id`, `user_id`, `item_condition`) VALUES
@@ -121203,7 +121203,7 @@ INSERT INTO `product` (`product_id`, `title`, `price`, `description`, `status`, 
 (12000, 'Casio Vintage Digital Watch', 243.47, 'Second-hand item from my dorm room, brand new, never opened. runs small, check the size, price is negotiable. urgent sale, available tonight', 'removed', '2026-11-18 21:40:00', 1, 5, 1216, 'New');
 
 --
--- 触发器 `product`
+-- Triggers for `product`
 --
 DELIMITER $$
 CREATE TRIGGER `trg_product_block_physical_delete` BEFORE DELETE ON `product` FOR EACH ROW BEGIN
@@ -121320,7 +121320,7 @@ DELIMITER ;
 -- --------------------------------------------------------
 
 --
--- 表的结构 `product_image`
+-- Table structure for `product_image`
 --
 
 CREATE TABLE `product_image` (
@@ -121333,7 +121333,7 @@ CREATE TABLE `product_image` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- 转存表中的数据 `product_image`
+-- Data for table `product_image`
 --
 
 INSERT INTO `product_image` (`image_id`, `product_id`, `sort_order`, `is_cover`, `image_data`, `mime_type`) VALUES
@@ -173849,7 +173849,7 @@ INSERT INTO `product_image` (`image_id`, `product_id`, `sort_order`, `is_cover`,
 -- --------------------------------------------------------
 
 --
--- 表的结构 `product_status`
+-- Table structure for `product_status`
 --
 
 CREATE TABLE `product_status` (
@@ -173858,7 +173858,7 @@ CREATE TABLE `product_status` (
 ) ;
 
 --
--- 转存表中的数据 `product_status`
+-- Data for table `product_status`
 --
 
 INSERT INTO `product_status` (`product_id`, `status`) VALUES
@@ -185869,7 +185869,7 @@ INSERT INTO `product_status` (`product_id`, `status`) VALUES
 -- --------------------------------------------------------
 
 --
--- 表的结构 `report`
+-- Table structure for `report`
 --
 
 CREATE TABLE `report` (
@@ -185882,7 +185882,7 @@ CREATE TABLE `report` (
 ) ;
 
 --
--- 转存表中的数据 `report`
+-- Data for table `report`
 --
 
 INSERT INTO `report` (`report_id`, `cid`, `product_id`, `created_at`, `status`, `reason`) VALUES
@@ -197913,7 +197913,7 @@ INSERT INTO `report` (`report_id`, `cid`, `product_id`, `created_at`, `status`, 
 (12000, 7182, 12000, '2026-10-13 03:59:31', 'pending', 'Seller left a WeChat ID in the description, pushing an off-platform deal');
 
 --
--- 触发器 `report`
+-- Triggers for `report`
 --
 DELIMITER $$
 CREATE TRIGGER `trg_report_approved` AFTER UPDATE ON `report` FOR EACH ROW BEGIN
@@ -197964,7 +197964,7 @@ DELIMITER ;
 -- --------------------------------------------------------
 
 --
--- 表的结构 `reviewed_by`
+-- Table structure for `reviewed_by`
 --
 
 CREATE TABLE `reviewed_by` (
@@ -197974,7 +197974,7 @@ CREATE TABLE `reviewed_by` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- 转存表中的数据 `reviewed_by`
+-- Data for table `reviewed_by`
 --
 
 INSERT INTO `reviewed_by` (`report_id`, `reviewed_admin_id`, `reviewed_at`) VALUES
@@ -207987,7 +207987,7 @@ INSERT INTO `reviewed_by` (`report_id`, `reviewed_admin_id`, `reviewed_at`) VALU
 (10000, 12001, '2026-10-27 11:10:03');
 
 --
--- 触发器 `reviewed_by`
+-- Triggers for `reviewed_by`
 --
 DELIMITER $$
 CREATE TRIGGER `trg_reviewed_by_before_insert` BEFORE INSERT ON `reviewed_by` FOR EACH ROW BEGIN
@@ -208001,7 +208001,7 @@ DELIMITER ;
 -- --------------------------------------------------------
 
 --
--- 表的结构 `user`
+-- Table structure for `user`
 --
 
 CREATE TABLE `user` (
@@ -208016,7 +208016,7 @@ CREATE TABLE `user` (
 ) ;
 
 --
--- 转存表中的数据 `user`
+-- Data for table `user`
 --
 
 INSERT INTO `user` (`user_id`, `nickname`, `email`, `password`, `status`, `role`, `personal_intro`, `profile_pic`) VALUES
@@ -220067,44 +220067,44 @@ INSERT INTO `user` (`user_id`, `nickname`, `email`, `password`, `status`, `role`
 (12010, 'Admin 10', 'admin10@mail.bnbu.edu.cn', '$argon2id$v=19$m=19456,t=2,p=1$N0IxU2pROFo1aWZUeC9CZw$pJCpyF1VByQfIKkXTcG2/Nui0GP1CRstw6dPkqIO2Zg', 'active', 'administrator', NULL, '');
 
 --
--- 转储表的索引
+-- Indexes for dumped tables
 --
 
 --
--- 表的索引 `administrator`
+-- Indexes for `administrator`
 --
 ALTER TABLE `administrator`
   ADD PRIMARY KEY (`user_id`);
 
 --
--- 表的索引 `cart`
+-- Indexes for `cart`
 --
 ALTER TABLE `cart`
   ADD PRIMARY KEY (`cart_id`),
   ADD UNIQUE KEY `user_id` (`user_id`);
 
 --
--- 表的索引 `category`
+-- Indexes for `category`
 --
 ALTER TABLE `category`
   ADD PRIMARY KEY (`category_id`),
   ADD UNIQUE KEY `name` (`name`);
 
 --
--- 表的索引 `in_cart`
+-- Indexes for `in_cart`
 --
 ALTER TABLE `in_cart`
   ADD PRIMARY KEY (`cart_id`,`product_id`),
   ADD KEY `product_id` (`product_id`);
 
 --
--- 表的索引 `normal_user`
+-- Indexes for `normal_user`
 --
 ALTER TABLE `normal_user`
   ADD PRIMARY KEY (`user_id`);
 
 --
--- 表的索引 `order`
+-- Indexes for `order`
 --
 ALTER TABLE `order`
   ADD PRIMARY KEY (`order_id`),
@@ -220113,13 +220113,13 @@ ALTER TABLE `order`
   ADD KEY `product_id` (`product_id`);
 
 --
--- 表的索引 `order_amount`
+-- Indexes for `order_amount`
 --
 ALTER TABLE `order_amount`
   ADD PRIMARY KEY (`order_id`);
 
 --
--- 表的索引 `payment`
+-- Indexes for `payment`
 --
 ALTER TABLE `payment`
   ADD PRIMARY KEY (`payment_id`),
@@ -220127,7 +220127,7 @@ ALTER TABLE `payment`
   ADD KEY `order_id` (`order_id`);
 
 --
--- 表的索引 `product`
+-- Indexes for `product`
 --
 ALTER TABLE `product`
   ADD PRIMARY KEY (`product_id`),
@@ -220135,20 +220135,20 @@ ALTER TABLE `product`
   ADD KEY `user_id` (`user_id`);
 
 --
--- 表的索引 `product_image`
+-- Indexes for `product_image`
 --
 ALTER TABLE `product_image`
   ADD PRIMARY KEY (`image_id`),
   ADD KEY `product_id` (`product_id`);
 
 --
--- 表的索引 `product_status`
+-- Indexes for `product_status`
 --
 ALTER TABLE `product_status`
   ADD PRIMARY KEY (`product_id`);
 
 --
--- 表的索引 `report`
+-- Indexes for `report`
 --
 ALTER TABLE `report`
   ADD PRIMARY KEY (`report_id`),
@@ -220156,141 +220156,141 @@ ALTER TABLE `report`
   ADD KEY `product_id` (`product_id`);
 
 --
--- 表的索引 `reviewed_by`
+-- Indexes for `reviewed_by`
 --
 ALTER TABLE `reviewed_by`
   ADD PRIMARY KEY (`report_id`,`reviewed_admin_id`),
   ADD KEY `reviewed_admin_id` (`reviewed_admin_id`);
 
 --
--- 表的索引 `user`
+-- Indexes for `user`
 --
 ALTER TABLE `user`
   ADD PRIMARY KEY (`user_id`),
   ADD UNIQUE KEY `email` (`email`);
 
 --
--- 在导出的表使用AUTO_INCREMENT
+-- AUTO_INCREMENT for dumped tables
 --
 
 --
--- 使用表AUTO_INCREMENT `cart`
+-- AUTO_INCREMENT for table `cart`
 --
 ALTER TABLE `cart`
   MODIFY `cart_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12011;
 
 --
--- 使用表AUTO_INCREMENT `category`
+-- AUTO_INCREMENT for table `category`
 --
 ALTER TABLE `category`
   MODIFY `category_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
--- 使用表AUTO_INCREMENT `order`
+-- AUTO_INCREMENT for table `order`
 --
 ALTER TABLE `order`
   MODIFY `order_id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- 使用表AUTO_INCREMENT `payment`
+-- AUTO_INCREMENT for table `payment`
 --
 ALTER TABLE `payment`
   MODIFY `payment_id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- 使用表AUTO_INCREMENT `product`
+-- AUTO_INCREMENT for table `product`
 --
 ALTER TABLE `product`
   MODIFY `product_id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- 使用表AUTO_INCREMENT `product_image`
+-- AUTO_INCREMENT for table `product_image`
 --
 ALTER TABLE `product_image`
   MODIFY `image_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=52272;
 
 --
--- 使用表AUTO_INCREMENT `report`
+-- AUTO_INCREMENT for table `report`
 --
 ALTER TABLE `report`
   MODIFY `report_id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- 限制导出的表
+-- Constraints for dumped tables
 --
 
 --
--- 限制表 `administrator`
+-- Constraints for `administrator`
 --
 ALTER TABLE `administrator`
   ADD CONSTRAINT `administrator_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`) ON DELETE CASCADE;
 
 --
--- 限制表 `cart`
+-- Constraints for `cart`
 --
 ALTER TABLE `cart`
   ADD CONSTRAINT `cart_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`);
 
 --
--- 限制表 `in_cart`
+-- Constraints for `in_cart`
 --
 ALTER TABLE `in_cart`
   ADD CONSTRAINT `in_cart_ibfk_1` FOREIGN KEY (`cart_id`) REFERENCES `cart` (`cart_id`),
   ADD CONSTRAINT `in_cart_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `product` (`product_id`);
 
 --
--- 限制表 `normal_user`
+-- Constraints for `normal_user`
 --
 ALTER TABLE `normal_user`
   ADD CONSTRAINT `normal_user_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`) ON DELETE CASCADE;
 
 --
--- 限制表 `order`
+-- Constraints for `order`
 --
 ALTER TABLE `order`
   ADD CONSTRAINT `order_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`),
   ADD CONSTRAINT `order_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `product` (`product_id`);
 
 --
--- 限制表 `order_amount`
+-- Constraints for `order_amount`
 --
 ALTER TABLE `order_amount`
   ADD CONSTRAINT `order_amount_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `order` (`order_id`) ON DELETE CASCADE;
 
 --
--- 限制表 `payment`
+-- Constraints for `payment`
 --
 ALTER TABLE `payment`
   ADD CONSTRAINT `payment_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `order` (`order_id`);
 
 --
--- 限制表 `product`
+-- Constraints for `product`
 --
 ALTER TABLE `product`
   ADD CONSTRAINT `product_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `category` (`category_id`),
   ADD CONSTRAINT `product_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`);
 
 --
--- 限制表 `product_image`
+-- Constraints for `product_image`
 --
 ALTER TABLE `product_image`
   ADD CONSTRAINT `product_image_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `product` (`product_id`) ON DELETE CASCADE;
 
 --
--- 限制表 `product_status`
+-- Constraints for `product_status`
 --
 ALTER TABLE `product_status`
   ADD CONSTRAINT `product_status_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `product` (`product_id`) ON DELETE CASCADE;
 
 --
--- 限制表 `report`
+-- Constraints for `report`
 --
 ALTER TABLE `report`
   ADD CONSTRAINT `report_ibfk_1` FOREIGN KEY (`cid`) REFERENCES `normal_user` (`user_id`),
   ADD CONSTRAINT `report_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `product` (`product_id`);
 
 --
--- 限制表 `reviewed_by`
+-- Constraints for `reviewed_by`
 --
 ALTER TABLE `reviewed_by`
   ADD CONSTRAINT `reviewed_by_ibfk_1` FOREIGN KEY (`report_id`) REFERENCES `report` (`report_id`),

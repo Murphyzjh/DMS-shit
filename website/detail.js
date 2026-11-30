@@ -21,7 +21,7 @@ reportDialog.className = 'report-dialog';
 reportDialog.setAttribute('aria-labelledby', 'report-title');
 document.body.append(reportDialog);
 
-/* Demo session: the header shows 林, so treat the static preview as logged in.
+/* Demo session: the header shows a placeholder avatar, so the static preview counts as logged in.
    PHP entry sets body[data-account]: "guest" must log in, other values are users.
    Set window.HUISHI_USER = null to force the logged-out hint in the static preview. */
 function huishiUser() {

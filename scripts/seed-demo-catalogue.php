@@ -29,11 +29,11 @@ $password = 'huishi2026';
 
 /** Demo accounts; created once and then reused. */
 $sellers = [
-    ['id' => null, 'email' => 's279001@mail.bnbu.edu.cn', 'nickname' => '林小雨'],
-    ['id' => null, 'email' => 's279002@mail.bnbu.edu.cn', 'nickname' => '陈子航'],
-    ['id' => null, 'email' => 's279003@mail.bnbu.edu.cn', 'nickname' => '苏念'],
+    ['id' => null, 'email' => 's279001@mail.bnbu.edu.cn', 'nickname' => 'Lin Xiaoyu'],
+    ['id' => null, 'email' => 's279002@mail.bnbu.edu.cn', 'nickname' => 'Chen Zihang'],
+    ['id' => null, 'email' => 's279003@mail.bnbu.edu.cn', 'nickname' => 'Su Nian'],
 ];
-$buyer = ['email' => 's279100@mail.bnbu.edu.cn', 'nickname' => '演示买家'];
+$buyer = ['email' => 's279100@mail.bnbu.edu.cn', 'nickname' => 'Demo Buyer'];
 
 /**
  * One row per demo listing. `image` must exist in website/assets and must
@@ -117,7 +117,7 @@ try {
         "INSERT INTO product (title, price, description, status, deleted_at, requires_shipping, category_id, user_id, item_condition)
          VALUES (?, ?, ?, 'available', NULL, ?, ?, ?, ?)"
     );
-    // 两种图片存储：huishi_v4 用 BLOB(image_data)，另一版 14 表结构用 assets 路径。
+    // Two image storages: huishi_v4 uses BLOB(image_data), the other 14-table schema uses an assets path.
     $hasPathColumn = (bool) $pdo->query(
         "SELECT COUNT(*) FROM information_schema.COLUMNS
           WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'product_image' AND COLUMN_NAME = 'image_path'"

@@ -208,7 +208,7 @@
       .filter((id, index, list) => list.indexOf(id) === index)
       .filter(id => {
         const item = itemById(id);
-        // Direct purchase ("立即购买") may not have a cart row yet; it is still
+        // Direct purchase ("Buy now") may not have a cart row yet; it is still
         // a valid checkout target. Cart rows that exist must be available.
         return !item || item.available !== false;
       });
@@ -262,7 +262,7 @@
     const buyButton = event.target.closest('[data-buy-to-cart]');
     if (buyButton) {
       // detail.js still owns the static/demo fallback. Under PHP we intercept
-      // it so "立即购买" writes to the server cart before opening the cart.
+      // it so "Buy now" writes to the server cart before opening the cart.
       event.preventDefault();
       event.stopImmediatePropagation();
       const numericId = Number(buyButton.dataset.buyToCart);
@@ -420,8 +420,8 @@
       + '</div></div>' + handover + '</article>';
   }
 
-  /* ---------- 面交验货卡 ----------
-   * 按商品分类生成检查清单，纯前端渲染；勾选状态只留在本地，不写库。
+  /* ---------- Handover checklist ----------
+   * Category-specific checklist, rendered client-side; tick state stays local.
    */
 
   const INSPECT_UNIVERSAL = [
@@ -481,11 +481,11 @@
 
   function inspectChecklist(categoryName) {
     const name = String(categoryName || '').toLowerCase();
-    if (name.includes('materials') || name.includes('虚拟') || name.includes('资料')) return INSPECT_LISTS.virtual;
-    if (name.includes('cloth') || name.includes('服') || name.includes('饰')) return INSPECT_LISTS.clothing;
-    if (name.includes('sport') || name.includes('运动')) return INSPECT_LISTS.sports;
-    if (name.includes('dorm') || name.includes('生活') || name.includes('宿舍')) return INSPECT_LISTS.dorm;
-    if (name.includes('digital') || name.includes('electronic') || name.includes('数码') || name.includes('电子')) return INSPECT_LISTS.digital;
+    if (name.includes('materials')) return INSPECT_LISTS.virtual;
+    if (name.includes('cloth')) return INSPECT_LISTS.clothing;
+    if (name.includes('sport')) return INSPECT_LISTS.sports;
+    if (name.includes('dorm')) return INSPECT_LISTS.dorm;
+    if (name.includes('digital') || name.includes('electronic')) return INSPECT_LISTS.digital;
     return INSPECT_LISTS.books;
   }
 
@@ -740,8 +740,8 @@
     }
   }, true);
 
-  /* ---------- 我的举报 ----------
-   * 举报人能看到自己提交的举报被处理成什么结果，把管理员的动作闭环回买家。
+  /* ---------- My reports ----------
+   * Reporters see how their reports were resolved, closing the loop with the admins.
    */
 
   const REPORT_LABELS = { pending: 'Pending', approved: 'Verified', rejected: 'Rejected' };

@@ -1,12 +1,12 @@
-/* 印刷物质感 + 滚动编排（A/B/D）
- * 只做 CSS/SVG，不引依赖；所有动效遵守 prefers-reduced-motion。 */
+/* Print texture + scroll choreography (A/B/D)
+ * CSS/SVG only, no dependencies; every effect respects prefers-reduced-motion. */
 
-/* ---------- A4. 商品图 ---------- */
+/* ---------- A4. Product images ---------- */
 .product .art {
   position: relative;
 }
 
-/* ---------- A5. 超大章节编号 ---------- */
+/* ---------- A5. Oversized section numeral ---------- */
 .shop-heading {
   position: relative;
 }
@@ -41,7 +41,7 @@
   .section-numeral { display: none; }
 }
 
-/* ---------- B1. 筛选栏吸顶 ---------- */
+/* ---------- B1. Sticky filter rail ---------- */
 @media (min-width: 901px) {
   .filters {
     position: sticky;
@@ -55,7 +55,7 @@
   .filters::-webkit-scrollbar { display: none; }
 }
 
-/* ---------- B2. 卡片随滚动入场 ---------- */
+/* ---------- B2. Cards reveal on scroll ---------- */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .product {
@@ -78,7 +78,7 @@
   }
 }
 
-/* ---------- B3. 首屏视差 ---------- */
+/* ---------- B3. Hero parallax ---------- */
 @media (min-width: 800px) and (prefers-reduced-motion: no-preference) {
   .feature-visual .feature-photo,
   .feature-visual .feature-photo img {
@@ -90,7 +90,7 @@
   }
 }
 
-/* ---------- D. 页面转场 ---------- */
+/* ---------- D. Page transitions ---------- */
 ::view-transition-old(root) {
   animation: huishi-vt-out .2s ease both;
 }
@@ -107,7 +107,7 @@
   from { opacity: 0; transform: scale(1.004); }
 }
 
-/* ---------- 降级 ---------- */
+/* ---------- Reduced-motion fallback ---------- */
 @media (prefers-reduced-motion: reduce) {
   .product { animation: none !important; }
 }

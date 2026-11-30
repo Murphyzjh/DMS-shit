@@ -1,1 +1,1 @@
-当前版：用户提供的原校徽，保留 BNBU、2005 和全部原始构图，仅以 SVG 显示滤镜改为 #EB5E0B 并去除白底。源图片保存在 school-emblem-original.png；未重新绘制字形。SVG 内嵌原始位图，并非纯矢量描摹。
+Current version: the school emblem supplied by the team, keeping BNBU, 2005 and the original composition. Only the displayed colour is changed to #EB5E0B via an SVG filter, with the white background removed. The source bitmap is kept in school-emblem-original.png; no glyphs were redrawn. The SVG embeds the original bitmap, so it is not a pure vector trace.

@@ -13,7 +13,7 @@ if ($id === null || $id <= 0) {
     exit;
 }
 
-// 兼容两种图片存储：v4 是 MEDIUMBLOB(image_data)，另一版是路径(image_path)。
+// Support both image storages: v4 uses MEDIUMBLOB(image_data), the other schema uses image_path.
 $imageColumn = column_exists(db(), 'product_image', 'image_data') ? 'image_data' : 'image_path';
 
 $stmt = db()->prepare(
@@ -47,7 +47,7 @@ if ($mime === '') {
     $mime = 'image/jpeg';
 }
 
-// 路径存储直接跳转到网站目录里的文件。
+// Path-based storage: redirect to the file under the web root.
 if (preg_match('~^[A-Za-z0-9_./-]+$~', $data) === 1) {
     header('Location: ' . (str_starts_with($data, 'assets/') ? '../' . $data : $data), true, 302);
     exit;
@@ -59,13 +59,13 @@ if (preg_match('~^[A-Za-z0-9_./-]+$~', $data) === 1) {
 if (strlen($data) < 256) {
     $category = strtolower((string) ($row['category_name'] ?? ''));
     $asset = 'photo-placeholder.png';
-    if (str_contains($category, 'book') || str_contains($category, '书') || str_contains($category, '教材')) {
+    if (str_contains($category, 'book')) {
         $asset = 'books-cutout.png';
-    } elseif (str_contains($category, 'digital materials') || str_contains($category, '虚拟')) {
+    } elseif (str_contains($category, 'materials')) {
         $asset = 'demo-digital-notes.svg';
-    } elseif (str_contains($category, 'dorm') || str_contains($category, 'home') || str_contains($category, '生活')) {
+    } elseif (str_contains($category, 'dorm') || str_contains($category, 'home')) {
         $asset = 'lamp-cutout.png';
-    } elseif (str_contains($category, 'digital') || str_contains($category, 'electronic') || str_contains($category, 'audio') || str_contains($category, '数码')) {
+    } elseif (str_contains($category, 'digital') || str_contains($category, 'electronic') || str_contains($category, 'audio')) {
         $asset = 'headphones-cutout.png';
     } elseif (str_contains($category, 'sport')) {
         $asset = 'photo-placeholder.png';

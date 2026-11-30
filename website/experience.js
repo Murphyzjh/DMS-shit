@@ -35,9 +35,9 @@ document.addEventListener('huishi:intro-done',tryFeatureReveal);
 document.addEventListener('huishi:catalogue-live',()=>{featureSnapshot=null;renderFeature();});
 function featureKind(p){
   const text=(p.name||'')+' '+(p.categoryName||'');
-  if(/台灯|阅读灯|床头灯|吊灯/.test(text))return 'lamp';
-  if(/头戴.*耳机|耳机.*头戴/.test(text))return 'headphones';
-  if(/诗集|小说|读物|教材|散文|练习册|书籍|英文书/.test(text))return 'books';
+  if(/lamp|light|desk light/i.test(text))return 'lamp';
+  if(/headphone|headset|earbud/i.test(text))return 'headphones';
+  if(/book|textbook|novel|poetry|reading/i.test(text))return 'books';
   return '';
 }
 function featureCutout(p){
