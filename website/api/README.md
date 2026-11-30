@@ -37,9 +37,9 @@ Both product endpoints only run SELECT statements.
 
 ## Enabling the APIs
 
-1. Import `huishi_v4.sql` into the `huishi_v4` database and run the trigger
+1. Import `database/huishi_v4.sql` into the `huishi_v4` database and run the trigger
    patches listed in the root README (migrations 005 / 006 and
-   `scripts/fix-sold-product-report-trigger.sql`).
+   `database/fix-sold-product-report-trigger.sql`).
 2. Copy `config.example.php` to `config.local.php` and fill in the restricted
    application account. `HUISHI_DB_DSN`, `HUISHI_DB_USER` and
    `HUISHI_DB_PASSWORD` override the file.

@@ -7,7 +7,7 @@ Thumbs.db
 .env.*
 !.env.example
 website/api/config.local.php
-huishi_v4.sql
-huishi_en_modi.sql
-huishi_database.zip
+/huishi_v4.sql
+/huishi_en_modi.sql
+/huishi_database.zip
 _inbox/

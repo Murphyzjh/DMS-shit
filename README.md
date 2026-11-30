@@ -21,24 +21,24 @@ The PHP server root points at `index.php`. The offline demo is
 ### Import the database and start the backend
 
 1. Start MySQL (XAMPP), create an empty database `huishi_v4` with charset
-   `utf8mb4`, then import the team dump `huishi_v4.sql`. The schema is owned by
+   `utf8mb4`, then import `database/huishi_v4.sql` (the team dump). The schema is owned by
    the database lead: 14 tables, 32 triggers, 12,000 products, 11,000 orders and
    12,000 reports. The web layer only reads and writes these tables.
 
    ```powershell
    $xamppDir = (Read-Host 'XAMPP install directory').Trim().Trim('"')
    $mysql = Join-Path $xamppDir 'mysql/bin/mysql.exe'
-   $dump = (Read-Host 'Full path to huishi_v4.sql').Trim().Trim('"')
+   $dump = (Read-Host 'Full path to database\huishi_v4.sql').Trim().Trim('"')
    if (!(Test-Path -LiteralPath $dump -PathType Leaf)) { throw "SQL file not found: $dump" }
    & $mysql -u root -p -e 'CREATE DATABASE huishi_v4 CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci'
    if ($LASTEXITCODE) { throw 'Could not create the database.' }
    cmd /c "`"$mysql`" -u root -p --default-character-set=utf8mb4 huishi_v4 < `"$dump`""
    if ($LASTEXITCODE) { throw 'Import failed, check the MySQL output.' }
-   cmd /c "`"$mysql`" -u root -p --default-character-set=utf8mb4 huishi_v4 < migrations\005-fix-completed-order-trigger.sql"
+   cmd /c "`"$mysql`" -u root -p --default-character-set=utf8mb4 huishi_v4 < database\migrations\005-fix-completed-order-trigger.sql"
    if ($LASTEXITCODE) { throw 'Order trigger patch failed.' }
-   & $mysql -u root -p --default-character-set=utf8mb4 huishi_v4 -e 'SOURCE scripts/fix-sold-product-report-trigger.sql'
+   & $mysql -u root -p --default-character-set=utf8mb4 huishi_v4 -e 'SOURCE database/fix-sold-product-report-trigger.sql'
    if ($LASTEXITCODE) { throw 'Report trigger patch failed.' }
-   & $mysql -u root -p --default-character-set=utf8mb4 huishi_v4 -e 'SOURCE migrations/006-fix-approved-product-cancellation.sql'
+   & $mysql -u root -p --default-character-set=utf8mb4 huishi_v4 -e 'SOURCE database/migrations/006-fix-approved-product-cancellation.sql'
    if ($LASTEXITCODE) { throw 'Cancellation trigger patch failed.' }
    ```
 
@@ -49,7 +49,7 @@ The PHP server root points at `index.php`. The offline demo is
 
    > `trg_order_guard_status` in the dump has a defect: once an order reaches
    > `completed`, **every UPDATE is rejected** (including writing `deleted_at`
-   > for a soft delete). `migrations/005-fix-completed-order-trigger.sql` limits
+   > for a soft delete). `database/migrations/005-fix-completed-order-trigger.sql` limits
    > the "only from paid / awaiting_meetup" rule to real transitions and keeps
    > every other rule unchanged. Run it after every import.
 
@@ -117,15 +117,15 @@ The PHP server root points at `index.php`. The offline demo is
 
 ### Updating the report trigger on an existing database
 
-A full import already runs `scripts/fix-sold-product-report-trigger.sql`. If an
+A full import already runs `database/fix-sold-product-report-trigger.sql`. If an
 existing database only needs that patch, import the script into the database.
 It replaces `trg_report_approved` only and keeps the data and accounts. Existing
 databases should also run the cancellation patch
-(`migrations/006-fix-approved-product-cancellation.sql`) so a listing removed
+(`database/migrations/006-fix-approved-product-cancellation.sql`) so a listing removed
 for an approved report is taken down when its last unpaid order is cancelled.
 
 ```powershell
-& $mysql -u root -p --default-character-set=utf8mb4 huishi_v4 -e 'SOURCE scripts/fix-sold-product-report-trigger.sql'
+& $mysql -u root -p --default-character-set=utf8mb4 huishi_v4 -e 'SOURCE database/fix-sold-product-report-trigger.sql'
 ```
 
 ### How to verify the backend
@@ -281,9 +281,10 @@ by database triggers.
 | `website/handover.php` | Four-digit handover code |
 | `website/print.css` | Print texture and scroll choreography |
 | `website/inspect.css` | Handover checklist dialog |
-| `huishi_v4.sql` | Team database dump: schema, triggers, demo data |
-| `migrations/` | Incremental schema and trigger patches |
-| `scripts/` | Admin account, restricted DB account, demo catalogue, regression checks |
+| `database/huishi_v4.sql` | Team database dump: schema, triggers, demo data |
+| `database/migrations/` | Incremental schema and trigger patches |
+| `database/*.sql` | One-off patches: restricted app account, report trigger |
+| `scripts/` | Admin account, demo catalogue, regression checks |
 | `design/brand/` | Logo sources and brand preview |
 | `docs/` | Internal notes: requirements audit, report, demo script, security, handoff |
 
