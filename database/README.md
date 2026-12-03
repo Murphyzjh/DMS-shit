@@ -7,7 +7,8 @@ Everything needed to build the team database lives here.
 | File | Purpose |
 | --- | --- |
 | `huishi_v4.sql` | Full dump: 14 tables, 32 triggers, 12,000 products, 11,000 orders, 12,000 reports. Import into an empty `huishi_v4`. |
-| `huishi_v4_20261202-200045.sql` | Latest full SQL dump, exported on 2026-12-02. Import standalone into an empty `huishi_v4`. |
+| `huishi_v4_20261202-200045.sql` | Full SQL dump exported on 2026-12-02. Import standalone into an empty `huishi_v4`. |
+| `huishi_v4_with_covers_20261203-183040.sql` | Latest full SQL dump with product covers, exported on 2026-12-03. Import standalone into an empty `huishi_v4`. |
 | `huishi_v4_demo_20261130-002803.zip` | Zipped snapshot of the `huishi_v4` demo database exported on 2026-11-30. It contains the same full schema/data as a single SQL dump and is kept as an archive-friendly copy. |
 | `migrations/001`–`007` | Numbered schema and trigger patches. Run `005` and `006` after every import; `007` only upgrades old demo listings. |
 | `fix-sold-product-report-trigger.sql` | Standalone patch for the report-review trigger (`trg_report_approved`). |
@@ -30,12 +31,12 @@ Then seed the demo catalogue and accounts:
 & $php scripts/seed-demo-catalogue.php
 ```
 
-## Latest full dump (2026-12-02)
+## Latest full dump (2026-12-03, with covers)
 
-`huishi_v4_20261202-200045.sql` is the newest standalone dump and can replace the `huishi_v4.sql` import step:
+`huishi_v4_with_covers_20261203-183040.sql` is the newest standalone dump, including product cover images, and can replace the `huishi_v4.sql` import step:
 
 ```powershell
-cmd /c "`"$mysql`" -u root -p --default-character-set=utf8mb4 huishi_v4 < database\huishi_v4_20261202-200045.sql"
+cmd /c "`"$mysql`" -u root -p --default-character-set=utf8mb4 huishi_v4 < database\huishi_v4_with_covers_20261203-183040.sql"
 ```
 
 ## Demo snapshot archive
