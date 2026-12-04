@@ -193,7 +193,10 @@ async function loadCatalogue(options = {}) {
   shopView.error = null;
   renderBrowse();
   try {
-    const data = await ShopData.list({ ...shopState });
+    const data = await Promise.race([
+      ShopData.list({ ...shopState }),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Product request timed out. Please reload.')), 12000))
+    ]);
     if (seq !== shopView.seq) return;
     if (data.totalPages && data.total > 0 && shopState.page > data.totalPages) {
       shopState.page = data.totalPages;
@@ -322,7 +325,14 @@ window.addEventListener('popstate', () => {
 });
 
 window.addEventListener('hashchange', () => {
-  if (window.HUISHI_BOOT && (!location.hash || location.hash === '#browse')) loadCatalogue();
+  if ((location.hash.slice(1) || 'browse') === 'browse') loadCatalogue();
+});
+
+/* Browsers may restore the home page from the back/forward cache after
+   returning from My orders. Reload the catalogue in that case so the
+   loading skeleton cannot become a permanent state. */
+window.addEventListener('pageshow', event => {
+  if (event.persisted && (location.hash.slice(1) || 'browse') === 'browse') loadCatalogue();
 });
 
 /* ---------- boot ---------- */
