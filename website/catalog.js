@@ -300,6 +300,7 @@ document.addEventListener('click', e => {
   const hoverCategory = e.target.closest('[data-hover-category]');
   if (hoverCategory) {
     e.preventDefault();
+    if ((location.hash.slice(1) || 'browse') !== 'browse') location.hash = 'browse';
     applyShopState({ category: hoverCategory.dataset.hoverCategory });
     const group = hoverCategory.closest('.nav-hover');
     group?.classList.remove('is-open');
