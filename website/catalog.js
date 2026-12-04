@@ -187,7 +187,26 @@ renderBrowse = function () {
 
 /* ---------- loading ---------- */
 
+let catalogueRequest = null;
+let catalogueRequestKey = '';
+
 async function loadCatalogue(options = {}) {
+  const key = JSON.stringify(shopState);
+  if (catalogueRequest && catalogueRequestKey === key) return catalogueRequest;
+  const request = runCatalogueLoad(options);
+  catalogueRequest = request;
+  catalogueRequestKey = key;
+  try {
+    return await request;
+  } finally {
+    if (catalogueRequest === request) {
+      catalogueRequest = null;
+      catalogueRequestKey = '';
+    }
+  }
+}
+
+async function runCatalogueLoad(options = {}) {
   const seq = ++shopView.seq;
   shopView.loading = true;
   shopView.error = null;
@@ -201,7 +220,7 @@ async function loadCatalogue(options = {}) {
     if (data.totalPages && data.total > 0 && shopState.page > data.totalPages) {
       shopState.page = data.totalPages;
       writeUrlState();
-      return loadCatalogue(options);
+      return runCatalogueLoad(options);
     }
     shopView.data = data;
     shopView.loading = false;
@@ -332,7 +351,8 @@ window.addEventListener('hashchange', () => {
    returning from My orders. Reload the catalogue in that case so the
    loading skeleton cannot become a permanent state. */
 window.addEventListener('pageshow', event => {
-  if (event.persisted && (location.hash.slice(1) || 'browse') === 'browse') loadCatalogue();
+  if (event.persisted && (!shopView.data || shopView.loading || shopView.error)
+      && (location.hash.slice(1) || 'browse') === 'browse') loadCatalogue();
 });
 
 /* ---------- boot ---------- */
