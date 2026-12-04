@@ -5,6 +5,9 @@ require __DIR__ . '/auth.php';
 require __DIR__ . '/timing.php';
 require __DIR__ . '/product-visibility.php';
 startAuth();
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
+header('Expires: 0');
 try {
     $user = currentUser();
 } catch (PDOException $exception) {

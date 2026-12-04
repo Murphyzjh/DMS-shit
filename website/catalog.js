@@ -159,6 +159,7 @@ function skeletonHtml() {
 /* ---------- render ---------- */
 
 renderBrowse = function () {
+  document.querySelectorAll('nav a').forEach(link => link.classList.toggle('nav-active', link.hash === '#browse'));
   const data = shopView.data;
   const facets = facetsOf(data);
   const list = data ? data.items : [];
@@ -169,6 +170,9 @@ renderBrowse = function () {
   let result = '';
   if (shopView.loading) {
     result = skeletonHtml();
+    if (shopView.slow) {
+      result += '<div class="panel empty catalog-empty" style="margin-top:18px"><h2>Still loading…</h2><p>The product request is taking longer than usual.</p><button class="secondary" id="shop-retry">Reload</button></div>';
+    }
   } else if (shopView.error) {
     result = `<div class="panel empty catalog-empty"><h2>Couldn't load products</h2><p>${escapeHTML(shopView.error)}</p><button class="secondary" id="shop-retry">Reload</button></div>`;
   } else if (!list.length) {
@@ -191,6 +195,7 @@ let catalogueRequest = null;
 let catalogueRequestKey = '';
 
 async function loadCatalogue(options = {}) {
+  if ((location.hash.slice(1) || 'browse') !== 'browse') return;
   const key = JSON.stringify(shopState);
   if (catalogueRequest && catalogueRequestKey === key) return catalogueRequest;
   const request = runCatalogueLoad(options);
@@ -210,12 +215,19 @@ async function runCatalogueLoad(options = {}) {
   const seq = ++shopView.seq;
   shopView.loading = true;
   shopView.error = null;
+  shopView.slow = false;
   renderBrowse();
+  const slowTimer = setTimeout(() => {
+    if (seq !== shopView.seq || !shopView.loading) return;
+    shopView.slow = true;
+    if ((location.hash.slice(1) || 'browse') === 'browse') renderBrowse();
+  }, 4000);
   try {
     const data = await Promise.race([
       ShopData.list({ ...shopState }),
       new Promise((_, reject) => setTimeout(() => reject(new Error('Product request timed out. Please reload.')), 12000))
     ]);
+    clearTimeout(slowTimer);
     if (seq !== shopView.seq) return;
     if (data.totalPages && data.total > 0 && shopState.page > data.totalPages) {
       shopState.page = data.totalPages;
@@ -224,6 +236,7 @@ async function runCatalogueLoad(options = {}) {
     }
     shopView.data = data;
     shopView.loading = false;
+    shopView.slow = false;
     if ((location.hash.slice(1) || 'browse') !== 'browse') return;
     renderBrowse();
     window.showQueryTiming(data.ms, 'Product search time');
@@ -231,8 +244,10 @@ async function runCatalogueLoad(options = {}) {
       requestAnimationFrame(() => document.querySelector('.shop-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     }
   } catch (err) {
+    clearTimeout(slowTimer);
     if (seq !== shopView.seq) return;
     shopView.loading = false;
+    shopView.slow = false;
     shopView.error = err && err.message ? err.message : 'Network error. Please try again later.';
     // If the user already moved to cart/orders, do not paint the catalogue back.
     if ((location.hash.slice(1) || 'browse') === 'browse') renderBrowse();
