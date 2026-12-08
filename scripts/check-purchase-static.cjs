@@ -1,3 +1,4 @@
+// Check cart removal and undo against the offline catalogue.
 const {chromium}=require('C:/Users/13108/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const root='file:///C:/Users/13108/Desktop/DMS-shit/website/offline.html';
 (async()=>{

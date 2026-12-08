@@ -1,1 +1,0 @@
-Current version: the school emblem supplied by the team, keeping BNBU, 2005 and the original composition. Only the displayed colour is changed to #EB5E0B via an SVG filter, with the white background removed. The source bitmap is kept in school-emblem-original.png; no glyphs were redrawn. The SVG embeds the original bitmap, so it is not a pure vector trace.

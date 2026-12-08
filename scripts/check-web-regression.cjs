@@ -1,5 +1,6 @@
+// Exercise the buyer and seller workflows in separate browser sessions.
 const {chromium}=require('C:/Users/13108/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
-const base='http://127.0.0.1:8091';
+const base='http://127.0.0.1:8092';
 const path=require('path');
 (async()=>{
   const browser=await chromium.launch({headless:true,channel:'msedge'});

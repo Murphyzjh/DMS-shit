@@ -43,7 +43,7 @@ Both product endpoints only run SELECT statements.
 2. Copy `config.example.php` to `config.local.php` and fill in the restricted
    application account. `HUISHI_DB_DSN`, `HUISHI_DB_USER` and
    `HUISHI_DB_PASSWORD` override the file.
-3. Run the site through PHP (XAMPP or `php -S 127.0.0.1:8091 -t website`).
+3. Run the site through PHP (XAMPP or `php -S 127.0.0.1:8092 -t website`).
    Opening `offline.html` directly keeps using the demo data.
 4. For the demo catalogue run `php scripts/seed-demo-catalogue.php`.
 

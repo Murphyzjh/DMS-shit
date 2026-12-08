@@ -7,6 +7,7 @@ if (PHP_SAPI !== 'cli') {
 }
 require __DIR__ . '/../website/auth.php';
 
+// Validate the command-line account details before creating an administrator.
 if ($argc !== 4) {
     fwrite(STDERR, "Usage: php scripts/create-admin.php ID EMAIL NICKNAME\n");
     exit(1);

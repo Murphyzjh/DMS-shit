@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+<!-- Offer offline browsing and links to the local PHP deployment. -->
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -222,7 +223,7 @@
 
     <div class="note" id="local-note" hidden>
       This page was opened as a local file, so PHP pages cannot run. To use the real marketplace, start the server and choose an entry above:
-      <code>&amp; 'C:\xampp\php\php.exe' -S 127.0.0.1:8091 -t website</code>
+      <code>&amp; 'C:\xampp\php\php.exe' -S 127.0.0.1:8092 -t website</code>
       <span class="note-tail">If you do not want to start a server, choose "Offline UI Demo" above.</span>
     </div>
 
@@ -235,7 +236,7 @@
   <script>
     (function () {
       const isFile = location.protocol === 'file:';
-      const base = 'http://127.0.0.1:8091/';
+      const base = 'http://127.0.0.1:8092/';
       const entries = {
         buyer: { file: base + 'index.php', http: 'website/index.php' },
         seller: { file: base + 'seller.php', http: 'website/seller.php' },
